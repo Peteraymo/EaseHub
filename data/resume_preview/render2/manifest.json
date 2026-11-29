@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "backend": "native",
+  "rasterEngine": "libreoffice",
+  "source": "saved",
+  "inputPath": "D:\\AI\\Agent\\EaseBot\\data\\resume_preview\\RaymondYang_Resume.docx",
+  "sourceSha256": "d2f8200bd79f75e581bde02c0763e7a664df0eeab8d359b61342a96dfbc1b172",
+  "dpi": 144,
+  "pageCount": 2,
+  "images": [
+    {
+      "index": 1,
+      "page": 1,
+      "path": "D:\\AI\\Agent\\EaseBot\\data\\resume_preview\\render2\\page-0001.png",
+      "width": 1191,
+      "height": 1684,
+      "rectangle": {
+        "x": 0,
+        "y": 0,
+        "width": 793.7333333333333,
+        "height": 1122.5333333333333
+      },
+      "byteLength": 267173
+    },
+    {
+      "index": 2,
+      "page": 2,
+      "path": "D:\\AI\\Agent\\EaseBot\\data\\resume_preview\\render2\\page-0002.png",
+      "width": 1191,
+      "height": 1684,
+      "rectangle": {
+        "x": 0,
+        "y": 0,
+        "width": 793.7333333333333,
+        "height": 1122.5333333333333
+      },
+      "byteLength": 14844
+    }
+  ],
+  "missingFonts": [
+    "Courier"
+  ]
+}

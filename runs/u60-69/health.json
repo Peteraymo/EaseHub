@@ -1,0 +1,53 @@
+﻿{
+  "/api/health": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "version": "1.00"
+    }
+  },
+  "/api/system/health": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "timestamp": "2026-11-20T11:15:55.989260+00:00",
+      "service": "EaseBot"
+    }
+  },
+  "/api/settings": {
+    "status": 200,
+    "top_keys": [
+      "model",
+      "persona",
+      "providers",
+      "security",
+      "workspace",
+      "workspace_migration"
+    ],
+    "model": {
+      "provider": "qwen",
+      "model": "qwen-plus",
+      "api_mode": "chat_completions",
+      "temperature": 0.0,
+      "max_tokens": 0,
+      "max_iterations": 25,
+      "thinking_enabled": true
+    },
+    "ai_name": "小E",
+    "provider_count": 22
+  },
+  "db": {
+    "tables": [
+      "agent_teams",
+      "cron_jobs",
+      "messages",
+      "personalities",
+      "sessions",
+      "settings",
+      "tasks",
+      "tool_conversations"
+    ],
+    "settings_rows": 230,
+    "cron_jobs": 1
+  }
+}

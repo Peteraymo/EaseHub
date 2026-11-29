@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "backend": "native",
+  "rasterEngine": "libreoffice",
+  "source": "saved",
+  "inputPath": "D:\\AI\\Agent\\resume\\RaymondYang_Resume.docx",
+  "sourceSha256": "d0829912dbb878e01d22e9c3bf38e1c10984b211ec0f321b98d53782f9ced2a5",
+  "dpi": 144,
+  "pageCount": 1,
+  "images": [
+    {
+      "index": 1,
+      "page": 1,
+      "path": "D:\\AI\\Agent\\EaseBot\\data\\resume_preview\\render_final\\page-0001.png",
+      "width": 1191,
+      "height": 1684,
+      "rectangle": {
+        "x": 0,
+        "y": 0,
+        "width": 793.7333333333333,
+        "height": 1122.5333333333333
+      },
+      "byteLength": 268190
+    }
+  ],
+  "missingFonts": [
+    "Courier"
+  ]
+}
