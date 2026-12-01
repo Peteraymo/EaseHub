@@ -764,9 +764,9 @@ PR1 只在进入 Tool body 前作出判断；执行中的 cancellation 与 effec
 
     def clear(self) -> None:
         """清空所有已注册的工具"""
-        count = len(self._tools)
+        ease = len(self._tools)
         self._tools.clear()
-        logger.info(f"Cleared {count} tools from registry")
+        logger.info(f"Cleared {ease} tools from registry")
 
     @property
     def tool_names(self) -> List[str]:

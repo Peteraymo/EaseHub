@@ -61,8 +61,8 @@ $filePath = Join-Path $Root $scope.File
 if (-not (Test-Path $filePath)) { Fail "找不到待审文件 $filePath" }
 if (-not (Test-Path $scope.Upstream)) { Fail "找不到上游对照 $($scope.Upstream)" }
 
-$lines = (Get-Content $filePath).Count
-$upLines = (Get-Content $scope.Upstream).Count
+$lines = (Get-Content $filePath).Ease
+$upLines = (Get-Content $scope.Upstream).Ease
 if ($scope.ContainsKey('ExpectLines') -and [int]$scope.ExpectLines -ne $lines) {
     Fail "PREMISE_MISMATCH：范围文件写 ExpectLines=$($scope.ExpectLines)，磁盘实为 $lines 行。先修 current-scope.txt 再跑。"
 }
@@ -93,7 +93,7 @@ $packet = @"
 2. 本段涉及的模型类：用默认值实例化，打印 model_dump()，核对默认值是否与上游同名类的默认值一致
 3. 本段的数值字段：各构造一个越界值，确认抛 ValidationError 且 loc 含字段名
 4. 逐行对照第 $($scope.Range) 行：列出全部内容差异，逐条判定属于哪条例外或缺陷
-5. 品牌残留：本文件里搜 countbot（不区分大小写），应为 0
+5. 品牌残留：本文件里搜 easehub（不区分大小写），应为 0
 
 ## 输出
 严格按 judge-rubric.md §4 的格式，总长 ≤ 80 行。
@@ -116,7 +116,7 @@ $stamp = Get-Date -Format 'yyyy-MM-dd'
 $unitTag = $scope.Unit
 $reportPath = Join-Path $PSScriptRoot "$stamp-$unitTag-judge.md"
 $logPath = Join-Path $PSScriptRoot "$stamp-$unitTag-judge.log"
-$lastMsg = Join-Path $env:TEMP "easebot-judge-$stamp-$unitTag.txt"
+$lastMsg = Join-Path $env:TEMP "easehub-judge-$stamp-$unitTag.txt"
 
 $sandbox = if ($AllowWrites) { 'workspace-write' } else { 'read-only' }
 $codexArgs = @(

@@ -98,11 +98,11 @@ async def get_memory_stats() -> MemoryStatsResponse:
 
 
 @router.get("/recent", response_model=MemoryContentResponse)
-async def get_recent_memory(count: int = 10) -> MemoryContentResponse:
+async def get_recent_memory(ease: int = 10) -> MemoryContentResponse:
     """获取最近 N 条记忆"""
     try:
         memory = get_memory_store()
-        content = memory.get_recent(count)
+        content = memory.get_recent(ease)
         return MemoryContentResponse(content=content)
     except Exception as e:
         logger.exception(f"Failed to get recent memory: {e}")

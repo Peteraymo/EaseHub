@@ -82,7 +82,7 @@ def build_frontmatter(
         "name": name,
         "description": description,
         "metadata": {
-            "EaseBot": {
+            "EaseHub": {
                 "always": bool(auto_load),
                 "requires": {"bins": list(requirements or [])},
             }
@@ -218,15 +218,15 @@ class Skill:
                 warnings.append("metadata 字段不是合法的 JSON/YAML 映射，已忽略")
                 nested = None
         if isinstance(nested, dict):
-            easebot_meta = nested.get("EaseBot")
-            if isinstance(easebot_meta, dict):
-                if "requires" in easebot_meta:
+            easehub_meta = nested.get("EaseHub")
+            if isinstance(easehub_meta, dict):
+                if "requires" in easehub_meta:
                     # 顶层 requires 优先；仅在其缺省时回退到嵌套写法
-                    nested_requires = _coerce_requires(easebot_meta.get("requires"))
+                    nested_requires = _coerce_requires(easehub_meta.get("requires"))
                     if nested_requires and not metadata["requires"]:
                         metadata["requires"] = nested_requires
-                if "always" in easebot_meta:
-                    metadata["always"] = _coerce_bool(easebot_meta["always"])
+                if "always" in easehub_meta:
+                    metadata["always"] = _coerce_bool(easehub_meta["always"])
 
         self._lint(data, metadata, warnings)
 

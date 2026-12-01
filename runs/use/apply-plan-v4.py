@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把使用线（AI 能力层）并入 EaseBot 全量复现计划 v3 -> v4。
+"""把使用线（AI 能力层）并入 EaseHub 全量复现计划 v3 -> v4。
 
 做两件事，全部是"新增"，不改已有单元卡正文：
 1) 5 处全局补丁：文件头 v4 段 / §5.4 新小节 / §6 第七行规则 / §7.6 两条验收 / §9.1 资料。
@@ -72,13 +72,13 @@ SEC76_ADD = [
 SEC91_ANCHOR = "- 个人面经："
 SEC91_ADD = (
     "- AI 能力用法：`EaseBot/runs/use/AI-FEATURE-MAP.md`（9 模块 + 练习 + 判据）、"
-    "`EaseBot/runs/use/log.md`（流水）；技能入口 `EaseBot/.agents/skills/easebot-study/SKILL.md`，"
-    "规范在 `D:\\AI\\Agent\\.agents\\skills\\easebot-study\\SKILL.md`。"
+    "`EaseBot/runs/use/log.md`（流水）；技能入口 `EaseBot/.agents/skills/easehub-study/SKILL.md`，"
+    "规范在 `D:\\AI\\Agent\\.agents\\skills\\easehub-study\\SKILL.md`。"
 )
 
 # 单元 -> 一行「AI 用法层」（插在该单元卡的 `- **判据：**` 之后）
 UNIT_LINES: dict[str, str] = {
-    "U00": "模块 G｜说一句「继续开发 EaseBot」，看是否先读 HANDOFF 并四行复述（冷启动基线，5 分钟）→ `runs/use/evidence/G-coldstart-u00.md`",
+    "U00": "模块 G｜说一句「继续开发 EaseHub」，看是否先读 HANDOFF 并四行复述（冷启动基线，5 分钟）→ `runs/use/evidence/G-coldstart-u00.md`",
     "U01": "模块 A｜列出本次会话里“不是你打的字”的五项来源，各写一句谁维护、何时变（10 分钟）→ `runs/use/evidence/A-harness-map.md`",
     "U10": "模块 D｜读 `scripts/prompt_breakdown.py`，写下“system 4252 字符里 2722=64% 是技能摘要、11 个工具 schema 合 9586 字符且每圈重发”（10 分钟）→ `runs/use/evidence/D-budget.md`",
     "U11": "模块 E｜先 10 分钟入门，再派 subagent 复核 8 张表，任务包四要素 + 禁止项（30 分钟）→ 一行进 `runs/use/log.md`",

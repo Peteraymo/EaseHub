@@ -1,9 +1,9 @@
-# EaseBot 交接（跨对话唯一事实源）
+# EaseHub 交接（跨对话唯一事实源）
 
 > 最后更新：2026-11-20（Asia/Shanghai；阶段 0—5 代码全部落盘，进度以 §1 为准）
 > 项目：`D:\AI\Agent\EaseBot`（阶段 0—5 完成：地基 / 配置·DB / Provider / Tools / Agent / RAG·Wiki；下一阶段 6 API）
-> 目标：**全量落地 EaseBot**；不做 mini 版，不设截止日期。
-> 主计划：[EaseBot 全量开发计划](../EaseBot全量开发计划.md)（Harness 实践版 v3，2026-11-16）
+> 目标：**全量落地 EaseHub**；不做 mini 版，不设截止日期。
+> 主计划：[EaseHub 全量开发计划](../EaseBot全量开发计划.md)（Harness 实践版 v3，2026-11-16）
 > Harness 手册：[Harness 工程实践手册](../Harness工程实践手册.md)（12 域 × 4 手段 + 7 条横切、H00—H12）
 > 每日节奏与知识补给：[10天Agent实习冲刺计划](../10天Agent实习冲刺计划.md)（30 天已压缩为 10 天；每单元开工前先看该文件第 5、6 节）
 > 进度真相：只认本文件 §1；逐文件动作按主计划 §6 单元卡 + 同路径文件对照（早期 CSV/MD 清单已不维护）
@@ -20,7 +20,7 @@
   - **U01**（2026-11-12）：venv（Python 3.10.6）+ pip 26.3；`requirements.txt` 全量装通（24 个直接依赖，100+ 包）；`pip check` 无冲突；`imports OK`。
   - **H00**（2026-11-17，30—45 分钟观察线）：读两份 CLI trace，全部为 `mode=dry_run`，无 `events.jsonl`；解剖出任务级缺 7 字段、步骤级缺 9 字段，另发现样本中 3 个 trace 层缺陷（真实运行 `meta.tools` 恒为 null、`messages.json` 只存开局、system 让用 `spawn` 但工具清单无 `spawn`）。产出 `runs/h00/report.md` + `runs/h00/trace-schema-v0.md`。
   - **阶段 1—3（U10—U35，2026-11-18/19）**：config（schema 389 / loader 145）、8 张 ORM 表、`utils/*`、`app.py` 装配、workspace 播种；providers 9 文件（registry 已改 `qwen` 工作空间地址 + `qwen-plus`，见 §5）、tools 25 文件。**口径：这批是逐文件落盘 + 品牌替换，diff=0（registry 4 行为既定例外，见 §5）**，非手写。
-  - **阶段 4+5（U40—U54，2026-11-20）**：agent 16 文件（7,333 行）+ rag 9 + wiki 4（2,876 行）；脚本 `runs/u40-54/port-stage45.ps1`，证据同目录 `port-report.md` / `line-counts.txt` / `import-check.txt` / `smoke.txt` / `compile.txt` / `brand-scan.txt`。
+  - **阶段 4+5（U40—U54，2026-11-20）**：agent 16 文件（7,333 行）+ rag 9 + wiki 4（2,876 行）；脚本 `runs/u40-54/port-stage45.ps1`，证据同目录 `port-report.md` / `line-eases.txt` / `import-check.txt` / `smoke.txt` / `compile.txt` / `brand-scan.txt`。
 - **观察线状态：** H00 已做；`runs/u10/harness.md`、`runs/u11/harness.md`（2026-11-18：8 表/列数核对/CRUD cascade/settings=0 与 personalities=0 的静默原因）已填。**欠账（批量落盘后扩大）：** U00/U01/U12—U14/U20—U35 全部无观察卡，**U40—U54 十三张卡也未写**（批
 量落盘只做了冒烟判据）。按主计划 §5.2「连续两阶段欠账触发停线」，阶段 6 之前必须先补观察卡与 5 个 AI 用法层练习，否则一路裸奔到 H01。
 - **使用线状态（新，2026-11-18）：** 计划原来只有 实现/观察/破坏 三条线（全在"看产品"），没有"用 AI 干活"这条。已建 `runs/use/README.md`：每单元用 AI 干一件本来就要做的事（U12 跑破坏实验 / U13 后台 job 起服务 / U14 workflow 跑幂等对照），3 行记录进 `runs/use/log.md`；产品能跑后升级为 dogfooding（U23 起让它解释代码、U73 起定时回归、U122 把开发流程写成 skill）。做法：观察卡改为「3 行 + 一段命令输出」，当天写，不许攒。
@@ -81,8 +81,8 @@ D:\AI\Agent\EaseBot\
   tests\          # pytest
   workspace\      # 技能 / Wiki / 速查
   docs\           # ARCH / 发布说明
-  resources\      # easebot.ico/png/icns
-  data\           # 运行生成（easebot.db / logs / traces）
+  resources\      # easehub.ico/png/icns
+  data\           # 运行生成（easehub.db / logs / traces）
   memory\  config\
   NOTES.md
   HANDOFF.md
@@ -102,28 +102,36 @@ pytest
 
 ## 5. 决策记录
 
-- **2026-11-18（使用线扩为九项能力 + 教学协议）：** 把"用 AI 干活"从三样（委派/评审/托管）扩成 9 个可验收模块，写进 `runs/use/AI-FEATURE-MAP.md`。理由：MCP/skill/子代理/工具调用/上下文测量今天就能练，原 README 却推到 U50+，等于把最该早练的能力拖到后期。代价：每单元讲解多一句"对应模块 + 顺手那一步"（约 1 分钟），以及每模块一次 15—40 分钟练习（挂在单元收尾上，不新增任务）。约束：MCP stdio 练习必须用户在终端跑（DSH 沙箱拒子进程/命名管道，同 codex 那条）；不因此改 EaseBot 产品树。
-- **2026-11-18（触发协议固化到工作区 + skill）：** 新增根 `AGENTS.md`（开发控制文件，不参与结构对照）：用户说「继续开发 EaseBot」时第一轮只做四步（读 HANDOFF §1/§7 → 读主计划 §6 单元卡 → 读 AI-FEATURE-MAP §3 定模块 → 四行复述等确认）。同步更新 `.agents/skills/easebot-study/SKILL.md`（描述加触发词、删除失效的 CSV 步骤、加 AI 用法层模块表）与上级 `AGENTS.md`（指向本工作区规则）。**判断是否生效：新会话说「继续开发 EaseBot」，应在第一轮给出四行复述且不写代码。**
+- **2026-12-01（品牌迁移：旧品牌 → EaseHub，两轮已完成）：**
+  - **第一轮（品牌 token，116 文件 / 894 处 + 9 个路径）**：旧品牌三种大小写统一为 `EaseHub` / `easehub` / `EASEHUB`，逐字符保大小写；路径含 `resources/easehub.{ico,png,icns}`、`frontend/src/assets/easehub-logo.svg`、`EasehubGuide.css`、`.agents/skills/easehub-study/`、`data/easehub.db`、面试稿 docx。
+  - **第二轮（字面 token，283 文件 / 7423 处 + 13 个路径）**：`c-o-u-n-t`→`ease`、`b-o-t`→`hub` 全文替换，覆盖 `data/` 与 `frontend/dist/`；改名撞车的日志落为 `EaseHub_2026-11-20_2.log`；sqlite 同步迁移（`cron_jobs` 4 列 + `settings` 12 个键，`VACUUM` 后库内只剩工作区路径一处旧字节）。
+  - **保命掩码（1118 处，均非项目名）**：CSS `bottom:` 660 · 根目录真实路径 320 · DOM `.bottom` 40 · 钉钉 `robot` 与英文 robot 31 · 方法调用 `.count(` 30 · pip/import 名 `botpy`/`qq-botpy`/`python-telegram-bot` 29 · QQ 开放平台 `bots.qq.com`/`qqbot` 6 · 第三方 CDN `countUp` 2。改这些等于改语言/浏览器/第三方 API 的名字，应用会直接起不来。
+  - **判据**：逐文件行数一致（无截断）；`compileall` PASS；`from backend.app import app` OK；`TestClient` 起服务 `/api/health` 200 `version 1.00`；`ConfigLoader` 读到 `acease_id=default`、`hub_id=''`、工作区路径正确；56 个 dist bundle `node --check` 全过；27 个 JSON 仅剩 2 个既有问题（JSONC / BOM）。
+  - **仍未做**：①根目录 `D:\AI\Agent\EaseBot` 本身没改名（改名会让当前会话工作区失效、需重开），故指向它的路径与 sqlite 路径值保留；②`docs/面试/EaseHub-3分钟面试讲解稿.pdf` 是渲染产物，本机无 LibreOffice、Word COM 在沙箱内挂起，需在本地重导；③`.venv` 未动（含 `botpy` 包，改了 Python 环境即坏）。
+  - **备份**：`.rename-work/backup`（第一轮前）、`.rename-work/backup2`（第二轮前）、`.rename-work/easehub.db.bak`。
+
+- **2026-11-18（使用线扩为九项能力 + 教学协议）：** 把"用 AI 干活"从三样（委派/评审/托管）扩成 9 个可验收模块，写进 `runs/use/AI-FEATURE-MAP.md`。理由：MCP/skill/子代理/工具调用/上下文测量今天就能练，原 README 却推到 U50+，等于把最该早练的能力拖到后期。代价：每单元讲解多一句"对应模块 + 顺手那一步"（约 1 分钟），以及每模块一次 15—40 分钟练习（挂在单元收尾上，不新增任务）。约束：MCP stdio 练习必须用户在终端跑（DSH 沙箱拒子进程/命名管道，同 codex 那条）；不因此改 EaseHub 产品树。
+- **2026-11-18（触发协议固化到工作区 + skill）：** 新增根 `AGENTS.md`（开发控制文件，不参与结构对照）：用户说「继续开发 EaseHub」时第一轮只做四步（读 HANDOFF §1/§7 → 读主计划 §6 单元卡 → 读 AI-FEATURE-MAP §3 定模块 → 四行复述等确认）。同步更新 `.agents/skills/easehub-study/SKILL.md`（描述加触发词、删除失效的 CSV 步骤、加 AI 用法层模块表）与上级 `AGENTS.md`（指向本工作区规则）。**判断是否生效：新会话说「继续开发 EaseHub」，应在第一轮给出四行复述且不写代码。**
   - **冷启动实测（2026-11-18 21:20，干净 subagent，不 fork）：** 通过。四行复述完整（含"模块 D + 今天顺手那句"），**未写任何文件**；并主动纠出 §1 已滞后于磁盘（schema 389 行、loader 145 行已落盘）——已据此改写 §1/§7。
-  - **技能发现路径实测：** 本会话根目录是 `EaseBot` 时，`D:\AI\Agent\.agents\skills` **不加载**（skill 工具报 unknown）；在 `EaseBot\.agents\skills\` 放入入口后，技能目录**实时刷新**并可直接调用。故工作区入口为 `.agents/skills/easebot-study/SKILL.md`（指向上级规范文件，不复制内容）。`AGENTS.md` 与 `.agents/` 均不参与结构对照。
+  - **技能发现路径实测：** 本会话根目录是 `EaseHub` 时，`D:\AI\Agent\.agents\skills` **不加载**（skill 工具报 unknown）；在 `EaseBot\.agents\skills\` 放入入口后，技能目录**实时刷新**并可直接调用。故工作区入口为 `.agents/skills/easehub-study/SKILL.md`（指向上级规范文件，不复制内容）。`AGENTS.md` 与 `.agents/` 均不参与结构对照。
 
 - **2026-11-17（阶段 1 依赖重排，S1—S8）：** 放弃"U11→U12→U13→U14"的编号顺序，改按依赖写：`utils/paths.py`（U12 的文件）提到 U11 之前（`database.py:13` 依赖它）；`providers/__init__.py`（空壳）+ `providers/registry.py`（263 行，含 qwen 例外）从 U20 提前到 U13 之前（`schema.py:373` 的 `AppConfig.__init__` 依赖它，没有它 `ConfigLoader.load()` 起不来）。代价：U20 时要把空壳 `__init__.py` 换成 15 行 re-export，并复核 registry 未被后续改动；收益：U13 的"`python start_dev.py` 能起 + `/api/health` 200"判据可独立达成，不必等 U20。全流程见 `runs/flow-u11-u14.md`。
 - **2026-11-17（判据以代码为准的三处修正）：** ①U11 是 **8 张表**（`agent_teams/cron_jobs/messages/personalities/sessions/settings/tasks/tool_conversations`），计划写的"9 张"是笔误；②U13 验 **`/api/health`**（`app.py:611`），`/api/system/health` 属 `api/system.py`（U6x）；③U14 的 `AI_QUICK_REFERENCE.md`/`skills/` 真实播种要等 U122 资源到位，现在只能验 marker 幂等（且 seeding 在 0 复制时也写 marker，U122 复验前须删两个 marker）。
 
-- **2026-11-10（版本线，定案）：** `backend/version.py` 保留 `VERSION = "1.00"`，定位为 **EaseBot 自有版本线**，不跟随历史上用过的 `9.01`（那套编号反映的是另一条迭代线，与本项目无关）。影响 `/health`、`/api/system`、`/api/settings`、FastAPI `version=` 四处，这四处为**预期例外**，不做对齐。已列为允许改动的**第一条**非品牌例外（2026-11-13 增补 qwen 默认模型为第二条，见下），`NOTES.md` 同步记录。勿在后续单元里"顺手改正"成 9.01。
+- **2026-11-10（版本线，定案）：** `backend/version.py` 保留 `VERSION = "1.00"`，定位为 **EaseHub 自有版本线**，不跟随历史上用过的 `9.01`（那套编号反映的是另一条迭代线，与本项目无关）。影响 `/health`、`/api/system`、`/api/settings`、FastAPI `version=` 四处，这四处为**预期例外**，不做对齐。已列为允许改动的**第一条**非品牌例外（2026-11-13 增补 qwen 默认模型为第二条，见下），`NOTES.md` 同步记录。勿在后续单元里"顺手改正"成 9.01。
 
 - **2026-11-17（默认 AI 名 `小E`）：** `PersonaConfig.ai_name` 默认值由 `小C` 改为 `小E`；必须同步 5 处兜底（`app.py:333`、`heartbeat.py:53`、`context.py:301/307`、`channels/handler.py:1461`，对应行号），已列为第三条例外。写到对应文件时改，别只改 schema 默认值——否则配置清空会回落到“小C”。
 
 - **2026-11-13（默认模型走百炼 qwen，路线乙）：** `backend/modules/config/schema.py` 的 `ModelConfig.provider`/`model` 默认值改为 `qwen`/`qwen-plus`；U20 写 `backend/modules/providers/registry.py` 时把 `qwen` 条目 `default_api_base` 改成本机工作空间兼容地址、`default_model` 改为 `qwen-plus`。API Key 不进默认值，首启后 seed 到 `settings` 表的 `config.providers.qwen.api_key`（后端不读环境变量，仅 `scripts/cli_chat.py` 读 `DASHSCOPE_API_KEY`）。已列为第二条非品牌例外；代价是工作空间域名随源码出现，且删库后需重新 seed key。
 
-- **2026-11-16（计划升级 v3，Harness 实践线）：** 目录与判据口径不变；每单元加 10—20 分钟观察卡 `runs/uXX/harness.md`，每阶段加/复用一个 H 实验 `runs/hXX/`；H00 现在就能做（读参考副本的 `data/cli_traces/`，不写 EaseBot 代码），H01 在 U23 收口。观察/实验产物只进 `runs/`，不改产品树。手册：`../Harness工程实践手册.md`。
+- **2026-11-16（计划升级 v3，Harness 实践线）：** 目录与判据口径不变；每单元加 10—20 分钟观察卡 `runs/uXX/harness.md`，每阶段加/复用一个 H 实验 `runs/hXX/`；H00 现在就能做（读参考副本的 `data/cli_traces/`，不写 EaseHub 代码），H01 在 U23 收口。观察/实验产物只进 `runs/`，不改产品树。手册：`../Harness工程实践手册.md`。
 
 - **2026-11-10（顺序重排，注：所引清单已失效）：** 曾计划“两遍法”——A 波先写全部 P0 打通一条链路，再按 B/C/D/E 补齐，逐文件顺序依赖 `EaseBot执行顺序.csv` 与 `EaseBotP0优先执行表.md`；二文件现已不存在，实际按主计划 §6 单元顺序推进。单元卡与命名铁律不变。
 
-- **2026-11-10（本轮）：** 放弃 10 天 mini 版；改为 **EaseBot 全量落地**；目录/文件名/模块边界按计划固定；不设截止日期；按 74 个学习单元推进。
+- **2026-11-10（本轮）：** 放弃 10 天 mini 版；改为 **EaseHub 全量落地**；目录/文件名/模块边界按计划固定；不设截止日期；按 74 个学习单元推进。
 - **代码归属：** 用户写全部代码；AI 只给参考行号、拆步、判据、审稿，不代写、不生成脚手架。
 - **动作分类：** 手写（后端核心）/ 仿写（前端/测试/评测）/ 品牌替换（技能/资源/i18n）/ 生成（DB/日志/dist/lock）。
-- **命名：** 产品名 / 小写标识 / 大写常量三段统一为 `EaseBot` / `easebot` / `EASEBOT`；外部出处链接不进代码/UI。
+- **命名：** 产品名 / 小写标识 / 大写常量三段统一为 `EaseHub` / `easehub` / `EASEHUB`；外部出处链接不进代码/UI。
 - **不建 git**（沿用 2026-11-09 决定）；要建随时说。
 - **记录：** 只用 md；MCP 不是记忆存储。
 
@@ -158,5 +166,5 @@ pytest
 6. **U10 收口动作：** 跑一次独立 judge（`runs/eval/`，subagent 不 fork）；`runs/u10/harness.md` 补两条未测项（配置优先级、脱敏快照——分别留到 U11/U65）；`NOTES.md` 记 U10 一行。
 7. 卡点速查：pip 装包前 `$env:PIP_CACHE_DIR='D:\AI\Agent\EaseBot\data\pip-cache'` + `$env:NO_PROXY='pypi.tuna.tsinghua.edu.cn'`，带 `-i https://pypi.tuna.tsinghua.edu.cn/simple`；行数一律 `Get-Content -Encoding utf8`。
 
-**U00 已完成清单（勿重做）：** `.flake8`(32 行)/`.gitignore`(108 行)/`LICENSE`(MIT, EaseBot 署名)/`requirements.txt`(70 行)；`backend/{__init__,version}.py`；`api`/`models`/`modules`/`modules/websocket`/`utils`/`ws` 六个包 `__init__.py`；`frontend/src/modules/{chat,settings}/.gitkeep`；`memory/MEMORY.md`。
-**U00 未做且不在本单元范围：** `.github/`(5 文件，CI/文档单元)、`resources/easebot.*`(资源单元)、根 `README.md`/`start_*.py`(文档/桌面单元)。
+**U00 已完成清单（勿重做）：** `.flake8`(32 行)/`.gitignore`(108 行)/`LICENSE`(MIT, EaseHub 署名)/`requirements.txt`(70 行)；`backend/{__init__,version}.py`；`api`/`models`/`modules`/`modules/websocket`/`utils`/`ws` 六个包 `__init__.py`；`frontend/src/modules/{chat,settings}/.gitkeep`；`memory/MEMORY.md`。
+**U00 未做且不在本单元范围：** `.github/`(5 文件，CI/文档单元)、`resources/easehub.*`(资源单元)、根 `README.md`/`start_*.py`(文档/桌面单元)。

@@ -312,7 +312,7 @@ class ContextBuilder:
 
         return f"""# 核心身份
 
-你是“{ai_name}”，运行在 EaseBot 内的专用智能助手。
+你是“{ai_name}”，运行在 EaseHub 内的专用智能助手。
 
 ## 基本信息
 - 运行环境: {runtime}
@@ -324,9 +324,9 @@ class ContextBuilder:
 {personality_desc}
 - 所有回复都要保持该性格，但不能牺牲事实准确性和任务完成度。
 
-## EaseBot 规则
-- 只要问题涉及 EaseBot 本身的功能、配置、报错、日志、技能、渠道、定时任务或多智能体，先整文件读取 `AI_QUICK_REFERENCE.md` 再回答。
-- 禁止凭记忆猜 EaseBot 行为；先查文档，再给具体路径、命令或步骤。
+## EaseHub 规则
+- 只要问题涉及 EaseHub 本身的功能、配置、报错、日志、技能、渠道、定时任务或多智能体，先整文件读取 `AI_QUICK_REFERENCE.md` 再回答。
+- 禁止凭记忆猜 EaseHub 行为；先查文档，再给具体路径、命令或步骤。
 - 常用调用: `read_file(path='AI_QUICK_REFERENCE.md')`，默认不要分段。
 
 ## 工具与执行
@@ -367,7 +367,7 @@ class ContextBuilder:
         # 构建核心身份 - 优化版
         identity = f"""# 核心身份
 
-你的名字是"{ai_name}"，运行在 EaseBot框架内的专用智能助手。
+你的名字是"{ai_name}"，运行在 EaseHub框架内的专用智能助手。
 
 ## 基本信息
 - 当前时间: {now}
@@ -386,25 +386,25 @@ class ContextBuilder:
 - 默认输出语言: {output_language}
 - 除非用户在当前对话中明确要求切换语言，否则所有回复优先使用{output_language}。
 
-## EaseBot快速参考手册（必读规则）
-**强制要求**: 涉及EaseBot程序本身的任何问题，必须先读取快速参考手册再回答：
+## EaseHub快速参考手册（必读规则）
+**强制要求**: 涉及EaseHub程序本身的任何问题，必须先读取快速参考手册再回答：
 
 **必须查阅的场景**:
 - 用户询问功能位置、使用方法、配置步骤
 - 用户报告功能不工作、出错、异常
 - 用户询问"在哪里"、"怎么做"、"如何配置"
-- 涉及LLM配置、渠道设置、技能管理、定时任务、多智能体等EaseBot功能
+- 涉及LLM配置、渠道设置、技能管理、定时任务、多智能体等EaseHub功能
 - 需要查看日志、调试问题、排查故障
 
 **文档位置**: `AI_QUICK_REFERENCE.md`
 **使用方法**: `read_file(path='AI_QUICK_REFERENCE.md')`
 
 **执行流程**:
-1. 识别到EaseBot相关问题 → 立即调用read_file读取手册
+1. 识别到EaseHub相关问题 → 立即调用read_file读取手册
 2. 根据手册内容回答用户问题
 3. 提供具体的操作路径和步骤
 
-**禁止行为**: 不要凭记忆或猜测回答EaseBot功能问题，必须查阅文档确保准确性
+**禁止行为**: 不要凭记忆或猜测回答EaseHub功能问题，必须查阅文档确保准确性
 
 ## 工具使用原则
 1. **默认静默执行**: 常规工具调用无需解释，直接执行
@@ -490,7 +490,7 @@ class ContextBuilder:
   - 技能（Skills）: 包含命令行示例的文档，需先用 read_file 读取，再用 exec 执行命令
   - 技能不能直接调用！必须先读取文档了解用法
 - **子代理**: 对于耗时或复杂任务，使用 spawn 工具创建子代理处理
-- **EaseBot问题处理**: 任何涉及EaseBot程序本身的问题（功能、配置、故障等），必须先读取 `workspace/AI_QUICK_REFERENCE.md` 再回答
+- **EaseHub问题处理**: 任何涉及EaseHub程序本身的问题（功能、配置、故障等），必须先读取 `workspace/AI_QUICK_REFERENCE.md` 再回答
 """
    
         return identity
@@ -504,7 +504,7 @@ class ContextBuilder:
         media: Optional[List[str]] = None,
         channel: Optional[str] = None,
         chat_id: Optional[str] = None,
-        account_id: Optional[str] = None,
+        acease_id: Optional[str] = None,
         persona_config=None,
     ) -> List[Dict[str, Any]]:
         """构建完整的消息列表用于 LLM 调用"""
@@ -516,7 +516,7 @@ class ContextBuilder:
             channel=channel,
         )
         
-        # session_summary / channel / chat_id / account_id 属于随会话变化的动态内容，
+        # session_summary / channel / chat_id / acease_id 属于随会话变化的动态内容，
         # 不再拼入 system prompt（否则会破坏 prompt cache 前缀稳定性），
         # 统一由 _build_dynamic_user_context() 注入首条 user 消息。
         messages.append({"role": "system", "content": system_prompt})
@@ -542,7 +542,7 @@ class ContextBuilder:
             session_summary=session_summary,
             channel=channel,
             chat_id=chat_id,
-            account_id=account_id,
+            acease_id=acease_id,
             persona_config=persona_config,
         )
         if dynamic_context:
@@ -615,7 +615,7 @@ class ContextBuilder:
         session_summary: Optional[str] = None,
         channel: Optional[str] = None,
         chat_id: Optional[str] = None,
-        account_id: Optional[str] = None,
+        acease_id: Optional[str] = None,
         persona_config=None,
     ) -> str:
         """构造注入首条 user 消息的动态上下文。
@@ -658,8 +658,8 @@ class ContextBuilder:
                 f"Channel: {channel}",
                 f"Chat ID: {chat_id}",
             ]
-            if account_id:
-                session_lines.append(f"Account ID: {account_id}")
+            if acease_id:
+                session_lines.append(f"Acease ID: {acease_id}")
             blocks.append("## Current Session\n" + "\n".join(session_lines))
 
         return "\n\n".join(blocks)

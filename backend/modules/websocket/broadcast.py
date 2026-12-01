@@ -54,6 +54,6 @@ async def broadcast_mcp_status_change(connected: bool) -> None:
     logger.info(f"Broadcasted MCP status change (connected={connected}) to {len(_active_websockets)} clients")
 
 
-def get_active_websocket_count() -> int:
+def get_active_websocket_ease() -> int:
     """获取活跃WebSocket连接数"""
     return len(_active_websockets)

@@ -75,14 +75,14 @@ class HeadingChunker:
     ) -> List[Chunk]:
         sections = self._split_by_headings(content)
         chunks: List[Chunk] = []
-        anchor_counts = {}  # anchor 去重
+        anchor_eases = {}  # anchor 去重
 
         for section, text in sections:
             pieces = self._split_long_section(text)
             for i, piece in enumerate(pieces):
                 anchor = _slugify_anchor(section) if section else "intro"
-                anchor_counts[anchor] = anchor_counts.get(anchor, 0) + 1
-                n = anchor_counts[anchor]
+                anchor_eases[anchor] = anchor_eases.get(anchor, 0) + 1
+                n = anchor_eases[anchor]
                 chunk_id = f"{slug}#{anchor}" if n == 1 else f"{slug}#{anchor}-{n}"
                 chunks.append(Chunk(
                     chunk_id=chunk_id,

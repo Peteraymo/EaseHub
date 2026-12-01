@@ -14,7 +14,7 @@
 你打一行字
    │
    ▼
-harness（本会话 = 桌面 Agent；EaseBot 里 = backend/modules/agent/*）
+harness（本会话 = 桌面 Agent；EaseHub 里 = backend/modules/agent/*）
    │
    ├─ 规则        AGENTS.md（常驻，每轮都在）              ← 模块 G
    ├─ 技能目录    skills 摘要（常驻）；正文按需 read_file  ← 模块 F
@@ -39,7 +39,7 @@ harness（本会话 = 桌面 Agent；EaseBot 里 = backend/modules/agent/*）
 
 | 你已经能讲清的 | 出处 | 本册怎么处理 |
 |---|---|---|
-| RAG 全链路、embedding/BM25/rerank/评估 | 2026-11-14、2026-11-15 | 模块 I 只补"在 EaseBot 里怎么验"，不重复原理 |
+| RAG 全链路、embedding/BM25/rerank/评估 | 2026-11-14、2026-11-15 | 模块 I 只补"在 EaseHub 里怎么验"，不重复原理 |
 | prompt / system prompt / token / 上下文窗口 | 2026-10-24 | 模块 D 直接进"测量与预算" |
 | function calling 往返、多步循环 | 2026-11-14 | 模块 B 直接进"手搓一次往返" |
 | harness engineering = 围绕模型的控制机制 | 2026-10-24、2026-11-05 | 模块 A 只做 10 分钟对齐 |
@@ -90,7 +90,7 @@ harness（本会话 = 桌面 Agent；EaseBot 里 = backend/modules/agent/*）
 
 **没有它会怎样：** 你会把"模型答错了"当成模型笨，于是反复改 prompt；实际上 80% 的错在 harness：没给它要用的资料、工具描述写得含糊、工具结果没回填、历史被裁坏、终止条件写错。
 
-**② 产品落点（EaseBot 要 1:1 写出来的那套）**
+**② 产品落点（EaseHub 要 1:1 写出来的那套）**
 - 循环：`backend/modules/agent/loop.py:202`（`process_message`）
 - 上下文：`agent/context.py:93`（`build_system_prompt`）、`:499`（`build_messages`）、`:613`（动态 user 段）
 - 工具：`tools/registry.py:296`（`get_definitions`，每轮都发给模型）、`:545`（`execute`）
@@ -139,7 +139,7 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 - 卡住看：`tools/base.py:89-201`（实际项目的校验递归），只读 30 行。
 
 **⑤ 练习 B2（U31/U32 收口时，接真）**
-把 B1 的 `echo` 变成 EaseBot 的一个 `Tool` 子类，在 `setup.py` 加一行 `tools.register(...)`，跑 `get_definitions()` 看到它，再让模型真调一次。
+把 B1 的 `echo` 变成 EaseHub 的一个 `Tool` 子类，在 `setup.py` 加一行 `tools.register(...)`，跑 `get_definitions()` 看到它，再让模型真调一次。
 - 判据：`definitions` 里出现该工具；模型调用后 `outcome` 有 `error_category` 字段；未知工具/坏参数两条路径各一条输出。
 
 **⑥ 三个坑 + 一句面试话**
@@ -208,7 +208,7 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 - 证据：`evidence/D-budget.md`（数字 + 一句结论）。
 
 **⑤ 练习 D2（U42/U43 收口时）**
-在你的 EaseBot 上跑一遍 `python scripts/prompt_breakdown.py`，拿自己的数字对照上面的基线；再做 H02：连发两次请求，`system` 字节 diff 必须为 0，变化只出现在 user 段。
+在你的 EaseHub 上跑一遍 `python scripts/prompt_breakdown.py`，拿自己的数字对照上面的基线；再做 H02：连发两次请求，`system` 字节 diff 必须为 0，变化只出现在 user 段。
 - 判据：diff=0；能指出裁剪发生在哪一段、有没有拆散 tool 对。
 
 **⑥ 三个坑 + 一句面试话**
@@ -254,7 +254,7 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 **⑤ 三个坑 + 一句面试话**
 - 坑 1：任务包没写"不要什么" → 它顺手改了产品文件，或把你的结论抄回来。
 - 坑 2：以为子代理看得到对话 → 看不到；该给的材料必须显式给（或改用 fork）。
-- 坑 3：并发/深度不设上限 → 子代理再起子代理，成本和延迟一起失控（`SubagentManager` 的 `get_running_count` 就是闸）。
+- 坑 3：并发/深度不设上限 → 子代理再起子代理，成本和延迟一起失控（`SubagentManager` 的 `get_running_ease` 就是闸）。
 - 面试一句话：**"子代理不是更强的工具，是一个更干净的上下文；它的产出质量取决于任务包，而不是模型。"**
 
 ---
@@ -269,7 +269,7 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 **② 产品落点**
 - `agent/skills.py:110`（`Skill`，解析 YAML frontmatter）、`:130`（`_parse_metadata`）、`:286`（`check_requirements`）、`:318`（`SkillsLoader`）、`:630`（`build_skills_summary`，只输出 `名称 | 标题: description`）、`:598`（`get_always_skills`，`always=true` 的进 system 全文）
 - system 里的用法说明在 `context.py:120-132`：**"技能是文档，不是工具。需要时先用 `read_file` 读取对应 `SKILL.md`"**
-- 内容资产：`workspace/skills/` 14 个（U122 复现），本机已有两个自用技能：`.agents/skills/easebot-study`、`dailyrecord-qa`
+- 内容资产：`workspace/skills/` 14 个（U122 复现），本机已有两个自用技能：`.agents/skills/easehub-study`、`dailyrecord-qa`
 
 **③ 技能 vs 工具 vs AGENTS.md（一张表分清）**
 
@@ -288,7 +288,7 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 - 证据：`evidence/F-skill-trigger.md`（触发截图/日志 + 一次失败对照）。
 
 **⑤ 三个坑 + 一句面试话**
-- 坑 0（本机实测，2026-11-18）：技能放在**会话根之外**的 `.agents/skills` 不会加载——本会话根是 `EaseBot` 时，`D:\AI\Agent\.agents\skills` 里的技能不可见；放进 `EaseBot\.agents\skills\` 后技能目录实时刷新。规则：**技能装在工作区根的 `.agents/skills/` 下**。
+- 坑 0（本机实测，2026-11-18）：技能放在**会话根之外**的 `.agents/skills` 不会加载——本会话根是 `EaseHub` 时，`D:\AI\Agent\.agents\skills` 里的技能不可见；放进 `EaseBot\.agents\skills\` 后技能目录实时刷新。规则：**技能装在工作区根的 `.agents/skills/` 下**。
 - 坑 1：写成散文 → 模型只能"参考"，不能"执行"；要写成步骤 + 判据。
 - 坑 2：description 写成长段落 → 直接吃掉 system 预算（当前 64% 已经是技能摘要了）。
 - 坑 3：没有"何时不用" → 技能被滥用在不匹配的任务上，输出看起来很对、其实跑偏。
@@ -314,7 +314,7 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 - 铁律：**规则要能被一次观察验证**；"要认真""要仔细"这类句子删掉。
 
 **④ 三个坑 + 一句面试话**
-- 已验证（2026-11-18）：工作区 `AGENTS.md` 每轮自动注入；清会话后只打「继续开发 EaseBot」，第一轮即按规则给出四行复述且未写代码（干净 subagent 实测，记录见 `HANDOFF.md` §5）。这也说明：**触发靠常驻文件，不靠模型想起某个技能**。
+- 已验证（2026-11-18）：工作区 `AGENTS.md` 每轮自动注入；清会话后只打「继续开发 EaseHub」，第一轮即按规则给出四行复述且未写代码（干净 subagent 实测，记录见 `HANDOFF.md` §5）。这也说明：**触发靠常驻文件，不靠模型想起某个技能**。
 - 坑 1：规则越写越多 → 相互冲突、且挤占预算；超过 ~30 条就要拆到技能里。
 - 坑 2：把项目事实（进度、决策）写进 AGENTS.md → 事实会过期，规则不会；事实放 `HANDOFF.md`。
 - 坑 3：以为它一定遵守 → 规则是"提示"，不是"强制"；真要强制就写成脚本闸门（`runs/eval/daily-judge.ps1` 退出码 0/1/2 就是这个思路）。
@@ -344,7 +344,7 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 - **已知环境坑（必读）：** 在 DSH 沙箱里跑这个 client 会 `PermissionError: [WinError 5]`（子进程/命名管道被拒）——这和 `HANDOFF.md` 里"codex 不能进 DSH 沙箱"是同一个原因。**必须在你自己的 PowerShell 里跑**，不要让我替跑。已验证的 API：`mcp.server.mcpserver.MCPServer` + `@server.tool()`、`mcp.ClientSession` + `mcp.stdio_client` + `mcp.StdioServerParameters`（SDK 2.3.0）。
 
 **④ 练习 H2（U70 收口时）**
-把 H1 的 server 配进 EaseBot：`test_mcp_server` 通过 → 工具以 `mcp_<server>_<tool>` 出现 → 关掉 MCP 后工具从 registry 消失。
+把 H1 的 server 配进 EaseHub：`test_mcp_server` 通过 → 工具以 `mcp_<server>_<tool>` 出现 → 关掉 MCP 后工具从 registry 消失。
 - 判据：断线重连成功；server down 时错误分类正确（`mcp/exceptions.py` + `error_handlers.py`）；工具范围 `include_tools` 生效。
 
 **⑤ 三个坑 + 一句面试话**
@@ -417,7 +417,7 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 
 - [ ] A 能不看资料画出"一次对话里谁在干活"（5 格以上）
 - [ ] B1 三条拒绝路径各一行输出，`tool_call_id` 对齐
-- [ ] B2 EaseBot 注册自定义工具，模型真调一次
+- [ ] B2 EaseHub 注册自定义工具，模型真调一次
 - [ ] C1 能指出 `loop.py` 的四类终止
 - [ ] C2 mini_react 跑通两圈，工具结果可见
 - [ ] D1 能说出 4252/2722/9586 三个数字的含义
@@ -447,5 +447,5 @@ tool = [{ role: "tool", tool_call_id: "call_1", content: "hi" }]
 
 - 新增一个能力（比如以后加"评测台账""成本路由"）：**只加一节**，保持六段格式（它解决什么 / 产品落点 / 你手上怎么用 / 练习 / 坑与面试话 / 证据）。
 - 每完成一次练习：`log.md` 加一行（单元 | 干了什么 | 结论或盲点 + 下次怎么改），§4 打勾。
-- 产品侧落点行号变了（上游换提交或重构）：只改本文行号，**不改 EaseBot 代码**。
+- 产品侧落点行号变了（上游换提交或重构）：只改本文行号，**不改 EaseHub 代码**。
 - 与 `Harness工程实践手册.md` 冲突时：机制以手册为准，练习安排以本文为准。

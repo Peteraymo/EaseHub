@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 # Heartbeat 特殊消息标记
 HEARTBEAT_MESSAGE_MARKER = "__heartbeat__"
-PRIMARY_ACCOUNT_ID = "default"
+PRIMARY_ACEASE_ID = "default"
 PRIMARY_GROUP_SHARED_CHANNELS = {"wecom", "feishu", "dingtalk", "qq"}
 
 
@@ -41,7 +41,7 @@ class CronExecutor:
         job_id: str,
         message: str,
         channel: Optional[str] = None,
-        account_id: Optional[str] = None,
+        acease_id: Optional[str] = None,
         chat_id: Optional[str] = None,
         deliver_response: bool = False
     ) -> str:
@@ -51,7 +51,7 @@ class CronExecutor:
             return await self._execute_heartbeat(
                 job_id,
                 channel,
-                account_id,
+                acease_id,
                 chat_id,
                 deliver_response,
             )
@@ -61,7 +61,7 @@ class CronExecutor:
         try:
             # 如果有 channel 和 chat_id，查找或创建对应的会话
             if channel and chat_id:
-                session_id = await self._get_or_create_session(channel, account_id, chat_id)
+                session_id = await self._get_or_create_session(channel, acease_id, chat_id)
             else:
                 session_id = f"cron:{job_id}"
 
@@ -75,7 +75,7 @@ class CronExecutor:
                 session_id=session_id,
                 channel=channel or "cron",
                 chat_id=chat_id or job_id,
-                account_id=account_id,
+                acease_id=acease_id,
             )
 
             logger.info(f"Job {job_id} completed")
@@ -87,7 +87,7 @@ class CronExecutor:
             if deliver_response and response and channel and chat_id:
                 await self._deliver_to_channel(
                     channel=channel,
-                    account_id=account_id,
+                    acease_id=acease_id,
                     chat_id=chat_id,
                     message=response,
                     job_id=job_id
@@ -103,7 +103,7 @@ class CronExecutor:
         self,
         job_id: str,
         channel: Optional[str] = None,
-        account_id: Optional[str] = None,
+        acease_id: Optional[str] = None,
         chat_id: Optional[str] = None,
         deliver_response: bool = False,
     ) -> str:
@@ -120,16 +120,16 @@ class CronExecutor:
                 )
                 return ""
 
-            resolved_account_id = self._resolve_channel_account_id(channel, account_id)
+            resolved_acease_id = self._resolve_channel_acease_id(channel, acease_id)
             session_id = await self._get_or_create_session(
                 channel,
-                resolved_account_id,
+                resolved_acease_id,
                 chat_id,
             )
             dispatch = await self.heartbeat_service.prepare_dispatch(
                 session_id=session_id,
                 channel=channel,
-                account_id=resolved_account_id,
+                acease_id=resolved_acease_id,
                 chat_id=chat_id,
             )
             if not dispatch:
@@ -137,7 +137,7 @@ class CronExecutor:
 
             await self._deliver_to_channel(
                 channel=channel,
-                account_id=resolved_account_id,
+                acease_id=resolved_acease_id,
                 chat_id=chat_id,
                 message=dispatch.greeting,
                 job_id=job_id,
@@ -147,7 +147,7 @@ class CronExecutor:
             # 将问候语保存到会话历史中，以便用户回复时 AI 能看到上下文
             await self._save_greeting_to_session(
                 channel=channel,
-                account_id=resolved_account_id,
+                acease_id=resolved_acease_id,
                 chat_id=chat_id,
                 greeting=dispatch.greeting,
                 session_id=session_id,
@@ -164,7 +164,7 @@ class CronExecutor:
     async def _deliver_to_channel(
         self,
         channel: str,
-        account_id: Optional[str],
+        acease_id: Optional[str],
         chat_id: str,
         message: str,
         job_id: str,
@@ -180,19 +180,19 @@ class CronExecutor:
                 logger.warning(error)
                 return False
 
-            normalized_account_id = self._resolve_channel_account_id(channel, account_id)
+            normalized_acease_id = self._resolve_channel_acease_id(channel, acease_id)
             channel_instance = self.channel_manager.get_channel(
                 channel,
-                account_id=normalized_account_id,
+                acease_id=normalized_acease_id,
             )
             if not channel_instance:
-                error = f"Channel {channel}:{normalized_account_id} not found"
+                error = f"Channel {channel}:{normalized_acease_id} not found"
                 if strict:
                     raise RuntimeError(error)
                 logger.warning(error)
                 return False
 
-            logger.info(f"Delivering to {channel}:{normalized_account_id}:{chat_id}")
+            logger.info(f"Delivering to {channel}:{normalized_acease_id}:{chat_id}")
 
             from backend.modules.channels.base import OutboundMessage
             await channel_instance.send(
@@ -200,11 +200,11 @@ class CronExecutor:
                     channel=channel,
                     chat_id=chat_id,
                     content=message,
-                    metadata={"account_id": normalized_account_id},
+                    metadata={"acease_id": normalized_acease_id},
                 )
             )
 
-            logger.info(f"Delivered to {channel}:{normalized_account_id}:{chat_id}")
+            logger.info(f"Delivered to {channel}:{normalized_acease_id}:{chat_id}")
             return True
 
         except Exception as e:
@@ -216,7 +216,7 @@ class CronExecutor:
     async def _save_greeting_to_session(
         self,
         channel: str,
-        account_id: Optional[str],
+        acease_id: Optional[str],
         chat_id: str,
         greeting: str,
         *,
@@ -230,7 +230,7 @@ class CronExecutor:
             
             # 获取或创建会话
             if not session_id:
-                session_id = await self._get_or_create_session(channel, account_id, chat_id)
+                session_id = await self._get_or_create_session(channel, acease_id, chat_id)
             
             # 保存 AI 的问候消息到数据库
             db_factory = get_db_session_factory()
@@ -254,33 +254,33 @@ class CronExecutor:
             return False
 
     @staticmethod
-    def _normalize_account_id(account_id: Optional[str]) -> str:
-        return str(account_id or PRIMARY_ACCOUNT_ID).strip() or PRIMARY_ACCOUNT_ID
+    def _normalize_acease_id(acease_id: Optional[str]) -> str:
+        return str(acease_id or PRIMARY_ACEASE_ID).strip() or PRIMARY_ACEASE_ID
 
-    def _resolve_channel_account_id(self, channel: str, account_id: Optional[str]) -> str:
+    def _resolve_channel_acease_id(self, channel: str, acease_id: Optional[str]) -> str:
         """将默认账号解析为当前渠道真实可用实例，避免单机器人隐藏账号后路由失真。"""
-        normalized_account_id = self._normalize_account_id(account_id)
+        normalized_acease_id = self._normalize_acease_id(acease_id)
         if not self.channel_manager:
-            return normalized_account_id
+            return normalized_acease_id
 
-        exact_channel = self.channel_manager.get_channel(channel, account_id=normalized_account_id)
+        exact_channel = self.channel_manager.get_channel(channel, acease_id=normalized_acease_id)
         if exact_channel:
-            return str(getattr(exact_channel, "account_id", normalized_account_id) or normalized_account_id)
+            return str(getattr(exact_channel, "acease_id", normalized_acease_id) or normalized_acease_id)
 
-        if normalized_account_id == PRIMARY_ACCOUNT_ID:
+        if normalized_acease_id == PRIMARY_ACEASE_ID:
             fallback_channel = self.channel_manager.get_channel(channel)
             if fallback_channel:
-                resolved_account_id = str(
-                    getattr(fallback_channel, "account_id", normalized_account_id) or normalized_account_id
+                resolved_acease_id = str(
+                    getattr(fallback_channel, "acease_id", normalized_acease_id) or normalized_acease_id
                 )
-                if resolved_account_id != normalized_account_id:
+                if resolved_acease_id != normalized_acease_id:
                     logger.info(
-                        f"Auto-resolved channel account for {channel}: "
-                        f"{normalized_account_id} -> {resolved_account_id}"
+                        f"Auto-resolved channel acease for {channel}: "
+                        f"{normalized_acease_id} -> {resolved_acease_id}"
                     )
-                return resolved_account_id
+                return resolved_acease_id
 
-        return normalized_account_id
+        return normalized_acease_id
 
     @staticmethod
     def _is_group_chat(channel: str, chat_id: str) -> bool:
@@ -291,27 +291,27 @@ class CronExecutor:
     def _build_channel_context(
         self,
         channel: str,
-        account_id: Optional[str],
+        acease_id: Optional[str],
         chat_id: str,
     ) -> dict[str, Any]:
-        normalized_account_id = self._normalize_account_id(account_id)
+        normalized_acease_id = self._normalize_acease_id(acease_id)
         is_group = self._is_group_chat(channel, chat_id)
         supports_primary_group_shared = channel in PRIMARY_GROUP_SHARED_CHANNELS
         session_scope = (
             "group_shared_primary"
-            if is_group and supports_primary_group_shared and normalized_account_id == PRIMARY_ACCOUNT_ID
+            if is_group and supports_primary_group_shared and normalized_acease_id == PRIMARY_ACEASE_ID
             else ("group_independent" if is_group else "private_independent")
         )
 
         return {
             "channel": channel,
-            "account_id": normalized_account_id,
+            "acease_id": normalized_acease_id,
             "sender_id": "",
             "chat_id": str(chat_id),
-            "source_account_id": normalized_account_id,
-            "reply_account_id": normalized_account_id,
-            "context_owner_account_id": normalized_account_id,
-            "primary_account_id": PRIMARY_ACCOUNT_ID,
+            "source_acease_id": normalized_acease_id,
+            "reply_acease_id": normalized_acease_id,
+            "context_owner_acease_id": normalized_acease_id,
+            "primary_acease_id": PRIMARY_ACEASE_ID,
             "session_scope": session_scope,
             "supports_primary_group_shared": supports_primary_group_shared,
             "is_group": is_group,
@@ -323,7 +323,7 @@ class CronExecutor:
     async def _get_or_create_session(
         self,
         channel: str,
-        account_id: Optional[str],
+        acease_id: Optional[str],
         chat_id: str,
     ) -> str:
         """获取或创建频道会话（与 handler 逻辑一致）"""
@@ -332,10 +332,10 @@ class CronExecutor:
         from sqlalchemy import select
         import uuid
 
-        normalized_account_id = self._normalize_account_id(account_id)
-        prefix = f"{channel}:{normalized_account_id}:{chat_id}"
+        normalized_acease_id = self._normalize_acease_id(acease_id)
+        prefix = f"{channel}:{normalized_acease_id}:{chat_id}"
         legacy_prefix = f"{channel}:{chat_id}"
-        channel_context = self._build_channel_context(channel, normalized_account_id, chat_id)
+        channel_context = self._build_channel_context(channel, normalized_acease_id, chat_id)
         db_factory = get_db_session_factory()
         
         async with db_factory() as db:
@@ -348,7 +348,7 @@ class CronExecutor:
             )
             session = result.scalar_one_or_none()
 
-            if not session and normalized_account_id == PRIMARY_ACCOUNT_ID:
+            if not session and normalized_acease_id == PRIMARY_ACEASE_ID:
                 result = await db.execute(
                     select(Session)
                     .where(Session.name.like(f"{legacy_prefix}%"))
@@ -372,7 +372,7 @@ class CronExecutor:
             
             # 创建新会话
             session_name = (
-                f"{channel}:{normalized_account_id}:{chat_id}:"
+                f"{channel}:{normalized_acease_id}:{chat_id}:"
                 f"{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             )
             session = Session(

@@ -297,11 +297,11 @@ class WikiService:
 
     def get_stats(self) -> dict:
         """获取统计信息"""
-        count = len(list(self._concepts_dir.glob("*.md")))
+        ease = len(list(self._concepts_dir.glob("*.md")))
         bm25_stats = self._bm25.stats()
         return {
-            "article_count": count,
-            "indexed_count": bm25_stats["total_docs"],
+            "article_ease": ease,
+            "indexed_ease": bm25_stats["total_docs"],
             "unique_terms": bm25_stats["unique_terms"],
             "avg_doc_length": bm25_stats["avg_doc_length"],
         }

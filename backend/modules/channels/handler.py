@@ -51,7 +51,7 @@ from backend.modules.tools.setup import register_all_tools
 # 飞书格式: @_user_数字 (如 @_user_1)
 # 企业微信/钉钉格式: <at user_id="xxx">@用户名</at>
 _AT_MENTION_RE = re.compile(r"@_user_\d+\s*|<at[^>]*>.*?</at>\s*", re.IGNORECASE)
-# 纯文本唤醒 mention（例如企业微信/钉钉客户端展开后的 "@SBot "）
+# 纯文本唤醒 mention（例如企业微信/钉钉客户端展开后的 "@SHub "）
 # 仅移除消息开头连续的 mention 前缀，避免把正文中的 @账号 / 邮箱误删。
 _LEADING_WAKEUP_MENTION_TOKEN_RE = re.compile(
     r"^(?:@|＠)(?P<name>[^\s@＠]{1,64})(?:[\s\u3000,:：，、;；]+|\s*$)",
@@ -61,7 +61,7 @@ _LEADING_WAKEUP_MENTION_TOKEN_RE = re.compile(
 _WORKFLOW_META_RE = re.compile(r"<!--WORKFLOW_EXEC:.*?:WORKFLOW_EXEC-->", re.DOTALL)
 
 _PRIMARY_GROUP_SHARED_CHANNELS = {"wecom", "feishu", "dingtalk", "qq"}
-_PRIMARY_ACCOUNT_ID = "default"
+_PRIMARY_ACEASE_ID = "default"
 
 
 def _friendly_channel_error(raw: str) -> str:
@@ -189,25 +189,25 @@ def _resolve_sender_name(msg: InboundMessage) -> str:
     return _safe_text(metadata.get("sender_name") or msg.sender_id)
 
 
-def _format_bot_label(account_id: str) -> str:
-    if account_id == _PRIMARY_ACCOUNT_ID:
+def _format_hub_label(acease_id: str) -> str:
+    if acease_id == _PRIMARY_ACEASE_ID:
         return "主机器人"
-    return f"机器人[{account_id}]"
+    return f"机器人[{acease_id}]"
 
 
 def _resolve_session_route(msg: InboundMessage) -> Dict[str, object]:
     metadata = msg.metadata or {}
-    source_account_id = _safe_text(metadata.get("account_id") or _PRIMARY_ACCOUNT_ID) or _PRIMARY_ACCOUNT_ID
+    source_acease_id = _safe_text(metadata.get("acease_id") or _PRIMARY_ACEASE_ID) or _PRIMARY_ACEASE_ID
     is_group = _is_group_message(msg)
     group_chat_id = _resolve_group_chat_id(msg)
     supports_primary_group_shared = msg.channel in _PRIMARY_GROUP_SHARED_CHANNELS
     use_primary_group_context = bool(
         supports_primary_group_shared
         and is_group
-        and source_account_id == _PRIMARY_ACCOUNT_ID
+        and source_acease_id == _PRIMARY_ACEASE_ID
     )
-    context_owner_account_id = (
-        _PRIMARY_ACCOUNT_ID if use_primary_group_context else source_account_id
+    context_owner_acease_id = (
+        _PRIMARY_ACEASE_ID if use_primary_group_context else source_acease_id
     )
     session_scope = (
         "group_shared_primary"
@@ -220,18 +220,18 @@ def _resolve_session_route(msg: InboundMessage) -> Dict[str, object]:
         "is_group": is_group,
         "group_chat_id": group_chat_id,
         "session_chat_id": group_chat_id if is_group else _safe_text(msg.chat_id),
-        "source_account_id": source_account_id,
-        "reply_account_id": source_account_id,
-        "context_owner_account_id": context_owner_account_id,
-        "primary_account_id": _PRIMARY_ACCOUNT_ID,
+        "source_acease_id": source_acease_id,
+        "reply_acease_id": source_acease_id,
+        "context_owner_acease_id": context_owner_acease_id,
+        "primary_acease_id": _PRIMARY_ACEASE_ID,
         "supports_primary_group_shared": supports_primary_group_shared,
         "use_primary_group_context": use_primary_group_context,
         "session_scope": session_scope,
         "sender_id": _safe_text(msg.sender_id),
         "sender_name": _resolve_sender_name(msg),
-        "target_bot_label": _format_bot_label(source_account_id),
-        "reply_bot_label": _format_bot_label(source_account_id),
-        "context_owner_bot_label": _format_bot_label(context_owner_account_id),
+        "target_hub_label": _format_hub_label(source_acease_id),
+        "reply_hub_label": _format_hub_label(source_acease_id),
+        "context_owner_hub_label": _format_hub_label(context_owner_acease_id),
     }
 
 
@@ -256,13 +256,13 @@ def _format_message_for_model(role: str, content: str, message_context: Optional
         return content
 
     sender_name = _safe_text(message_context.get("sender_name") or message_context.get("sender_id")) or "未知用户"
-    target_bot_label = _safe_text(message_context.get("target_bot_label")) or "机器人"
+    target_hub_label = _safe_text(message_context.get("target_hub_label")) or "机器人"
     session_scope = _safe_text(message_context.get("session_scope"))
 
     if role == "user":
         scope_label = "主机器人群上下文" if session_scope == "group_shared_primary" else "独立机器人群会话"
         return (
-            f"[群聊消息][{scope_label}][发送者:{sender_name}][目标:{target_bot_label}]\n"
+            f"[群聊消息][{scope_label}][发送者:{sender_name}][目标:{target_hub_label}]\n"
             f"{content}"
         )
     if role == "assistant":
@@ -683,7 +683,7 @@ class ChannelMessageHandler:
                     media=msg.media,
                     channel=msg.channel,
                     chat_id=msg.chat_id,
-                    account_id=str((msg.metadata or {}).get("account_id") or "").strip() or None,
+                    acease_id=str((msg.metadata or {}).get("acease_id") or "").strip() or None,
                     cancel_token=cancel_token,
                     yield_intermediate=True,
                     model_override=model_override,
@@ -711,7 +711,7 @@ class ChannelMessageHandler:
                     session_id, model_input, history, cancel_token,
                     media=msg.media,
                     channel=msg.channel, chat_id=msg.chat_id,
-                    account_id=str((msg.metadata or {}).get("account_id") or "").strip() or None,
+                    acease_id=str((msg.metadata or {}).get("acease_id") or "").strip() or None,
                     runtime_config=runtime_config,
                     tool_event_handler=tool_event_handler,
                     prefer_direct_workflow_result=prefer_direct_workflow_result,
@@ -748,14 +748,14 @@ class ChannelMessageHandler:
                     try:
                         from backend.modules.tools.conversation_history import get_conversation_history
                         conversation_history = get_conversation_history()
-                        updated_count = await conversation_history.backfill_message_id(
+                        updated_ease = await conversation_history.backfill_message_id(
                             session_id=session_id,
                             message_id=assistant_message.id,
                         )
-                        if updated_count > 0:
+                        if updated_ease > 0:
                             logger.info(
                                 f"[{msg.channel}] Backfilled message_id={assistant_message.id} "
-                                f"to {updated_count} tool conversations"
+                                f"to {updated_ease} tool conversations"
                             )
                     except Exception as e:
                         logger.warning(f"[{msg.channel}] Failed to backfill message_id: {e}")
@@ -770,7 +770,7 @@ class ChannelMessageHandler:
                     if mirrored_session_id:
                         logger.info(
                             f"[{msg.channel}] Mirrored group exchange to primary session "
-                            f"{mirrored_session_id} from account={session_route['source_account_id']}"
+                            f"{mirrored_session_id} from acease={session_route['source_acease_id']}"
                         )
                 except Exception as e:
                     logger.warning(f"[{msg.channel}] Failed to mirror group exchange: {e}")
@@ -814,12 +814,12 @@ class ChannelMessageHandler:
             return None
 
         metadata = msg.metadata or {}
-        account_id = str(metadata.get("account_id") or "default").strip() or "default"
+        acease_id = str(metadata.get("acease_id") or "default").strip() or "default"
         context_token = str(metadata.get("context_token") or "").strip()
         if not context_token:
             return None
 
-        channel = self.channel_manager.get_channel("wechat", account_id=account_id)
+        channel = self.channel_manager.get_channel("wechat", acease_id=acease_id)
         if channel is None or not hasattr(channel, "open_typing_session"):
             return None
 
@@ -842,8 +842,8 @@ class ChannelMessageHandler:
             return
 
         metadata = msg.metadata or {}
-        account_id = str(metadata.get("account_id") or "default").strip() or "default"
-        channel = self.channel_manager.get_channel("wechat", account_id=account_id)
+        acease_id = str(metadata.get("acease_id") or "default").strip() or "default"
+        channel = self.channel_manager.get_channel("wechat", acease_id=acease_id)
         if channel is None or not hasattr(channel, "close_typing_session"):
             return
 
@@ -895,7 +895,7 @@ class ChannelMessageHandler:
         media: Optional[List[str]] = None,
         channel: Optional[str] = None,
         chat_id: Optional[str] = None,
-        account_id: Optional[str] = None,
+        acease_id: Optional[str] = None,
         runtime_config=None,
         tool_event_handler=None,
         prefer_direct_workflow_result: bool = False,
@@ -923,7 +923,7 @@ class ChannelMessageHandler:
                 media=media,
                 channel=channel,
                 chat_id=chat_id,
-                account_id=account_id,
+                acease_id=acease_id,
                 cancel_token=cancel_token,
                 yield_intermediate=True,  # 启用流式输出
                 model_override=model_override,
@@ -978,7 +978,7 @@ class ChannelMessageHandler:
         session_route = _resolve_session_route(msg)
         return (
             f"{msg.channel}:"
-            f"{session_route['context_owner_account_id']}:"
+            f"{session_route['context_owner_acease_id']}:"
             f"{session_route['session_chat_id']}"
         )
 
@@ -999,10 +999,10 @@ class ChannelMessageHandler:
         query = select(Session)
         if not include_all:
             session_route = _resolve_session_route(msg)
-            account_id = str(session_route["context_owner_account_id"])
+            acease_id = str(session_route["context_owner_acease_id"])
             session_chat_id = str(session_route["session_chat_id"])
-            prefix = f"{msg.channel}:{account_id}:{session_chat_id}"
-            if account_id == _PRIMARY_ACCOUNT_ID:
+            prefix = f"{msg.channel}:{acease_id}:{session_chat_id}"
+            if acease_id == _PRIMARY_ACEASE_ID:
                 legacy_prefix = f"{msg.channel}:{session_chat_id}"
                 query = query.where(
                     (Session.name.like(f"{prefix}%")) | (Session.name.like(f"{legacy_prefix}%"))
@@ -1016,7 +1016,7 @@ class ChannelMessageHandler:
             result = await db.execute(query)
             return list(result.scalars().all())
 
-    async def _load_session_message_counts(self, session_ids: List[str]) -> Dict[str, int]:
+    async def _load_session_message_eases(self, session_ids: List[str]) -> Dict[str, int]:
         """批量加载会话消息数量。"""
         from sqlalchemy import func, select
 
@@ -1029,7 +1029,7 @@ class ChannelMessageHandler:
                 .where(Message.session_id.in_(session_ids))
                 .group_by(Message.session_id)
             )
-            return {session_id: count for session_id, count in result.all()}
+            return {session_id: ease for session_id, ease in result.all()}
 
     async def _get_session_by_id(self, session_id: str) -> Optional[Session]:
         """根据 ID 查找会话。"""
@@ -1069,9 +1069,9 @@ class ChannelMessageHandler:
         from sqlalchemy import select
         from datetime import datetime
 
-        account_id = str(session_route["context_owner_account_id"])
+        acease_id = str(session_route["context_owner_acease_id"])
         session_chat_id = str(session_route["session_chat_id"])
-        prefix = f"{msg.channel}:{account_id}:{session_chat_id}"
+        prefix = f"{msg.channel}:{acease_id}:{session_chat_id}"
         legacy_prefix = f"{msg.channel}:{session_chat_id}"
         channel_context = self._build_session_channel_context(msg, session_route)
         async with self.db_session_factory() as db:
@@ -1082,7 +1082,7 @@ class ChannelMessageHandler:
                 .limit(1)
             )
             session = result.scalar_one_or_none()
-            if not session and account_id == "default":
+            if not session and acease_id == "default":
                 result = await db.execute(
                     select(Session)
                     .where(Session.name.like(f"{legacy_prefix}%"))
@@ -1100,7 +1100,7 @@ class ChannelMessageHandler:
             # 创建新会话，使用带时间戳的名称
             import uuid
             session_name = (
-                f"{msg.channel}:{account_id}:{session_chat_id}:"
+                f"{msg.channel}:{acease_id}:{session_chat_id}:"
                 f"{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             )
             session = Session(
@@ -1127,7 +1127,7 @@ class ChannelMessageHandler:
         return bool(
             session_route.get("supports_primary_group_shared")
             and session_route.get("is_group")
-            and str(session_route.get("source_account_id") or "") != _PRIMARY_ACCOUNT_ID
+            and str(session_route.get("source_acease_id") or "") != _PRIMARY_ACEASE_ID
         )
 
     def _build_primary_group_session_route(
@@ -1138,11 +1138,11 @@ class ChannelMessageHandler:
         primary_route = dict(session_route)
         primary_route.update(
             {
-                "context_owner_account_id": _PRIMARY_ACCOUNT_ID,
-                "primary_account_id": _PRIMARY_ACCOUNT_ID,
+                "context_owner_acease_id": _PRIMARY_ACEASE_ID,
+                "primary_acease_id": _PRIMARY_ACEASE_ID,
                 "session_scope": "group_shared_primary",
                 "use_primary_group_context": True,
-                "context_owner_bot_label": _format_bot_label(_PRIMARY_ACCOUNT_ID),
+                "context_owner_hub_label": _format_hub_label(_PRIMARY_ACEASE_ID),
             }
         )
         return primary_route
@@ -1161,7 +1161,7 @@ class ChannelMessageHandler:
 
         primary_route = self._build_primary_group_session_route(session_route)
         primary_cache_key = (
-            f"{msg.channel}:{primary_route['context_owner_account_id']}:"
+            f"{msg.channel}:{primary_route['context_owner_acease_id']}:"
             f"{primary_route['session_chat_id']}"
         )
         primary_session_id = await self._get_or_create_session_for_route(
@@ -1200,17 +1200,17 @@ class ChannelMessageHandler:
     ) -> Optional[dict]:
         """构建可持久化的频道会话上下文。"""
         session_route = session_route or _resolve_session_route(msg)
-        account_id = str(session_route["context_owner_account_id"])
+        acease_id = str(session_route["context_owner_acease_id"])
 
         context = {
             "channel": msg.channel,
-            "account_id": account_id,
+            "acease_id": acease_id,
             "sender_id": str(msg.sender_id or ""),
             "chat_id": str(session_route["session_chat_id"] or msg.chat_id or ""),
-            "source_account_id": str(session_route["source_account_id"]),
-            "reply_account_id": str(session_route["reply_account_id"]),
-            "context_owner_account_id": str(session_route["context_owner_account_id"]),
-            "primary_account_id": str(session_route["primary_account_id"]),
+            "source_acease_id": str(session_route["source_acease_id"]),
+            "reply_acease_id": str(session_route["reply_acease_id"]),
+            "context_owner_acease_id": str(session_route["context_owner_acease_id"]),
+            "primary_acease_id": str(session_route["primary_acease_id"]),
             "session_scope": str(session_route["session_scope"]),
             "supports_primary_group_shared": bool(session_route["supports_primary_group_shared"]),
         }
@@ -1234,7 +1234,7 @@ class ChannelMessageHandler:
 
         session_route = _resolve_session_route(msg)
         session_name = (
-            f"{msg.channel}:{str(session_route['context_owner_account_id'])}:{str(session_route['session_chat_id'])}:"
+            f"{msg.channel}:{str(session_route['context_owner_acease_id'])}:{str(session_route['session_chat_id'])}:"
             f"{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         )
         session_id = str(uuid.uuid4())
@@ -1283,7 +1283,7 @@ class ChannelMessageHandler:
             await self._send_reply(msg, empty_text)
             return
 
-        counts = await self._load_session_message_counts([s.id for s in sessions])
+        eases = await self._load_session_message_eases([s.id for s in sessions])
         title = "所有会话列表 (最近10个)" if include_all else "当前聊天会话列表 (最近10个)"
         lines = [f"{title}\n━━━━━━━━━━━━━━━━━━━━━━\n"]
         for i, s in enumerate(sessions, 1):
@@ -1292,7 +1292,7 @@ class ChannelMessageHandler:
             lines.append(
                 f"[{i}] {s.name}\n"
                 f"    ID: {s.id}\n"
-                f"    更新: {updated} | 消息: {counts.get(s.id, 0)}\n"
+                f"    更新: {updated} | 消息: {eases.get(s.id, 0)}\n"
             )
         lines.append("━━━━━━━━━━━━━━━━━━━━━━")
         lines.append("使用 /s <编号|ID> 切换，如: /s 1")
@@ -1376,13 +1376,13 @@ class ChannelMessageHandler:
             result = await db.execute(
                 delete(Message).where(Message.session_id == session_id)
             )
-            deleted_count = result.rowcount
+            deleted_ease = result.rowease
             await db.commit()
         
         await self._send_reply(
             msg, 
             f"历史记录已清除\n\n"
-            f"已删除 {deleted_count} 条消息"
+            f"已删除 {deleted_ease} 条消息"
         )
 
     async def _handle_stop_command(self, msg: InboundMessage) -> None:
@@ -1647,22 +1647,22 @@ class ChannelMessageHandler:
     def _get_route_preference_key(self, msg: InboundMessage) -> str:
         return self._get_chat_key(msg)
 
-    def _resolve_channel_account_config(self, msg: InboundMessage):
+    def _resolve_channel_acease_config(self, msg: InboundMessage):
         channel_config = getattr(config_loader.config.channels, msg.channel, None)
         if channel_config is None:
             return None
 
-        account_id = str((msg.metadata or {}).get("account_id") or "default")
-        root_account_id = str(getattr(channel_config, "account_id", "default") or "default")
-        if account_id == root_account_id:
+        acease_id = str((msg.metadata or {}).get("acease_id") or "default")
+        root_acease_id = str(getattr(channel_config, "acease_id", "default") or "default")
+        if acease_id == root_acease_id:
             return channel_config
 
-        account_cfg = getattr(channel_config, "accounts", {}).get(account_id)
-        return account_cfg or channel_config
+        acease_cfg = getattr(channel_config, "aceases", {}).get(acease_id)
+        return acease_cfg or channel_config
 
     def _get_routing_preferences(self, msg: InboundMessage) -> tuple[str, str]:
         key = self._get_route_preference_key(msg)
-        channel_cfg = self._resolve_channel_account_config(msg)
+        channel_cfg = self._resolve_channel_acease_config(msg)
         if channel_cfg is None:
             channel_cfg = object()
 
@@ -1716,7 +1716,7 @@ class ChannelMessageHandler:
         return build_history_prompt(
             task=task,
             history_messages=history,
-            history_message_count=profile.history_message_count,
+            history_message_ease=profile.history_message_ease,
         )
 
     async def _handle_route_command(self, msg: InboundMessage, content: str) -> None:
@@ -2075,14 +2075,14 @@ class ChannelMessageHandler:
                     from backend.modules.tools.conversation_history import get_conversation_history
 
                     conversation_history = get_conversation_history()
-                    updated_count = await conversation_history.backfill_message_id(
+                    updated_ease = await conversation_history.backfill_message_id(
                         session_id=session_id,
                         message_id=assistant_message.id,
                     )
-                    if updated_count > 0:
+                    if updated_ease > 0:
                         logger.info(
                             f"[{msg.channel}] Backfilled message_id={assistant_message.id} "
-                            f"to {updated_count} team command tool conversations"
+                            f"to {updated_ease} team command tool conversations"
                         )
                 except Exception as e:
                     logger.warning(f"[{msg.channel}] Failed to backfill team command message_id: {e}")
@@ -2117,10 +2117,10 @@ class ChannelMessageHandler:
             "role": "user",
             "sender_id": str(session_route["sender_id"]),
             "sender_name": str(session_route["sender_name"]),
-            "source_account_id": str(session_route["source_account_id"]),
-            "reply_account_id": str(session_route["reply_account_id"]),
-            "context_owner_account_id": str(session_route["context_owner_account_id"]),
-            "primary_account_id": str(session_route["primary_account_id"]),
+            "source_acease_id": str(session_route["source_acease_id"]),
+            "reply_acease_id": str(session_route["reply_acease_id"]),
+            "context_owner_acease_id": str(session_route["context_owner_acease_id"]),
+            "primary_acease_id": str(session_route["primary_acease_id"]),
             "session_scope": str(session_route["session_scope"]),
             "is_group": bool(session_route["is_group"]),
             "group_chat_id": (
@@ -2128,8 +2128,8 @@ class ChannelMessageHandler:
                 if session_route["is_group"]
                 else None
             ),
-            "target_bot_label": str(session_route["target_bot_label"]),
-            "reply_bot_label": str(session_route["reply_bot_label"]),
+            "target_hub_label": str(session_route["target_hub_label"]),
+            "reply_hub_label": str(session_route["reply_hub_label"]),
         }
 
     def _build_assistant_message_context(
@@ -2141,10 +2141,10 @@ class ChannelMessageHandler:
         return {
             "channel": msg.channel,
             "role": "assistant",
-            "source_account_id": str(session_route["source_account_id"]),
-            "reply_account_id": str(session_route["reply_account_id"]),
-            "context_owner_account_id": str(session_route["context_owner_account_id"]),
-            "primary_account_id": str(session_route["primary_account_id"]),
+            "source_acease_id": str(session_route["source_acease_id"]),
+            "reply_acease_id": str(session_route["reply_acease_id"]),
+            "context_owner_acease_id": str(session_route["context_owner_acease_id"]),
+            "primary_acease_id": str(session_route["primary_acease_id"]),
             "session_scope": str(session_route["session_scope"]),
             "is_group": bool(session_route["is_group"]),
             "group_chat_id": (
@@ -2152,8 +2152,8 @@ class ChannelMessageHandler:
                 if session_route["is_group"]
                 else None
             ),
-            "reply_bot_label": str(session_route["reply_bot_label"]),
-            "target_bot_label": str(session_route["target_bot_label"]),
+            "reply_hub_label": str(session_route["reply_hub_label"]),
+            "target_hub_label": str(session_route["target_hub_label"]),
         }
 
     async def _save_message(

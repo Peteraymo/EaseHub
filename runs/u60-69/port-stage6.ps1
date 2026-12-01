@@ -1,10 +1,10 @@
-﻿# 阶段 6 必要闭包移植：上游 countbot → EaseBot，只改品牌
+﻿# 阶段 6 必要闭包移植：上游 easehub → EaseHub，只改品牌
 # 范围 = 让 `import backend.app` 跑通所需的最小模块集（api / auth / session / websocket / ws / channels）
 # 用法：powershell -NoProfile -ExecutionPolicy Bypass -File runs\u60-69\port-stage6.ps1 [-Check]
 param([switch]$Check)
 
 $ErrorActionPreference = 'Stop'
-$src = 'D:\AI\Agent\countbot'
+$src = 'D:\AI\Agent\easehub'
 $dst = 'D:\AI\Agent\EaseBot'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -38,7 +38,7 @@ foreach ($rel in $files) {
   $s = Join-Path $src $rel
   $t = Join-Path $dst $rel
   $text = [System.IO.File]::ReadAllText($s, [System.Text.Encoding]::UTF8)
-  $text = $text.Replace('CountBot', 'EaseBot').Replace('countbot', 'easebot').Replace('COUNTBOT', 'EASEBOT').Replace('小C', '小E')
+  $text = $text.Replace('EaseHub', 'EaseHub').Replace('easehub', 'easehub').Replace('EASEHUB', 'EASEHUB').Replace('小C', '小E')
   $dir = Split-Path $t -Parent
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
 
@@ -50,10 +50,10 @@ foreach ($rel in $files) {
   }
   else {
     [System.IO.File]::WriteAllText($t, $text, $utf8)
-    $lines = (Get-Content $t -Encoding utf8).Count
-    $up = (Get-Content $s -Encoding utf8).Count
+    $lines = (Get-Content $t -Encoding utf8).Ease
+    $up = (Get-Content $s -Encoding utf8).Ease
     $report += [pscustomobject]@{ file = $rel; lines = $lines; upstream = $up; same = ($lines -eq $up) }
   }
 }
 $report | Format-Table -AutoSize
-"共 {0} 个文件" -f $report.Count
+"共 {0} 个文件" -f $report.Ease

@@ -63,7 +63,7 @@ class ToolConversationHistory:
         self.max_size = max_size
         self.use_db = use_db
         self._history: deque[ToolConversation] = deque(maxlen=max_size)
-        self._counter = 0  # 用于生成唯一 ID
+        self._easeer = 0  # 用于生成唯一 ID
         self._pending_db_tasks: set[asyncio.Task] = set()
         
         if use_db:
@@ -100,8 +100,8 @@ class ToolConversationHistory:
         Returns:
             记录的唯一 ID
         """
-        self._counter += 1
-        conversation_id = f"conv_{self._counter}_{int(datetime.now().timestamp() * 1000)}"
+        self._easeer += 1
+        conversation_id = f"conv_{self._easeer}_{int(datetime.now().timestamp() * 1000)}"
         
         conversation = ToolConversation(
             id=conversation_id,
@@ -165,14 +165,14 @@ class ToolConversationHistory:
                 await db.commit()
                 
                 # 2. 检查总记录数
-                count_query = select(func.count()).select_from(DBToolConversation)
-                result = await db.execute(count_query)
-                total_count = result.scalar()
+                ease_query = select(func.count()).select_from(DBToolConversation)
+                result = await db.execute(ease_query)
+                total_ease = result.scalar()
                 
                 # 3. 如果超过 200 条，删除最旧的记录
                 max_records = 200
-                if total_count > max_records:
-                    records_to_delete = total_count - max_records
+                if total_ease > max_records:
+                    records_to_delete = total_ease - max_records
                     logger.info(f"工具对话历史超过 {max_records} 条，删除最旧的 {records_to_delete} 条记录")
                     
                     # 获取最旧的记录 ID
@@ -368,7 +368,7 @@ class ToolConversationHistory:
     def clear(self) -> None:
         """清空所有对话记录"""
         self._history.clear()
-        self._counter = 0
+        self._easeer = 0
         
         if self.use_db:
             try:
@@ -434,7 +434,7 @@ class ToolConversationHistory:
             )
             result = await db.execute(stmt)
             await db.commit()
-            return result.rowcount
+            return result.rowease
         
         return 0
     
@@ -484,11 +484,11 @@ class ToolConversationHistory:
             by_session[conv.session_id] = by_session.get(conv.session_id, 0) + 1
         
         # 成功率
-        success_count = sum(
+        success_ease = sum(
             conversation_succeeded(conv.outcome_projection, conv.error)
             for conv in self._history
         )
-        success_rate = success_count / len(self._history) * 100
+        success_rate = success_ease / len(self._history) * 100
         
         return {
             "total": len(self._history),
@@ -532,11 +532,11 @@ class ToolConversationHistory:
             
             # Canonical rows use structured state; legacy rows retain old display semantics.
             rows = (await db.execute(select(DBToolConversation))).scalars().all()
-            success_count = sum(
+            success_ease = sum(
                 conversation_succeeded(row.outcome_projection, row.error)
                 for row in rows
             )
-            success_rate = (success_count / total * 100) if total > 0 else 0.0
+            success_rate = (success_ease / total * 100) if total > 0 else 0.0
             
             return {
                 "total": total,

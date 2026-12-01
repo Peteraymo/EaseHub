@@ -33,11 +33,11 @@ class TelegramChannel(BaseChannel):
     async def start(self) -> None:
         """启动 Telegram 机器人。"""
         if not self.config.token:
-            logger.error("Telegram bot token not configured")
+            logger.error("Telegram hub token not configured")
             return
 
         try:
-            from telegram import BotCommand, Update
+            from telegram import HubCommand, Update
             from telegram.ext import (
                 Application,
                 CommandHandler,
@@ -62,22 +62,22 @@ class TelegramChannel(BaseChannel):
             MessageHandler(filters.TEXT & ~filters.COMMAND, self._on_message)
         )
 
-        logger.info("Starting Telegram bot (polling mode)...")
+        logger.info("Starting Telegram hub (polling mode)...")
         await self._app.initialize()
         await self._app.start()
 
-        bot_info = await self._app.bot.get_me()
-        logger.info(f"Telegram bot @{bot_info.username} connected")
+        hub_info = await self._app.hub.get_me()
+        logger.info(f"Telegram hub @{hub_info.username} connected")
 
         try:
             commands = [
-                BotCommand("start", "Start the bot"),
-                BotCommand("help", "Show help message"),
+                HubCommand("start", "Start the hub"),
+                HubCommand("help", "Show help message"),
             ]
-            await self._app.bot.set_my_commands(commands)
-            logger.debug("Bot commands registered")
+            await self._app.hub.set_my_commands(commands)
+            logger.debug("Hub commands registered")
         except Exception as e:
-            logger.warning(f"Failed to register bot commands: {e}")
+            logger.warning(f"Failed to register hub commands: {e}")
 
         await self._app.updater.start_polling(
             allowed_updates=["message"], drop_pending_updates=True
@@ -90,7 +90,7 @@ class TelegramChannel(BaseChannel):
         """停止 Telegram 机器人。"""
         self._running = False
         if self._app:
-            logger.info("Stopping Telegram bot...")
+            logger.info("Stopping Telegram hub...")
             await self._app.updater.stop()
             await self._app.stop()
             await self._app.shutdown()
@@ -103,12 +103,12 @@ class TelegramChannel(BaseChannel):
     async def send(self, msg: OutboundMessage) -> None:
         """发送消息到 Telegram，markdown 失败自动降级为纯文本。"""
         if not self._app:
-            logger.warning("Telegram bot not running")
+            logger.warning("Telegram hub not running")
             return
 
         try:
             chat_id = int(msg.chat_id)
-            await self._app.bot.send_message(
+            await self._app.hub.send_message(
                 chat_id=chat_id, text=msg.content, parse_mode="Markdown"
             )
         except ValueError:
@@ -116,7 +116,7 @@ class TelegramChannel(BaseChannel):
         except Exception as e:
             logger.error(f"Error sending Telegram message: {e}")
             try:
-                await self._app.bot.send_message(chat_id=int(msg.chat_id), text=msg.content)
+                await self._app.hub.send_message(chat_id=int(msg.chat_id), text=msg.content)
             except Exception as e2:
                 logger.error(f"Failed to send plain text: {e2}")
 
@@ -143,7 +143,7 @@ class TelegramChannel(BaseChannel):
 
         await update.message.reply_text(
             "*Available Commands*\n\n"
-            "/start — Start the bot\n"
+            "/start — Start the hub\n"
             "/help — Show this help message\n\n"
             "Just send me a text message to chat!",
             parse_mode="Markdown",
@@ -185,29 +185,29 @@ class TelegramChannel(BaseChannel):
     # ------------------------------------------------------------------
 
     async def test_connection(self) -> Dict[str, Any]:
-        """测试 Telegram 连接（验证 bot token）。"""
+        """测试 Telegram 连接（验证 hub token）。"""
         if not self.config.token:
             return {"success": False, "message": "Token not configured"}
 
         try:
-            from telegram import Bot
+            from telegram import Hub
             from telegram.request import HTTPXRequest
 
             kwargs = {}
             if hasattr(self.config, "proxy") and self.config.proxy:
                 kwargs["request"] = HTTPXRequest(proxy=self.config.proxy)
 
-            bot = Bot(token=self.config.token, **kwargs)
-            bot_info = await bot.get_me()
-            await bot.close()
+            hub = Hub(token=self.config.token, **kwargs)
+            hub_info = await hub.get_me()
+            await hub.close()
 
             return {
                 "success": True,
-                "message": f"Connected to @{bot_info.username}",
-                "bot_info": {
-                    "username": bot_info.username,
-                    "first_name": bot_info.first_name,
-                    "id": bot_info.id,
+                "message": f"Connected to @{hub_info.username}",
+                "hub_info": {
+                    "username": hub_info.username,
+                    "first_name": hub_info.first_name,
+                    "id": hub_info.id,
                 },
             }
         except ImportError:

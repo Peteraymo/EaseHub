@@ -40,14 +40,14 @@ class ChannelTestRequest(BaseModel):
     """渠道测试请求"""
     channel: str
     config: Optional[Dict[str, Any]] = None  # 可选的临时配置
-    account_id: Optional[str] = None
+    acease_id: Optional[str] = None
 
 
 class WeChatLoginStartRequest(BaseModel):
     """微信扫码登录启动请求。"""
 
     config: Optional[Dict[str, Any]] = None
-    account_id: Optional[str] = None
+    acease_id: Optional[str] = None
 
 
 class WeChatLoginPollRequest(BaseModel):
@@ -60,11 +60,11 @@ def _mask_channel_secret(key: str, value: Any) -> Any:
     if value is None:
         return value
     lowered = key.lower()
-    if lowered in {"token", "secret", "app_secret", "client_secret", "bot_id"}:
+    if lowered in {"token", "secret", "app_secret", "client_secret", "hub_id"}:
         text = str(value)
         if not text:
             return ""
-        if lowered == "bot_id":
+        if lowered == "hub_id":
             return text[:8] + "..."
         if lowered == "token":
             return text[:10] + "..."
@@ -75,74 +75,74 @@ def _mask_channel_secret(key: str, value: Any) -> Any:
     return value
 
 
-def _normalize_accounts_payload(config_dict: Dict[str, Any]) -> Dict[str, Any]:
+def _normalize_aceases_payload(config_dict: Dict[str, Any]) -> Dict[str, Any]:
     normalized = dict(config_dict)
-    accounts = normalized.get("accounts", {}) or {}
-    normalized["accounts"] = {
-        str(account_id): {
-            **dict(account_cfg),
-            "account_id": str(account_id),
+    aceases = normalized.get("aceases", {}) or {}
+    normalized["aceases"] = {
+        str(acease_id): {
+            **dict(acease_cfg),
+            "acease_id": str(acease_id),
         }
-        for account_id, account_cfg in accounts.items()
+        for acease_id, acease_cfg in aceases.items()
     }
     return normalized
 
 
 def _serialize_channel_for_list(channel_config: Any) -> Dict[str, Any]:
-    config_dict = _normalize_accounts_payload(channel_config.model_dump())
-    accounts = config_dict.get("accounts", {}) or {}
+    config_dict = _normalize_aceases_payload(channel_config.model_dump())
+    aceases = config_dict.get("aceases", {}) or {}
     enabled = bool(config_dict.get("enabled")) or any(
-        bool(account_cfg.get("enabled"))
-        for account_cfg in accounts.values()
+        bool(acease_cfg.get("enabled"))
+        for acease_cfg in aceases.values()
     )
     visible_config = {
         key: _mask_channel_secret(key, value)
         for key, value in config_dict.items()
-        if key != "accounts"
+        if key != "aceases"
     }
-    visible_accounts = {
-        account_id: {
+    visible_aceases = {
+        acease_id: {
             key: _mask_channel_secret(key, value)
-            for key, value in account_cfg.items()
+            for key, value in acease_cfg.items()
         }
-        for account_id, account_cfg in accounts.items()
+        for acease_id, acease_cfg in aceases.items()
     }
 
     return {
         "enabled": enabled,
         "configured": any(
-            bool(account_cfg.get(field))
-            for account_cfg in [config_dict, *accounts.values()]
-            for field in ("token", "app_id", "client_id", "bot_id", "endpoint")
+            bool(acease_cfg.get(field))
+            for acease_cfg in [config_dict, *aceases.values()]
+            for field in ("token", "app_id", "client_id", "hub_id", "endpoint")
         ),
         "config": {
             **visible_config,
-            "accounts": visible_accounts,
-            "account_count": (1 if any(config_dict.get(field) for field in ("token", "app_id", "client_id", "bot_id", "endpoint")) else 0) + len(visible_accounts),
+            "aceases": visible_aceases,
+            "acease_ease": (1 if any(config_dict.get(field) for field in ("token", "app_id", "client_id", "hub_id", "endpoint")) else 0) + len(visible_aceases),
         },
     }
 
 
-def _select_account_config(channel_config: Any, account_id: Optional[str]) -> Any:
-    config_dict = _normalize_accounts_payload(channel_config.model_dump())
-    selected_account_id = str(account_id or config_dict.get("account_id") or "default")
-    top_level_account_id = str(config_dict.get("account_id") or "default")
-    accounts = config_dict.get("accounts", {}) or {}
+def _select_acease_config(channel_config: Any, acease_id: Optional[str]) -> Any:
+    config_dict = _normalize_aceases_payload(channel_config.model_dump())
+    selected_acease_id = str(acease_id or config_dict.get("acease_id") or "default")
+    top_level_acease_id = str(config_dict.get("acease_id") or "default")
+    aceases = config_dict.get("aceases", {}) or {}
 
-    if selected_account_id == top_level_account_id:
-        return channel_config.__class__(**{**config_dict, "accounts": {}, "account_id": top_level_account_id})
+    if selected_acease_id == top_level_acease_id:
+        return channel_config.__class__(**{**config_dict, "aceases": {}, "acease_id": top_level_acease_id})
 
-    account_cfg = accounts.get(selected_account_id)
-    if account_cfg is None:
-        if accounts:
-            raise ValueError(f"机器人账号不存在: {selected_account_id}")
-        return channel_config.__class__(**{**config_dict, "accounts": {}, "account_id": selected_account_id})
+    acease_cfg = aceases.get(selected_acease_id)
+    if acease_cfg is None:
+        if aceases:
+            raise ValueError(f"机器人账号不存在: {selected_acease_id}")
+        return channel_config.__class__(**{**config_dict, "aceases": {}, "acease_id": selected_acease_id})
 
     merged_data = {
         **config_dict,
-        **account_cfg,
-        "accounts": {},
-        "account_id": selected_account_id,
+        **acease_cfg,
+        "aceases": {},
+        "acease_id": selected_acease_id,
     }
     return channel_config.__class__(**merged_data)
 
@@ -150,52 +150,52 @@ def _select_account_config(channel_config: Any, account_id: Optional[str]) -> An
 _CHANNEL_UNIQUE_ID_FIELDS: Dict[str, tuple[str, ...]] = {
     "telegram": ("token",),
     "qq": ("app_id",),
-    "wechat": ("login_bot_id",),
+    "wechat": ("login_hub_id",),
     "dingtalk": ("client_id",),
     "feishu": ("app_id",),
     "weibo": ("app_id",),
-    "wecom": ("bot_id",),
+    "wecom": ("hub_id",),
 }
 
 
-def _validate_duplicate_accounts(channel_name: str, channel_config: Any) -> None:
+def _validate_duplicate_aceases(channel_name: str, channel_config: Any) -> None:
     """校验多机器人配置中是否复用了同一物理机器人身份。"""
     unique_fields = _CHANNEL_UNIQUE_ID_FIELDS.get(channel_name)
     if not unique_fields:
         return
 
-    config_dict = _normalize_accounts_payload(channel_config.model_dump())
+    config_dict = _normalize_aceases_payload(channel_config.model_dump())
     seen: Dict[str, str] = {}
 
-    def build_signature(account_cfg: Dict[str, Any]) -> Optional[str]:
+    def build_signature(acease_cfg: Dict[str, Any]) -> Optional[str]:
         parts = []
         for field in unique_fields:
-            value = str(account_cfg.get(field) or "").strip()
+            value = str(acease_cfg.get(field) or "").strip()
             if not value:
                 return None
             parts.append(f"{field}={value}")
         return "|".join(parts)
 
-    accounts_to_check = [
-        (str(config_dict.get("account_id") or "default"), config_dict),
+    aceases_to_check = [
+        (str(config_dict.get("acease_id") or "default"), config_dict),
         *[
-            (str(account_id), dict(account_cfg))
-            for account_id, account_cfg in (config_dict.get("accounts", {}) or {}).items()
+            (str(acease_id), dict(acease_cfg))
+            for acease_id, acease_cfg in (config_dict.get("aceases", {}) or {}).items()
         ],
     ]
 
-    for account_id, account_cfg in accounts_to_check:
-        signature = build_signature(account_cfg)
+    for acease_id, acease_cfg in aceases_to_check:
+        signature = build_signature(acease_cfg)
         if not signature:
             continue
-        previous_account = seen.get(signature)
-        if previous_account is not None:
+        previous_acease = seen.get(signature)
+        if previous_acease is not None:
             fields_text = ", ".join(unique_fields)
             raise ValueError(
-                f"检测到重复机器人配置：账号 '{account_id}' 与 '{previous_account}' 使用相同的 {fields_text}。"
+                f"检测到重复机器人配置：账号 '{acease_id}' 与 '{previous_acease}' 使用相同的 {fields_text}。"
                 "同一个物理机器人不能重复配置为多个账号。"
             )
-        seen[signature] = account_id
+        seen[signature] = acease_id
 
 
 def _validate_external_coding_route_config(channel_name: str, channel_config: Any) -> None:
@@ -204,26 +204,26 @@ def _validate_external_coding_route_config(channel_name: str, channel_config: An
     workspace.mkdir(parents=True, exist_ok=True)
     registry = ExternalAgentRegistry(workspace=workspace)
 
-    config_dict = _normalize_accounts_payload(channel_config.model_dump())
-    accounts_to_check = [
-        (str(config_dict.get("account_id") or "default"), config_dict),
+    config_dict = _normalize_aceases_payload(channel_config.model_dump())
+    aceases_to_check = [
+        (str(config_dict.get("acease_id") or "default"), config_dict),
         *[
-            (str(account_id), dict(account_cfg))
-            for account_id, account_cfg in (config_dict.get("accounts", {}) or {}).items()
+            (str(acease_id), dict(acease_cfg))
+            for acease_id, acease_cfg in (config_dict.get("aceases", {}) or {}).items()
         ],
     ]
 
-    for account_id, account_cfg in accounts_to_check:
-        route_mode = str(account_cfg.get("routing_mode", "ai") or "ai").strip().lower()
+    for acease_id, acease_cfg in aceases_to_check:
+        route_mode = str(acease_cfg.get("routing_mode", "ai") or "ai").strip().lower()
         if route_mode not in {"ai", "direct"}:
             raise ValueError(
-                f"{channel_name} 渠道账号 '{account_id}' 的路由模式无效: {route_mode}"
+                f"{channel_name} 渠道账号 '{acease_id}' 的路由模式无效: {route_mode}"
             )
 
-        profile_name = str(account_cfg.get("external_coding_profile", "") or "").strip()
+        profile_name = str(acease_cfg.get("external_coding_profile", "") or "").strip()
         if route_mode == "direct" and not profile_name:
             raise ValueError(
-                f"{channel_name} 渠道账号 '{account_id}' 处于直通模式时，必须设置默认外部编程工具。"
+                f"{channel_name} 渠道账号 '{acease_id}' 处于直通模式时，必须设置默认外部编程工具。"
             )
 
         if profile_name:
@@ -231,7 +231,7 @@ def _validate_external_coding_route_config(channel_name: str, channel_config: An
                 registry.resolve_profile(profile_name)
             except Exception as exc:
                 raise ValueError(
-                    f"{channel_name} 渠道账号 '{account_id}' 的外部编程工具不可用: {exc}"
+                    f"{channel_name} 渠道账号 '{acease_id}' 的外部编程工具不可用: {exc}"
                 ) from exc
 
 
@@ -424,12 +424,12 @@ async def test_channel(request: ChannelTestRequest):
     """测试指定渠道的连接"""
     try:
         manager = get_channel_manager()
-        account_id = str(request.account_id or "").strip() or None
+        acease_id = str(request.acease_id or "").strip() or None
         
         if request.config:
             logger.info(
                 f"Testing {request.channel} with temporary config"
-                f"{f' for account {account_id}' if account_id else ''}"
+                f"{f' for acease {acease_id}' if acease_id else ''}"
             )
             
             # 创建临时配置对象
@@ -457,10 +457,10 @@ async def test_channel(request: ChannelTestRequest):
                 }
 
             temp_channel_config = config_classes[request.channel](
-                **_normalize_accounts_payload(request.config)
+                **_normalize_aceases_payload(request.config)
             )
-            _validate_duplicate_accounts(request.channel, temp_channel_config)
-            temp_config = _select_account_config(temp_channel_config, account_id)
+            _validate_duplicate_aceases(request.channel, temp_channel_config)
+            temp_config = _select_acease_config(temp_channel_config, acease_id)
 
             from backend.modules.channels.qq import QQChannel
             from backend.modules.channels.feishu import FeishuChannel
@@ -492,7 +492,7 @@ async def test_channel(request: ChannelTestRequest):
                 }
         else:
             # 使用已保存的配置测试
-            result = await manager.test_channel(request.channel, account_id=account_id)
+            result = await manager.test_channel(request.channel, acease_id=acease_id)
         
         # 翻译英文消息为中文
         message = result["message"]
@@ -506,7 +506,7 @@ async def test_channel(request: ChannelTestRequest):
             "Configuration format validated successfully. Enable the channel to test the actual connection.": "配置格式验证通过。启用渠道后将进行实际连接测试。",
             "QQ credentials verified successfully - connection test passed": "QQ 凭据验证成功 - 连接测试通过",
             "Invalid App ID or Secret - credentials rejected by QQ": "App ID 或 Secret 无效 - QQ 拒绝了凭据",
-            "Access denied - check your bot permissions at q.qq.com": "访问被拒绝 - 请在 q.qq.com 检查机器人权限",
+            "Access denied - check your hub permissions at q.qq.com": "访问被拒绝 - 请在 q.qq.com 检查机器人权限",
             "Connection timeout - check your network connection or QQ API status": "连接超时 - 请检查网络连接或 QQ API 状态",
             "Network error - unable to reach QQ API": "网络错误 - 无法连接到 QQ API",
             "QQ SDK not installed. Run: pip install qq-botpy": "QQ SDK 未安装。运行: pip install qq-botpy",
@@ -533,16 +533,16 @@ async def test_channel(request: ChannelTestRequest):
             "python-telegram-bot not installed": "python-telegram-bot 未安装",
             
             # 企业微信渠道消息
-            "Bot ID or Secret not configured": "Bot ID 或 Secret 未配置",
-            "Invalid Bot ID format - Bot ID should be at least 8 characters": "Bot ID 格式无效 - 至少需要 8 个字符",
+            "Hub ID or Secret not configured": "Hub ID 或 Secret 未配置",
+            "Invalid Hub ID format - Hub ID should be at least 8 characters": "Hub ID 格式无效 - 至少需要 8 个字符",
             "Invalid Secret format - Secret should be at least 16 characters": "Secret 格式无效 - 至少需要 16 个字符",
-            "Invalid Bot ID format - should contain only letters, numbers, hyphens and underscores": "Bot ID 格式无效 - 只能包含字母、数字、连字符和下划线",
+            "Invalid Hub ID format - should contain only letters, numbers, hyphens and underscores": "Hub ID 格式无效 - 只能包含字母、数字、连字符和下划线",
             "Invalid Secret format - should contain only letters, numbers, hyphens and underscores": "Secret 格式无效 - 只能包含字母、数字、连字符和下划线",
             "Invalid WebSocket URL format - should start with ws:// or wss://": "WebSocket URL 格式无效 - 必须以 ws:// 或 wss:// 开头",
             "WeCom credentials verified successfully - connection test passed": "企业微信凭据验证成功 - 连接测试通过",
-            "Invalid Bot ID or Secret - authentication failed (error code: 40001)": "Bot ID 或 Secret 无效 - 认证失败（错误码：40001）",
-            "Invalid Bot ID or Secret - bot not found or disabled (error code: 40014)": "Bot ID 或 Secret 无效 - 机器人未找到或已禁用（错误码：40014）",
-            "Invalid Bot ID - bot not found or incorrect format (error code: 93019)": "Bot ID 无效 - 机器人未找到或格式不正确（错误码：93019）",
+            "Invalid Hub ID or Secret - authentication failed (error code: 40001)": "Hub ID 或 Secret 无效 - 认证失败（错误码：40001）",
+            "Invalid Hub ID or Secret - hub not found or disabled (error code: 40014)": "Hub ID 或 Secret 无效 - 机器人未找到或已禁用（错误码：40014）",
+            "Invalid Hub ID - hub not found or incorrect format (error code: 93019)": "Hub ID 无效 - 机器人未找到或格式不正确（错误码：93019）",
             "Connection timeout - check your network connection or WeCom API status": "连接超时 - 请检查网络连接或企业微信 API 状态",
             "Invalid WebSocket URL - check the websocket_url configuration": "WebSocket URL 无效 - 请检查 websocket_url 配置",
             "Invalid response format from WeCom server": "企业微信服务器响应格式无效",
@@ -555,8 +555,8 @@ async def test_channel(request: ChannelTestRequest):
         # 动态消息翻译（前缀匹配）
         if translated_message == message:
             if message.startswith("Connected to @"):
-                bot_username = message[len("Connected to @"):]
-                translated_message = f"已连接到 @{bot_username}"
+                hub_username = message[len("Connected to @"):]
+                translated_message = f"已连接到 @{hub_username}"
             elif message.startswith("Connection failed:"):
                 error_detail = message[len("Connection failed:"):].strip()
                 # Flood control 友好提示
@@ -571,24 +571,24 @@ async def test_channel(request: ChannelTestRequest):
                         translated_message = f"测试过于频繁，Telegram 暂时限制了请求，请 {seconds} 秒后再试（不影响正常聊天）"
                 else:
                     translated_message = f"连接失败: {error_detail}"
-            elif message.startswith("Invalid Bot ID or Secret - credentials rejected by WeCom:"):
-                error_detail = message[len("Invalid Bot ID or Secret - credentials rejected by WeCom:"):].strip()
-                translated_message = f"Bot ID 或 Secret 无效 - 企业微信拒绝了凭据: {error_detail}"
-            elif message.startswith("Connection closed by server - check your Bot ID and Secret (code:"):
+            elif message.startswith("Invalid Hub ID or Secret - credentials rejected by WeCom:"):
+                error_detail = message[len("Invalid Hub ID or Secret - credentials rejected by WeCom:"):].strip()
+                translated_message = f"Hub ID 或 Secret 无效 - 企业微信拒绝了凭据: {error_detail}"
+            elif message.startswith("Connection closed by server - check your Hub ID and Secret (code:"):
                 import re
                 code_match = re.search(r'\(code: (\w+)\)', message)
                 if code_match:
                     code = code_match.group(1)
-                    translated_message = f"服务器关闭连接 - 请检查 Bot ID 和 Secret（错误码：{code}）"
+                    translated_message = f"服务器关闭连接 - 请检查 Hub ID 和 Secret（错误码：{code}）"
                 else:
-                    translated_message = "服务器关闭连接 - 请检查 Bot ID 和 Secret"
+                    translated_message = "服务器关闭连接 - 请检查 Hub ID 和 Secret"
             elif message.startswith("Network error - unable to reach WeCom API:"):
                 error_detail = message[len("Network error - unable to reach WeCom API:"):].strip()
                 translated_message = f"网络错误 - 无法连接到企业微信 API: {error_detail}"
         
         # 翻译 note 字段
-        if result.get("bot_info") and result["bot_info"].get("note"):
-            note = result["bot_info"]["note"]
+        if result.get("hub_info") and result["hub_info"].get("note"):
+            note = result["hub_info"]["note"]
             note_translations = {
                 "Full connection test will be performed when channel is enabled": "启用渠道后将进行完整连接测试",
                 "Format check passed. Real connection test will be performed when channel is enabled.": "格式检查通过。启用渠道后将进行真实连接测试。",
@@ -596,23 +596,23 @@ async def test_channel(request: ChannelTestRequest):
                 "Successfully authenticated with QQ API": "成功通过 QQ API 认证",
                 "Successfully authenticated with WeCom API": "成功通过企业微信 API 认证",
             }
-            result["bot_info"]["note"] = note_translations.get(note, note)
+            result["hub_info"]["note"] = note_translations.get(note, note)
         
         # 翻译 status 字段
-        if result.get("bot_info") and result["bot_info"].get("status"):
-            status = result["bot_info"]["status"]
+        if result.get("hub_info") and result["hub_info"].get("status"):
+            status = result["hub_info"]["status"]
             status_translations = {
                 "configured": "已配置",
                 "format_validated": "格式已验证",
                 "credentials_verified": "凭据已验证",
                 "connected": "已连接"
             }
-            result["bot_info"]["status"] = status_translations.get(status, status)
+            result["hub_info"]["status"] = status_translations.get(status, status)
         
         return {
             "success": result["success"],
             "message": translated_message,
-            "data": result.get("bot_info")
+            "data": result.get("hub_info")
         }
     
     except Exception as e:
@@ -631,15 +631,15 @@ async def start_wechat_login(request: WeChatLoginStartRequest):
         from backend.modules.config.schema import WeChatConfig
 
         channel_config = WeChatConfig(
-            **_normalize_accounts_payload(
+            **_normalize_aceases_payload(
                 request.config or config_loader.config.channels.wechat.model_dump()
             )
         )
-        account_id = str(request.account_id or "default").strip() or "default"
-        resolved_config = _select_account_config(channel_config, account_id)
+        acease_id = str(request.acease_id or "default").strip() or "default"
+        resolved_config = _select_acease_config(channel_config, acease_id)
 
         result = await start_wechat_qr_login(
-            account_id=account_id,
+            acease_id=acease_id,
             base_url=str(getattr(resolved_config, "base_url", "") or ""),
             config_snapshot=channel_config.model_dump(),
         )
@@ -664,29 +664,29 @@ async def poll_wechat_login(request: WeChatLoginPollRequest, fastapi_request: Re
             return result
 
         config_snapshot = result.get("config_snapshot") or config_loader.config.channels.wechat.model_dump()
-        channel_config = WeChatConfig(**_normalize_accounts_payload(config_snapshot))
-        account_id = str(result.get("account_id") or "default").strip() or "default"
+        channel_config = WeChatConfig(**_normalize_aceases_payload(config_snapshot))
+        acease_id = str(result.get("acease_id") or "default").strip() or "default"
 
         login_data = dict(result.get("result") or {})
-        merged_channel_config = _normalize_accounts_payload(channel_config.model_dump())
+        merged_channel_config = _normalize_aceases_payload(channel_config.model_dump())
         merged_channel_config["enabled"] = True
-        accounts = merged_channel_config.get("accounts", {}) or {}
-        top_level_account_id = str(merged_channel_config.get("account_id") or "default")
+        aceases = merged_channel_config.get("aceases", {}) or {}
+        top_level_acease_id = str(merged_channel_config.get("acease_id") or "default")
 
-        if account_id == top_level_account_id:
+        if acease_id == top_level_acease_id:
             merged_channel_config["enabled"] = True
             merged_channel_config.update(login_data)
         else:
-            account_payload = dict(accounts.get(account_id) or {})
-            account_payload.update(login_data)
-            account_payload["account_id"] = account_id
-            account_payload["enabled"] = True
-            accounts[account_id] = account_payload
-            merged_channel_config["accounts"] = accounts
+            acease_payload = dict(aceases.get(acease_id) or {})
+            acease_payload.update(login_data)
+            acease_payload["acease_id"] = acease_id
+            acease_payload["enabled"] = True
+            aceases[acease_id] = acease_payload
+            merged_channel_config["aceases"] = aceases
 
-        clear_wechat_session_pause(account_id)
+        clear_wechat_session_pause(acease_id)
         config_loader.config.channels.wechat = WeChatConfig(**merged_channel_config)
-        _validate_duplicate_accounts("wechat", config_loader.config.channels.wechat)
+        _validate_duplicate_aceases("wechat", config_loader.config.channels.wechat)
         _validate_external_coding_route_config("wechat", config_loader.config.channels.wechat)
         await config_loader.save()
 
@@ -699,9 +699,9 @@ async def poll_wechat_login(request: WeChatLoginPollRequest, fastapi_request: Re
             "success": True,
             "status": "confirmed",
             "message": "微信连接成功",
-            "account_id": account_id,
+            "acease_id": acease_id,
             "result": login_data,
-            "config": _normalize_accounts_payload(config_loader.config.channels.wechat.model_dump()),
+            "config": _normalize_aceases_payload(config_loader.config.channels.wechat.model_dump()),
         }
     except Exception as e:
         logger.error(f"Failed to poll wechat login: {e}")
@@ -742,16 +742,16 @@ async def update_channel_config(request: ChannelConfigUpdate, fastapi_request: R
             "xiaozhi": XiaozhiConfig,
         }
 
-        merged_config = _normalize_accounts_payload(channel_config.model_dump())
+        merged_config = _normalize_aceases_payload(channel_config.model_dump())
         merged_config.update(request.config)
-        merged_config = _normalize_accounts_payload(merged_config)
+        merged_config = _normalize_aceases_payload(merged_config)
         setattr(
             config.channels,
             request.channel,
             config_classes[request.channel](**merged_config),
         )
         updated_channel_config = getattr(config.channels, request.channel)
-        _validate_duplicate_accounts(request.channel, updated_channel_config)
+        _validate_duplicate_aceases(request.channel, updated_channel_config)
         _validate_external_coding_route_config(request.channel, updated_channel_config)
         
         # 保存配置
@@ -815,7 +815,7 @@ async def get_channel_config(channel: str):
             setattr(config.channels, channel, channel_config)
             await config_loader.save()
 
-        config_dict = _normalize_accounts_payload(channel_config.model_dump())
+        config_dict = _normalize_aceases_payload(channel_config.model_dump())
         
         return {
             "success": True,

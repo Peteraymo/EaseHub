@@ -1,4 +1,4 @@
-"""WorkflowTool — exposes WorkflowEngine as an EaseBot tool.
+"""WorkflowTool — exposes WorkflowEngine as an EaseHub tool.
 
 The primary Agent calls ``workflow_run`` to trigger a structured
 multi-agent workflow and receives the fully compiled results when

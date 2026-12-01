@@ -31,7 +31,7 @@ class SessionTask:
     task_id: str
     cancel_token: CancellationToken
     created_at: datetime = field(default_factory=datetime.now)
-    connection_count: int = 0  # 引用计数
+    connection_ease: int = 0  # 引用计数
 
 
 # 会话任务管理器
@@ -65,14 +65,14 @@ def get_cancel_token(session_id: str) -> CancellationToken:
         _session_tasks[session_id] = SessionTask(
             task_id=task_id,
             cancel_token=cancel_token,
-            connection_count=0
+            connection_ease=0
         )
         logger.debug(f"Created new cancel token for session {session_id} (task_id={task_id})")
     
     return _session_cancel_tokens[session_id]
 
 
-def increment_connection_count(session_id: str) -> int:
+def increment_connection_ease(session_id: str) -> int:
     """增加会话的连接计数
     
     Args:
@@ -82,14 +82,14 @@ def increment_connection_count(session_id: str) -> int:
         int: 当前连接数
     """
     if session_id in _session_tasks:
-        _session_tasks[session_id].connection_count += 1
-        count = _session_tasks[session_id].connection_count
-        logger.debug(f"Session {session_id} connection count: {count}")
-        return count
+        _session_tasks[session_id].connection_ease += 1
+        ease = _session_tasks[session_id].connection_ease
+        logger.debug(f"Session {session_id} connection ease: {ease}")
+        return ease
     return 0
 
 
-def decrement_connection_count(session_id: str) -> int:
+def decrement_connection_ease(session_id: str) -> int:
     """减少会话的连接计数
     
     Args:
@@ -99,10 +99,10 @@ def decrement_connection_count(session_id: str) -> int:
         int: 当前连接数
     """
     if session_id in _session_tasks:
-        _session_tasks[session_id].connection_count = max(0, _session_tasks[session_id].connection_count - 1)
-        count = _session_tasks[session_id].connection_count
-        logger.debug(f"Session {session_id} connection count: {count}")
-        return count
+        _session_tasks[session_id].connection_ease = max(0, _session_tasks[session_id].connection_ease - 1)
+        ease = _session_tasks[session_id].connection_ease
+        logger.debug(f"Session {session_id} connection ease: {ease}")
+        return ease
     return 0
 
 
@@ -170,8 +170,8 @@ async def schedule_delayed_cancellation(session_id: str, delay_seconds: int = 5)
                 return
             
             # 检查是否有新连接（使用引用计数）
-            if current.connection_count > 0:
-                logger.debug(f"Session {session_id} has {current.connection_count} connections, skip cancellation")
+            if current.connection_ease > 0:
+                logger.debug(f"Session {session_id} has {current.connection_ease} connections, skip cancellation")
                 return
             
             # 执行取消
@@ -351,12 +351,12 @@ class ConnectionManager:
                 if connection_id in conn_ids:
                     conn_ids.discard(connection_id)
                     # 减少连接计数
-                    count = decrement_connection_count(session_id)
+                    ease = decrement_connection_ease(session_id)
                     
                     if not conn_ids:
                         del self._session_connections[session_id]
                         # 记录需要检查的会话（连接数为 0）
-                        if count == 0:
+                        if ease == 0:
                             sessions_to_check.append(session_id)
 
             # 移除连接
@@ -385,8 +385,8 @@ class ConnectionManager:
             
             if is_new:
                 # 增加连接计数
-                count = increment_connection_count(session_id)
-                logger.debug(f"连接 {connection_id} 绑定到会话 {session_id} (连接数: {count})")
+                ease = increment_connection_ease(session_id)
+                logger.debug(f"连接 {connection_id} 绑定到会话 {session_id} (连接数: {ease})")
         
         # 在锁外取消延迟取消（避免死锁）
         if is_new:
@@ -431,12 +431,12 @@ class ConnectionManager:
             logger.debug(f"[WS] 会话 {session_id} 无活跃 WebSocket 连接（可能是频道会话）")
             return 0
 
-        success_count = 0
+        success_ease = 0
         for connection_id in connection_ids:
             if await self.send_message(connection_id, message):
-                success_count += 1
+                success_ease += 1
 
-        return success_count
+        return success_ease
 
     async def broadcast(self, message: ServerMessage) -> int:
         """广播消息到所有连接
@@ -448,15 +448,15 @@ class ConnectionManager:
             int: 成功发送的连接数
         """
         connection_ids = list(self._connections.keys())
-        success_count = 0
+        success_ease = 0
 
         for connection_id in connection_ids:
             if await self.send_message(connection_id, message):
-                success_count += 1
+                success_ease += 1
 
-        return success_count
+        return success_ease
 
-    def get_connection_count(self) -> int:
+    def get_connection_ease(self) -> int:
         """获取活跃连接数
 
         Returns:
@@ -464,7 +464,7 @@ class ConnectionManager:
         """
         return len(self._connections)
 
-    def get_session_connection_count(self, session_id: str) -> int:
+    def get_session_connection_ease(self, session_id: str) -> int:
         """获取会话的连接数
 
         Args:
@@ -674,17 +674,17 @@ async def send_dict_to_session(session_id: str, data: dict) -> int:
         return 0
 
     payload = json.dumps(data, ensure_ascii=False)
-    success_count = 0
+    success_ease = 0
     for conn_id in list(connection_ids):
         ws = connection_manager._connections.get(conn_id)
         if ws:
             try:
                 await ws.send_text(payload)
-                success_count += 1
+                success_ease += 1
             except Exception as exc:
                 logger.debug(f"send_dict_to_session 失败 (连接 {conn_id}): {exc}")
                 await connection_manager.disconnect(conn_id)
-    return success_count
+    return success_ease
 
 
 async def send_error(session_id: str, message: str, code: Optional[str] = None) -> int:

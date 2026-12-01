@@ -51,7 +51,7 @@ class StreamingResponseHandler:
         self.on_progress = on_progress
 
         self.total_sent = 0
-        self.chunk_count = 0
+        self.chunk_ease = 0
 
     async def stream_text(self, text: str) -> int:
         """流式推送文本
@@ -66,18 +66,18 @@ class StreamingResponseHandler:
             return 0
 
         total_length = len(text)
-        sent_count = 0
+        sent_ease = 0
 
         if self.chunk_size > 0:
             # 分块发送
             for i in range(0, total_length, self.chunk_size):
                 chunk = text[i : i + self.chunk_size]
-                count = await send_message_chunk(self.session_id, chunk)
+                ease = await send_message_chunk(self.session_id, chunk)
 
-                if count > 0:
-                    sent_count += 1
+                if ease > 0:
+                    sent_ease += 1
                     self.total_sent += len(chunk)
-                    self.chunk_count += 1
+                    self.chunk_ease += 1
 
                     # 调用进度回调
                     if self.on_progress:
@@ -88,13 +88,13 @@ class StreamingResponseHandler:
                         await asyncio.sleep(self.delay_ms / 1000.0)
         else:
             # 一次性发送
-            count = await send_message_chunk(self.session_id, text)
-            if count > 0:
-                sent_count = 1
+            ease = await send_message_chunk(self.session_id, text)
+            if ease > 0:
+                sent_ease = 1
                 self.total_sent += len(text)
-                self.chunk_count += 1
+                self.chunk_ease += 1
 
-        return sent_count
+        return sent_ease
 
     async def stream_iterator(
         self, iterator: AsyncIterator[str]
@@ -107,21 +107,21 @@ class StreamingResponseHandler:
         Returns:
             int: 发送的块数
         """
-        sent_count = 0
+        sent_ease = 0
 
         async for chunk in iterator:
             if chunk:
-                count = await send_message_chunk(self.session_id, chunk)
-                if count > 0:
-                    sent_count += 1
+                ease = await send_message_chunk(self.session_id, chunk)
+                if ease > 0:
+                    sent_ease += 1
                     self.total_sent += len(chunk)
-                    self.chunk_count += 1
+                    self.chunk_ease += 1
 
                     # 延迟
                     if self.delay_ms > 0:
                         await asyncio.sleep(self.delay_ms / 1000.0)
 
-        return sent_count
+        return sent_ease
 
     def get_stats(self) -> Dict[str, int]:
         """获取统计信息
@@ -131,7 +131,7 @@ class StreamingResponseHandler:
         """
         return {
             "total_sent": self.total_sent,
-            "chunk_count": self.chunk_count,
+            "chunk_ease": self.chunk_ease,
         }
 
 
@@ -165,7 +165,7 @@ class BufferedStreamingHandler:
 
         self.buffer = ""
         self.total_sent = 0
-        self.flush_count = 0
+        self.flush_ease = 0
         self._last_flush = asyncio.get_event_loop().time()
 
     async def write(self, text: str) -> None:
@@ -195,16 +195,16 @@ class BufferedStreamingHandler:
         if not self.buffer:
             return 0
 
-        count = await send_message_chunk(self.session_id, self.buffer)
+        ease = await send_message_chunk(self.session_id, self.buffer)
 
-        if count > 0:
+        if ease > 0:
             self.total_sent += len(self.buffer)
-            self.flush_count += 1
+            self.flush_ease += 1
 
         self.buffer = ""
         self._last_flush = asyncio.get_event_loop().time()
 
-        return count
+        return ease
 
     async def stream_iterator(
         self, iterator: AsyncIterator[str]
@@ -229,7 +229,7 @@ class BufferedStreamingHandler:
         """
         return {
             "total_sent": self.total_sent,
-            "flush_count": self.flush_count,
+            "flush_ease": self.flush_ease,
             "buffer_length": len(self.buffer),
         }
 

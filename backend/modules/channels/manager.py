@@ -65,14 +65,14 @@ class ChannelManager:
                 instances = self._iter_channel_instances(name, channel_cfg)
                 if not instances:
                     continue
-                for instance_key, instance_cfg, account_id in instances:
+                for instance_key, instance_cfg, acease_id in instances:
                     channel = cls(instance_cfg)
                     self.channels[instance_key] = channel
                     self._channels_by_type.setdefault(name, []).append(instance_key)
                     if name not in self._default_channel_keys:
                         self._default_channel_keys[name] = instance_key
                     setattr(channel, "_instance_key", instance_key)
-                    setattr(channel, "_account_id", account_id)
+                    setattr(channel, "_acease_id", acease_id)
                     logger.debug(f"{class_name} initialized for {instance_key}")
             except ImportError as e:
                 logger.warning(f"{name} channel not available: {e}")
@@ -85,24 +85,24 @@ class ChannelManager:
             channel.set_message_callback(self._on_inbound_message)
 
     @staticmethod
-    def _build_instance_key(channel_name: str, account_id: str) -> str:
-        return f"{channel_name}:{account_id}"
+    def _build_instance_key(channel_name: str, acease_id: str) -> str:
+        return f"{channel_name}:{acease_id}"
 
     def _iter_channel_instances(self, channel_name: str, channel_cfg: Any) -> List[Tuple[str, Any, str]]:
         """展开单渠道配置为多个机器人实例配置。"""
         instances: List[Tuple[str, Any, str]] = []
         seen_keys: set[str] = set()
         seen_signatures: Dict[str, str] = {}
-        base_config_data = channel_cfg.model_dump(exclude={"accounts"})
+        base_config_data = channel_cfg.model_dump(exclude={"aceases"})
 
         unique_field_map = {
             "telegram": ("token",),
             "qq": ("app_id",),
-            "wechat": ("login_bot_id",),
+            "wechat": ("login_hub_id",),
             "dingtalk": ("client_id",),
             "feishu": ("app_id",),
             "weibo": ("app_id",),
-            "wecom": ("bot_id",),
+            "wecom": ("hub_id",),
         }
 
         def build_signature(config_data: Dict[str, Any]) -> Optional[str]:
@@ -117,73 +117,73 @@ class ChannelManager:
                 parts.append(f"{field}={value}")
             return "|".join(parts)
 
-        def register_signature(account_id: str, config_data: Dict[str, Any]) -> bool:
+        def register_signature(acease_id: str, config_data: Dict[str, Any]) -> bool:
             signature = build_signature(config_data)
             if not signature:
                 return True
             existing = seen_signatures.get(signature)
             if existing is not None:
                 logger.warning(
-                    f"Duplicate physical bot detected for {channel_name}: "
-                    f"account '{account_id}' reuses credentials from '{existing}' ({signature})"
+                    f"Duplicate physical hub detected for {channel_name}: "
+                    f"acease '{acease_id}' reuses credentials from '{existing}' ({signature})"
                 )
                 return False
-            seen_signatures[signature] = account_id
+            seen_signatures[signature] = acease_id
             return True
 
         top_level_enabled = bool(getattr(channel_cfg, "enabled", False))
-        top_level_account_id = str(getattr(channel_cfg, "account_id", "default") or "default")
+        top_level_acease_id = str(getattr(channel_cfg, "acease_id", "default") or "default")
         if top_level_enabled:
-            if not register_signature(top_level_account_id, base_config_data):
+            if not register_signature(top_level_acease_id, base_config_data):
                 logger.warning(
-                    f"Skipping duplicated channel account: {self._build_instance_key(channel_name, top_level_account_id)}"
+                    f"Skipping duplicated channel acease: {self._build_instance_key(channel_name, top_level_acease_id)}"
                 )
             else:
-                top_level_cfg = channel_cfg.model_copy(update={"account_id": top_level_account_id})
-                top_level_key = self._build_instance_key(channel_name, top_level_account_id)
+                top_level_cfg = channel_cfg.model_copy(update={"acease_id": top_level_acease_id})
+                top_level_key = self._build_instance_key(channel_name, top_level_acease_id)
                 instances.append(
                     (
                         top_level_key,
                         top_level_cfg,
-                        top_level_account_id,
+                        top_level_acease_id,
                     )
                 )
                 seen_keys.add(top_level_key)
 
-        accounts = getattr(channel_cfg, "accounts", {}) or {}
-        for raw_account_id, account_cfg in accounts.items():
-            account_id = str(raw_account_id or getattr(account_cfg, "account_id", "default") or "default")
-            if isinstance(account_cfg, dict):
-                enabled = bool(account_cfg.get("enabled", False))
+        aceases = getattr(channel_cfg, "aceases", {}) or {}
+        for raw_acease_id, acease_cfg in aceases.items():
+            acease_id = str(raw_acease_id or getattr(acease_cfg, "acease_id", "default") or "default")
+            if isinstance(acease_cfg, dict):
+                enabled = bool(acease_cfg.get("enabled", False))
             else:
-                enabled = bool(getattr(account_cfg, "enabled", False))
+                enabled = bool(getattr(acease_cfg, "enabled", False))
             if not enabled:
                 continue
-            instance_key = self._build_instance_key(channel_name, account_id)
+            instance_key = self._build_instance_key(channel_name, acease_id)
             if instance_key in seen_keys:
-                logger.warning(f"Duplicate channel account ignored: {instance_key}")
+                logger.warning(f"Duplicate channel acease ignored: {instance_key}")
                 continue
-            if isinstance(account_cfg, dict):
+            if isinstance(acease_cfg, dict):
                 merged_data = {
                     **base_config_data,
-                    **account_cfg,
-                    "account_id": account_id,
-                    "accounts": {},
+                    **acease_cfg,
+                    "acease_id": acease_id,
+                    "aceases": {},
                 }
-                if not register_signature(account_id, merged_data):
-                    logger.warning(f"Skipping duplicated channel account: {instance_key}")
+                if not register_signature(acease_id, merged_data):
+                    logger.warning(f"Skipping duplicated channel acease: {instance_key}")
                     continue
                 instance_cfg = channel_cfg.__class__(**merged_data)
             else:
-                if not register_signature(account_id, account_cfg.model_dump()):
-                    logger.warning(f"Skipping duplicated channel account: {instance_key}")
+                if not register_signature(acease_id, acease_cfg.model_dump()):
+                    logger.warning(f"Skipping duplicated channel acease: {instance_key}")
                     continue
-                instance_cfg = account_cfg.model_copy(update={"account_id": account_id})
+                instance_cfg = acease_cfg.model_copy(update={"acease_id": acease_id})
             instances.append(
                 (
                     instance_key,
                     instance_cfg,
-                    account_id,
+                    acease_id,
                 )
             )
             seen_keys.add(instance_key)
@@ -295,11 +295,11 @@ class ChannelManager:
         await self.bus.publish_outbound(msg)
 
     def _resolve_outbound_channel(self, msg: OutboundMessage) -> Optional[BaseChannel]:
-        """根据 channel + account_id 解析具体机器人实例。"""
+        """根据 channel + acease_id 解析具体机器人实例。"""
         metadata = msg.metadata or {}
-        account_id = str(metadata.get("account_id") or "").strip()
-        if account_id:
-            instance_key = self._build_instance_key(msg.channel, account_id)
+        acease_id = str(metadata.get("acease_id") or "").strip()
+        if acease_id:
+            instance_key = self._build_instance_key(msg.channel, acease_id)
             channel = self.channels.get(instance_key)
             if channel:
                 return channel
@@ -310,22 +310,22 @@ class ChannelManager:
             return self.channels.get(default_key)
         return self.channels.get(msg.channel)
 
-    def get_channel(self, name: str, account_id: Optional[str] = None) -> Optional[BaseChannel]:
+    def get_channel(self, name: str, acease_id: Optional[str] = None) -> Optional[BaseChannel]:
         """按名称获取频道实例。"""
-        if account_id:
-            return self.channels.get(self._build_instance_key(name, account_id))
+        if acease_id:
+            return self.channels.get(self._build_instance_key(name, acease_id))
         default_key = self._default_channel_keys.get(name)
         if default_key:
             return self.channels.get(default_key)
         return self.channels.get(name)
 
-    async def test_channel(self, name: str, account_id: Optional[str] = None) -> Dict[str, Any]:
+    async def test_channel(self, name: str, acease_id: Optional[str] = None) -> Dict[str, Any]:
         """测试指定频道的连接。"""
         if name not in _CHANNEL_REGISTRY:
             return {"success": False, "message": f"Unknown channel: {name}"}
 
         # 已初始化的频道直接测试
-        channel = self.get_channel(name, account_id=account_id)
+        channel = self.get_channel(name, acease_id=acease_id)
         if channel:
             try:
                 return await channel.test_connection()
@@ -350,15 +350,15 @@ class ChannelManager:
             temp_instances = self._iter_channel_instances(name, channel_cfg)
             temp_cfg = channel_cfg
             if temp_instances:
-                if account_id:
+                if acease_id:
                     matched = next(
-                        (instance_cfg for _, instance_cfg, instance_account_id in temp_instances if instance_account_id == account_id),
+                        (instance_cfg for _, instance_cfg, instance_acease_id in temp_instances if instance_acease_id == acease_id),
                         None,
                     )
                     if matched is None:
                         return {
                             "success": False,
-                            "message": f"Channel account not found: {name}:{account_id}",
+                            "message": f"Channel acease not found: {name}:{acease_id}",
                         }
                     temp_cfg = matched
                 else:
@@ -378,7 +378,7 @@ class ChannelManager:
             running = False
             for instance_key in instance_keys:
                 channel = self.channels[instance_key]
-                account_id = getattr(channel, "account_id", "default")
+                acease_id = getattr(channel, "acease_id", "default")
                 runtime_status = {}
                 if hasattr(channel, "get_runtime_status"):
                     try:
@@ -389,7 +389,7 @@ class ChannelManager:
                 effective_running = bool(
                     runtime_status.get("healthy_running", channel.is_running)
                 )
-                instances[account_id] = {
+                instances[acease_id] = {
                     "enabled": True,
                     "running": effective_running,
                     "display_name": channel.display_name,

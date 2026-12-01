@@ -298,14 +298,14 @@ class ExternalAgentRegistry:
                 "must be one of stateless, history, native"
             )
 
-        history_message_count = item.get("history_message_count", 10)
-        if not isinstance(history_message_count, int):
+        history_message_ease = item.get("history_message_ease", 10)
+        if not isinstance(history_message_ease, int):
             raise ValueError(
-                f"Invalid profile '{name}' in {self.config_path}: 'history_message_count' must be an integer"
+                f"Invalid profile '{name}' in {self.config_path}: 'history_message_ease' must be an integer"
             )
-        if history_message_count < 1 or history_message_count > 50:
+        if history_message_ease < 1 or history_message_ease > 50:
             raise ValueError(
-                f"Invalid profile '{name}' in {self.config_path}: 'history_message_count' must be between 1 and 50"
+                f"Invalid profile '{name}' in {self.config_path}: 'history_message_ease' must be between 1 and 50"
             )
 
         success_exit_codes = item.get("success_exit_codes", [0])
@@ -360,7 +360,7 @@ class ExternalAgentRegistry:
             env=dict(env),
             inherit_env=list(inherit_env),
             session_mode=session_mode,
-            history_message_count=history_message_count,
+            history_message_ease=history_message_ease,
             timeout=timeout,
             success_exit_codes=list(success_exit_codes) or [0],
         )
@@ -392,7 +392,7 @@ class ExternalAgentRegistry:
                     "working_dir": "",
                     "inherit_env": ["ANTHROPIC_API_KEY"],
                     "session_mode": "native",
-                    "history_message_count": 10,
+                    "history_message_ease": 10,
                     "timeout": 900,
                 },
                 {
@@ -414,7 +414,7 @@ class ExternalAgentRegistry:
                     "stdin_template": "{prompt}",
                     "inherit_env": ["OPENAI_API_KEY"],
                     "session_mode": "history",
-                    "history_message_count": 10,
+                    "history_message_ease": 10,
                     "timeout": 900,
                 },
                 {
@@ -434,7 +434,7 @@ class ExternalAgentRegistry:
                         "OPENCODE_CONFIG_CONTENT",
                     ],
                     "session_mode": "history",
-                    "history_message_count": 10,
+                    "history_message_ease": 10,
                     "timeout": 900,
                 },
                 {
@@ -449,7 +449,7 @@ class ExternalAgentRegistry:
                     "working_dir": "",
                     "inherit_env": ["DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL", "DSH_HOME"],
                     "session_mode": "history",
-                    "history_message_count": 10,
+                    "history_message_ease": 10,
                     "timeout": 900,
                 },
             ],

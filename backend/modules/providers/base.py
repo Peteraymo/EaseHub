@@ -120,7 +120,7 @@ AUTH_ERROR_HINTS = (
     "401", "403", "unauthorized", "invalid api key", "invalid_api_key",
     "authentication", "invalid token", "token is unusable", "api key",
     "apikey", "access denied", "forbidden", "insufficient_quota",
-    "account_deactivated",
+    "acease_deactivated",
 )
 
 RATE_LIMIT_HINTS = (

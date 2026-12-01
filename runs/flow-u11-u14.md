@@ -1,7 +1,7 @@
 # U11—U14 完整执行流程（依赖重排版）
 
-> 生成：2026-11-17｜适用：EaseBot 阶段 1（配置/DB/基础设施）
-> 上游对照：`D:\AI\Agent\countbot`（提交 `d5cb8cb`）
+> 生成：2026-11-17｜适用：EaseHub 阶段 1（配置/DB/基础设施）
+> 上游对照：`D:\AI\Agent\easehub`（提交 `d5cb8cb`）
 > 用法：从上往下做，每段做完勾掉；证据一律落 `runs/uXX/`；产品树只放源码，不放笔记。
 > 预计：U10 剩余 ≈1 天，U11 2 天，U12 1 天，U14 1 天，U13 2 天，收口 0.5 天 → **约 7 天**。
 
@@ -42,7 +42,7 @@ backend/modules/config/__init__.py 不存在 / 上游 1 行
 
 | 计划原文 | 实际 |
 |---|---|
-| U11"9 张表" | **8 张**。实测上游 `data/countbot.db`：`agent_teams, cron_jobs, messages, personalities, sessions, settings, tasks, tool_conversations` |
+| U11"9 张表" | **8 张**。实测上游 `data/easehub.db`：`agent_teams, cron_jobs, messages, personalities, sessions, settings, tasks, tool_conversations` |
 | U13"`/api/system/health` 200" | 该路由属 `api/system.py`（U6x）。U13 能验的是 `backend/app.py:611` 的 **`/api/health`** |
 | U14"workspace 生成 skills/ 与 AI_QUICK_REFERENCE.md" | 源目录 `workspace/skills/` 现在是空的、`AI_QUICK_REFERENCE.md` 还不存在（U122 才播种）。U14 只能验**幂等 + marker**，真播种延后到 U122 复验 |
 
@@ -60,7 +60,7 @@ backend/modules/config/__init__.py 不存在 / 上游 1 行
 | S2 | `utils/paths.py` | 92 | 同名 | 打印 5 个路径 | 1h |
 | S3a | `models/*.py`（8 个 + `__init__`） | 20-72 | 同名 | `from backend.models import *` | 4h |
 | S3b | `database.py` | 280 | 同名 | init_db→8 表 + CRUD | 3h |
-| S4 | `utils/datetime_utils.py` `network.py` `runtime_env.py` `logger.py` | 15/47/62/126 | 同名 | 日志落 `data/logs/EaseBot_*.log`；`EASEBOT_PORT` 生效 | 3h |
+| S4 | `utils/datetime_utils.py` `network.py` `runtime_env.py` `logger.py` | 15/47/62/126 | 同名 | 日志落 `data/logs/EaseHub_*.log`；`EASEHUB_PORT` 生效 | 3h |
 | S5 | `modules/workspace/{__init__,manager,seeding}.py` | 10/351/76 | 同名 | marker 幂等、第二次复制 0 | 4h |
 | S6 | `modules/providers/{__init__,registry}.py`（借 U20） | 1/263 | 同名 | `AppConfig()` 出 22 个 provider | 2h |
 | S7 | `backend/app.py`（最小版）、`utils/file_dialog.py`、`utils/process_manager.py`、`start_dev.py`、`start_app.py` | 642/175/242/120/137 | 同名 | `python start_dev.py` + `/api/health` | 6h |
@@ -75,9 +75,9 @@ backend/modules/config/__init__.py 不存在 / 上游 1 行
    cd D:\AI\Agent\EaseBot
    .\.venv\Scripts\python.exe -m py_compile backend\modules\config\schema.py
    ```
-2. **行数对齐**：`(Get-Content 文件 -Encoding utf8).Count` 要等于上游同文件行数。行数不对 = 空行/括号/缩进有问题，先修再加下一段。
+2. **行数对齐**：`(Get-Content 文件 -Encoding utf8).Ease` 要等于上游同文件行数。行数不对 = 空行/括号/缩进有问题，先修再加下一段。
    ⚠️ **本机是 PowerShell 5.1，`Get-Content` 默认按 GBK(ANSI) 解码**。中文注释的 UTF-8 文件会被解成乱码，甚至把换行字节吃掉导致行数偏小（本文档 577 行，不带 `-Encoding utf8` 数出来是 448）。**所有数行数/查字符串的命令都必须带 `-Encoding utf8`**。
-3. **只改品牌**，逐条对照 §3.1 例外清单：`CountBot→EaseBot`、`countbot→easebot`、`COUNTBOT→EASEBOT`、`小C→小E`、qwen 默认值、version 1.00。
+3. **只改品牌**，逐条对照 §3.1 例外清单：`EaseHub→EaseHub`、`easehub→easehub`、`EASEHUB→EASEHUB`、`小C→小E`、qwen 默认值、version 1.00。
 4. **不抄整文件**：以上游为"参考行号"，自己敲；卡住就看上游对应行。
 5. **编码 UTF-8 无 BOM**。PowerShell 5.1 的 `-Encoding utf8` 会带 BOM，用编辑器或 `Set-Content -Encoding utf8NoBOM`（PS7）。
 6. **`import` 失败先判断是不是"依赖还没写"**，别急着改代码——本阶段大量"正常失败"（见各段⚠️）。
@@ -121,16 +121,16 @@ pwsh -NoProfile -File runs\eval\daily-judge.ps1            # 真跑；FAIL 不�
 **为什么这一段最长却最快：** 9 个渠道是同一个模式复制 9 次——每个渠道两个类：
 
 ```python
-class XxxAccountConfig(ChannelAccountConfig):
+class XxxAceaseConfig(ChannelAceaseConfig):
     """<渠道>机器人配置"""
     <本渠道独有字段>
 
-class XxxConfig(XxxAccountConfig):
+class XxxConfig(XxxAceaseConfig):
     """<渠道>渠道配置"""
-    accounts: Dict[str, XxxAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, XxxAceaseConfig] = Field(default_factory=dict)
 ```
 
-先写 `168-183` 的公共基类 `ChannelAccountConfig`（6 个字段：`enabled/display_name/account_id/allow_from/routing_mode/external_coding_profile`），再按表逐个套模板。
+先写 `168-183` 的公共基类 `ChannelAceaseConfig`（6 个字段：`enabled/display_name/acease_id/allow_from/routing_mode/external_coding_profile`），再按表逐个套模板。
 
 | 渠道 | 行段 | 独有字段 |
 |---|---|---|
@@ -139,20 +139,20 @@ class XxxConfig(XxxAccountConfig):
 | QQ | 210-222 | `app_id`、`secret`、`markdown_enabled=True`、`group_markdown_enabled=True` |
 | DingTalk | 225-235 | `client_id`、`client_secret` |
 | Feishu | 238-248 | `app_id`、`app_secret` |
-| Weibo | 251-264 | `app_id`、`app_secret`、**重复声明 `account_id`**、`token_endpoint`、`ws_endpoint` |
-| WeCom | 267-278 | `bot_id`、`secret`、`websocket_url` |
-| WeChat | 281-294 | `base_url`、`cdn_base_url`、`token`、`login_bot_id`、`login_user_id` |
+| Weibo | 251-264 | `app_id`、`app_secret`、**重复声明 `acease_id`**、`token_endpoint`、`ws_endpoint` |
+| WeCom | 267-278 | `hub_id`、`secret`、`websocket_url` |
+| WeChat | 281-294 | `base_url`、`cdn_base_url`、`token`、`login_hub_id`、`login_user_id` |
 | Xiaozhi | 297-307 | `endpoint`、`enable_conversation=False` |
 
 **三个坑：**
-- 第 177 行 `routing_mode` 的描述里有 `通过 CountBot 主 AI` → 改 `EaseBot`（这是本段唯一的品牌点）。
-- 微博在子类里**又写了一遍 `account_id`**（覆盖父类默认值），上游如此，保留，别"优化"掉。
+- 第 177 行 `routing_mode` 的描述里有 `通过 EaseHub 主 AI` → 改 `EaseHub`（这是本段唯一的品牌点）。
+- 微博在子类里**又写了一遍 `acease_id`**（覆盖父类默认值），上游如此，保留，别"优化"掉。
 - 类之间空 **2 行**、字段之间空 **1 行**，照上游；行数 307 是硬指标。
 
 **判据：**
 ```powershell
-(Get-Content backend\modules\config\schema.py -Encoding utf8).Count          # 应为 307
-.\.venv\Scripts\python.exe -c "from backend.modules.config.schema import ChannelsConfig; c=ChannelsConfig(); print(c.weibo.token_endpoint, c.wechat.login_bot_id=='', c.xiaozhi.enable_conversation, len(c.telegram.accounts))"
+(Get-Content backend\modules\config\schema.py -Encoding utf8).Ease          # 应为 307
+.\.venv\Scripts\python.exe -c "from backend.modules.config.schema import ChannelsConfig; c=ChannelsConfig(); print(c.weibo.token_endpoint, c.wechat.login_hub_id=='', c.xiaozhi.enable_conversation, len(c.telegram.aceases))"
 # 期望：http://open-im.api.weibo.com/open/auth/ws_token True False 0
 ```
 证据 → `runs/u10/segment4-check.txt`。
@@ -180,7 +180,7 @@ class XxxConfig(XxxAccountConfig):
 
 **判据：**
 ```powershell
-(Get-Content backend\modules\config\schema.py -Encoding utf8).Count            # 389
+(Get-Content backend\modules\config\schema.py -Encoding utf8).Ease            # 389
 .\.venv\Scripts\python.exe -m py_compile backend\modules\config\schema.py
 .\.venv\Scripts\python.exe -c "from backend.modules.config.schema import McpConfig; c=McpConfig(); print(c.enabled, c.registry.servers, c.registry.version)"
 # 期望：False [] 1
@@ -215,7 +215,7 @@ class XxxConfig(XxxAccountConfig):
 
 **判据：**
 ```powershell
-(Get-Content backend\modules\config\loader.py -Encoding utf8).Count            # 145
+(Get-Content backend\modules\config\loader.py -Encoding utf8).Ease            # 145
 .\.venv\Scripts\python.exe -m py_compile backend\modules\config\loader.py
 ```
 证据 → `runs/u10/loader-compile.txt`。
@@ -240,11 +240,11 @@ class XxxConfig(XxxAccountConfig):
 - `get_application_root()`：资源根（`frontend/dist`、`resources`、内置 `workspace`）；冻结态优先 `sys._MEIPASS`。
 - `get_data_dir()` / `get_workspace_dir()` / `get_config_dir()`：各自 `mkdir(parents=True, exist_ok=True)`。
 - 5 个模块级常量：`APPLICATION_ROOT / RUNTIME_ROOT / DATA_DIR / WORKSPACE_DIR / CONFIG_DIR`（**import 即建目录**，这是副作用，别奇怪为什么一 import 就多了文件夹）。
-- `__main__` 自测块：打印 5 个路径。品牌点：`print("CountBot 路径配置")` → `EaseBot`。
+- `__main__` 自测块：打印 5 个路径。品牌点：`print("EaseHub 路径配置")` → `EaseHub`。
 
 **判据：**
 ```powershell
-(Get-Content backend\utils\paths.py -Encoding utf8).Count                      # 92
+(Get-Content backend\utils\paths.py -Encoding utf8).Ease                      # 92
 .\.venv\Scripts\python.exe -m backend.utils.paths
 # 期望 RUNTIME_ROOT = D:\AI\Agent\EaseBot
 #      DATA_DIR     = D:\AI\Agent\EaseBot\data
@@ -276,7 +276,7 @@ class XxxConfig(XxxAccountConfig):
 
 **判据：**
 ```powershell
-Get-ChildItem backend\models\*.py | ForEach-Object { "{0} {1}" -f (Get-Content $_ -Encoding utf8).Count, $_.Name }
+Get-ChildItem backend\models\*.py | ForEach-Object { "{0} {1}" -f (Get-Content $_ -Encoding utf8).Ease, $_.Name }
 # 期望：20 setting.py / 65 session.py / 36 message.py / 31 task.py / 55 cron_job.py / 43 personality.py / 72 agent_team.py / 45 tool_conversation.py / 12 __init__.py
 ```
 （`database.py` 没写完前 `from backend.models import *` 会失败，因为 `Base` 还没定义——正常。）
@@ -290,7 +290,7 @@ Get-ChildItem backend\models\*.py | ForEach-Object { "{0} {1}" -f (Get-Content $
 | 块 | 行 | 内容 |
 |---|---|---|
 | imports | 3-13 | `dataclass`、`Path`、`Tuple`、`loguru`、`create_engine/inspect`、async 三件套、`DeclarativeBase`、**`from backend.utils.paths import DATA_DIR`** |
-| 路径常量 | 16-18 | `DATABASE_PATH = DATA_DIR / "countbot.db"` → **改 `easebot.db`**；`DATABASE_URL`（aiosqlite）/`SYNC_DATABASE_URL` |
+| 路径常量 | 16-18 | `DATABASE_PATH = DATA_DIR / "easehub.db"` → **改 `easehub.db`**；`DATABASE_URL`（aiosqlite）/`SYNC_DATABASE_URL` |
 | `Base` | 21-24 | `class Base(DeclarativeBase)` |
 | 迁移 dataclass ×2 | 27-41 | `CompatibilityColumnMigration(name, ddl)`、`CompatibilityTableMigration(table_name, columns)`，`frozen=True` |
 | 迁移清单 | 43-126 | 5 张表的 12 条 ALTER 定义（sessions 9 条、agent_teams 2、messages 1、cron_jobs 1、tool_conversations 1、tasks 1）。**这是"旧库升级"契约，新库上是空操作，但不能省** |
@@ -311,7 +311,7 @@ $code = @'
 import asyncio, sqlite3
 from backend.database import init_db
 asyncio.run(init_db())
-c = sqlite3.connect(r"D:\AI\Agent\EaseBot\data\easebot.db")
+c = sqlite3.connect(r"D:\AI\Agent\EaseBot\data\easehub.db")
 print(sorted(r[0] for r in c.execute("select name from sqlite_master where type='table'")))
 '@
 $code | .\.venv\Scripts\python.exe -
@@ -348,7 +348,7 @@ $code | .\.venv\Scripts\python.exe -
 ```powershell
 $code = @'
 import sqlite3
-c = sqlite3.connect(r"D:\AI\Agent\EaseBot\data\easebot.db")
+c = sqlite3.connect(r"D:\AI\Agent\EaseBot\data\easehub.db")
 for t in ("sessions", "messages", "cron_jobs"):
     print(t, [r[1] for r in c.execute(f"PRAGMA table_info({t})")])
 '@
@@ -369,31 +369,31 @@ $code | .\.venv\Scripts\python.exe -
 判据：返回你本机局域网 IP 或空列表；不抛异常。
 
 ### S4c｜`runtime_env.py`（62 行）——**品牌重灾区**
-- `COUNTBOT_HOST_ENV = "COUNTBOT_HOST"` → `"EASEBOT_HOST"`；`COUNTBOT_PORT_ENV` 同理（共 **8 处**，行 11、12、19、24、31、34、50、51）。
+- `EASEHUB_HOST_ENV = "EASEHUB_HOST"` → `"EASEHUB_HOST"`；`EASEHUB_PORT_ENV` 同理（共 **8 处**，行 11、12、19、24、31、34、50、51）。
 - 5 个函数：`resolve_bind_host` / `resolve_bind_port`（两种 ValueError：非整数、越界）/ `resolve_bind_address` / `apply_bind_env`（**写回 os.environ**，供子进程继承）/ `is_public_bind_host` / `get_local_client_host`（`0.0.0.0` 之类换成 `localhost`）。
 - 常量：`DEFAULT_BIND_HOST="127.0.0.1"`、`DEFAULT_BIND_PORT=8000`、`PUBLIC_BIND_HOSTS`、`LOCAL_CLIENT_HOSTS`。
 
 判据：
 ```powershell
 .\.venv\Scripts\python.exe -c "from backend.utils.runtime_env import resolve_bind_address; print(resolve_bind_address())"   # ('127.0.0.1', 8000)
-$env:EASEBOT_PORT='8123'; .\.venv\Scripts\python.exe -c "from backend.utils.runtime_env import resolve_bind_address; print(resolve_bind_address())"   # ('127.0.0.1', 8123)
-$env:EASEBOT_PORT='99999'; .\.venv\Scripts\python.exe -c "from backend.utils.runtime_env import resolve_bind_address; resolve_bind_address()"   # ValueError: EASEBOT_PORT must be between 1 and 65535
-Remove-Item Env:\EASEBOT_PORT
+$env:EASEHUB_PORT='8123'; .\.venv\Scripts\python.exe -c "from backend.utils.runtime_env import resolve_bind_address; print(resolve_bind_address())"   # ('127.0.0.1', 8123)
+$env:EASEHUB_PORT='99999'; .\.venv\Scripts\python.exe -c "from backend.utils.runtime_env import resolve_bind_address; resolve_bind_address()"   # ValueError: EASEHUB_PORT must be between 1 and 65535
+Remove-Item Env:\EASEHUB_PORT
 ```
 
 ### S4d｜`logger.py`（126 行）
 三块：
 1. `SuppressNoisyAccessFilter`（39-66）：专门过滤 uvicorn access log 的**扫描噪音**——非本机的 401 全丢；404 只保留"已知应用路径"（`/`、`/favicon.ico`、`/login`、`/robots.txt` 与 `/api/ /assets/ /setup/ /ws/` 前缀）。uvicorn 的 access record `args` 是 5 元组，顺序 `(client_addr, method, full_path, http_version, status_code)`。
 2. `build_uvicorn_log_config`（69-77）：`deepcopy` uvicorn 默认 `LOGGING_CONFIG`，往 `filters` 塞 `"()"` 指向本类，再挂到 `handlers.access.filters`。
-3. `setup_logger`（80-126）：Windows 下把 `sys.stderr` 重新包成 UTF-8（`io.TextIOWrapper`，`errors="replace"`，`line_buffering=True`）→ `logger.remove()` → 3 个 sink：stderr（INFO+，带色）、`data/logs/CountBot_{time}.log`（DEBUG，0 点轮转，留 7 天，zip）、`data/logs/error_{time}.log`（ERROR，留 30 天）。
+3. `setup_logger`（80-126）：Windows 下把 `sys.stderr` 重新包成 UTF-8（`io.TextIOWrapper`，`errors="replace"`，`line_buffering=True`）→ `logger.remove()` → 3 个 sink：stderr（INFO+，带色）、`data/logs/EaseHub_{time}.log`（DEBUG，0 点轮转，留 7 天，zip）、`data/logs/error_{time}.log`（ERROR，留 30 天）。
 
-**品牌点（2 处）：** 日志文件名 `CountBot_` → `EaseBot_`（108 行）。
+**品牌点（2 处）：** 日志文件名 `EaseHub_` → `EaseHub_`（108 行）。
 
 判据：
 ```powershell
 .\.venv\Scripts\python.exe -c "from backend.utils.logger import setup_logger; setup_logger(); from loguru import logger; logger.info('smoke')"
-Get-ChildItem data\logs                                     # 应出现 EaseBot_2026-11-17.log 与（若有 error）error_2026-11-17.log
-Select-String data\logs\EaseBot_*.log -Pattern "日志系统初始化完成|smoke"
+Get-ChildItem data\logs                                     # 应出现 EaseHub_2026-11-17.log 与（若有 error）error_2026-11-17.log
+Select-String data\logs\EaseHub_*.log -Pattern "日志系统初始化完成|smoke"
 ```
 证据 → `runs/u12/env.txt`（三个 env 用例）、`runs/u12/logger.txt`。
 
@@ -414,8 +414,8 @@ Select-String data\logs\EaseBot_*.log -Pattern "日志系统初始化完成|smok
 | `resolve_workspace_path_or_default` | 111-120 | 传了路径就试，失败回退默认；返回 `(Path, used_fallback)` |
 | `set_workspace_path` | 122-125 | prepare + activate |
 | `_get_default_workspace_path` | 132-165 | 开发态 `parent.parent.parent.parent`（**四级**，manager.py 比 paths.py 深一层）；`workspace/temp` |
-| `get_temp_file` | 167-171 | 前缀 `countbot_` → **`easebot_`**（唯一品牌点） |
-| `clean_temp_files` | 173-225 | 按 mtime 清，`clean_all` 无视时间；返回 `{success, cleaned_count, message}` |
+| `get_temp_file` | 167-171 | 前缀 `easehub_` → **`easehub_`**（唯一品牌点） |
+| `clean_temp_files` | 173-225 | 按 mtime 清，`clean_all` 无视时间；返回 `{success, cleaned_ease, message}` |
 | `get_workspace_info` | 227-347 | 30 s 缓存；`os.walk` 限深 10 层、跳过隐藏目录/`node_modules`/`__pycache__`/`dist` 等；>100 MB 文件不计；`format_size` |
 
 **两个坑：**
@@ -507,10 +507,10 @@ $code | .\.venv\Scripts\python.exe -
 |---|---|---|
 | 1-17 | docstring、`asyncio/contextlib/Path`、`FastAPI/HTTPException`、`CORSMiddleware`、`StaticFiles`、`logger`、`setup_logger`、`resolve_bind_host`、`get_db_session_factory`、`APP_VERSION`、模块级 `setup_logger()` | 无 |
 | 151-155 | `@asynccontextmanager` + `async def lifespan(app)` + `from backend.database import init_db` + `from backend.modules.config.loader import config_loader` | 无 |
-| 174-180 | `logger.info(...)` / `app.state.background_tasks = []` / `await init_db()` / `logger.info("Database initialized")` / `await config_loader.load()` / `config = config_loader.config` | 174 行 `Starting CountBot backend...` → `EaseBot` |
+| 174-180 | `logger.info(...)` / `app.state.background_tasks = []` / `await init_db()` / `logger.info("Database initialized")` / `await config_loader.load()` / `config = config_loader.config` | 174 行 `Starting EaseHub backend...` → `EaseHub` |
 | 405 | `yield` | 无 |
 | 411 | `logger.info("Backend shutdown complete")` | 无 |
-| 414-422 | `app = FastAPI(...)` | 415/416 `CountBot` → `EaseBot` |
+| 414-422 | `app = FastAPI(...)` | 415/416 `EaseHub` → `EaseHub` |
 | 425 | `app.state.bind_host = resolve_bind_host()` | 无 |
 | 446-452 | CORS 中间件 | 无 |
 | 611-613 | `@app.get("/api/health")` → `{"status":"ok","version":APP_VERSION}` | 无 |
@@ -536,8 +536,8 @@ $code | .\.venv\Scripts\python.exe -
 ⚠️ 真弹窗别在自动化里跑（会卡住等用户点）。
 
 ### S7c｜`utils/process_manager.py`（242 行）
-`ProcessManager`：PID 文件 `data/.CountBot.pid` → **`.EaseBot.pid`**（16 行）；`cleanup_orphaned_processes`（清主进程 + 飞书 worker 子进程）；`_is_process_running` / `_terminate_process(timeout=2)`（先 terminate 再 kill）；`write_pid_file` / `remove_pid_file`。`SignalHandler`：SIGINT/SIGTERM → 清理 → `sys.exit`。模块级 `cleanup_all_processes()` / `setup_graceful_shutdown()`。
-品牌点 2 处：16 行 PID 文件名、53 行日志 `Found existing CountBot process`。
+`ProcessManager`：PID 文件 `data/.EaseHub.pid` → **`.EaseHub.pid`**（16 行）；`cleanup_orphaned_processes`（清主进程 + 飞书 worker 子进程）；`_is_process_running` / `_terminate_process(timeout=2)`（先 terminate 再 kill）；`write_pid_file` / `remove_pid_file`。`SignalHandler`：SIGINT/SIGTERM → 清理 → `sys.exit`。模块级 `cleanup_all_processes()` / `setup_graceful_shutdown()`。
+品牌点 2 处：16 行 PID 文件名、53 行日志 `Found existing EaseHub process`。
 判据：`python -c "from backend.utils.process_manager import setup_graceful_shutdown; print(setup_graceful_shutdown())"` 不报错（注意它可能注册信号处理器，别在长驻进程里随便调）。
 
 ### S7d｜`start_dev.py`（120）与 `start_app.py`（137）
@@ -549,7 +549,7 @@ $code | .\.venv\Scripts\python.exe -
 | Windows | `run_kwargs["loop"] = "none"`（否则 reload 用 SelectorEventLoop，`create_subprocess_shell` 不可用） | 无 |
 | 浏览器 | 不打开 | `open_browser_delayed(url, 15.0)` 守护线程 |
 | 优雅关闭 | 无 | `setup_graceful_shutdown()` + `process_manager.remove_pid_file()` |
-| 品牌 | 文件头 docstring、60 行启动语、83/87 行 `COUNTBOT_HOST` 提示 | 3、87、109 行同理 |
+| 品牌 | 文件头 docstring、60 行启动语、83/87 行 `EASEHUB_HOST` 提示 | 3、87、109 行同理 |
 
 判据（**这是 U13 的主判据**）：
 ```powershell
@@ -562,15 +562,15 @@ Invoke-RestMethod http://127.0.0.1:8000/api/health
 # 期望：status ok / version 1.00
 
 # 再验端口覆盖
-$env:EASEBOT_PORT='8123'; .\.venv\Scripts\python.exe start_dev.py   # Local: http://localhost:8123
+$env:EASEHUB_PORT='8123'; .\.venv\Scripts\python.exe start_dev.py   # Local: http://localhost:8123
 ```
 证据 → `runs/u13/health.json`、`runs/u13/startup.log`。
 
 ### S7e｜启动 trace 观察卡（计划要求）
 记三样到 `runs/u13/harness.md`：
 1. 启动耗时（从执行到 `Application startup complete` 的秒数）；
-2. `data/` 下新生成了什么（`easebot.db` 大小、`logs/` 文件数、`settings` 表行数）；
-3. `/api/health` 返回体，和 `data/logs/EaseBot_*.log` 前 10 行。
+2. `data/` 下新生成了什么（`easehub.db` 大小、`logs/` 文件数、`settings` 表行数）；
+3. `/api/health` 返回体，和 `data/logs/EaseHub_*.log` 前 10 行。
 
 ---
 
@@ -581,7 +581,7 @@ $env:EASEBOT_PORT='8123'; .\.venv\Scripts\python.exe start_dev.py   # Local: htt
 | 单元 | 建议观测（10-20 分钟就能做） |
 |---|---|
 | U11 | `settings` 表首次 `save()` 后有多少行？`providers.*.api_key` 存的是 `""` 还是 `null`？删库重启 vs 不删重启，行为差在哪 |
-| U12 | `EASEBOT_PORT` 覆盖链（默认 8000 ← 环境变量）；日志 0 点轮转的文件名格式；`data/logs` 与 `data/` 的关系 |
+| U12 | `EASEHUB_PORT` 覆盖链（默认 8000 ← 环境变量）；日志 0 点轮转的文件名格式；`data/logs` 与 `data/` 的关系 |
 | U13 | 启动 trace（§S7e）；没有 `frontend/dist` 时 `/` 的 404 与 `/api/health` 的 200 并存 |
 | U14 | marker 幂等：连跑两次 `seed_*` 的 `copied_entries`；把 workspace 指到只读盘会怎样（回退 + warning） |
 

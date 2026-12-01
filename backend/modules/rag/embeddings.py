@@ -9,10 +9,10 @@
   直连可精确控制批量大小与超时。
 
 环境变量（implementation-plan §7）：
-  EASEBOT_RAG_EMBEDDING_BASE_URL   嵌入端点（如 https://api.siliconflow.cn/v1）
-  EASEBOT_RAG_EMBEDDING_API_KEY    API Key
-  EASEBOT_RAG_EMBEDDING_MODEL      默认 BAAI/bge-m3
-  EASEBOT_RAG_EMBEDDING_DIM        默认 1024（BGE-M3 输出维度）
+  EASEHUB_RAG_EMBEDDING_BASE_URL   嵌入端点（如 https://api.siliconflow.cn/v1）
+  EASEHUB_RAG_EMBEDDING_API_KEY    API Key
+  EASEHUB_RAG_EMBEDDING_MODEL      默认 BAAI/bge-m3
+  EASEHUB_RAG_EMBEDDING_DIM        默认 1024（BGE-M3 输出维度）
 
 失败语义：HTTP 错误 / 响应结构异常抛 RuntimeError，维度与配置不符抛
 ValueError——是否降级由调用方决定（sync 侧跳过向量写入、查询侧回落 BM25）。
@@ -24,10 +24,10 @@ from typing import List, Optional
 import httpx
 from loguru import logger
 
-BASE_URL_ENV = "EASEBOT_RAG_EMBEDDING_BASE_URL"
-API_KEY_ENV = "EASEBOT_RAG_EMBEDDING_API_KEY"
-MODEL_ENV = "EASEBOT_RAG_EMBEDDING_MODEL"
-DIM_ENV = "EASEBOT_RAG_EMBEDDING_DIM"
+BASE_URL_ENV = "EASEHUB_RAG_EMBEDDING_BASE_URL"
+API_KEY_ENV = "EASEHUB_RAG_EMBEDDING_API_KEY"
+MODEL_ENV = "EASEHUB_RAG_EMBEDDING_MODEL"
+DIM_ENV = "EASEHUB_RAG_EMBEDDING_DIM"
 
 DEFAULT_MODEL = "BAAI/bge-m3"
 DEFAULT_DIM = 1024

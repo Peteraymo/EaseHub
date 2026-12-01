@@ -53,15 +53,15 @@ class CronJobInfo(BaseModel):
     message: str = Field(..., description="要执行的消息")
     enabled: bool = Field(..., description="是否启用")
     channel: Optional[str] = Field(None, description="渠道名称")
-    account_id: Optional[str] = Field(None, description="机器人账号 ID")
+    acease_id: Optional[str] = Field(None, description="机器人账号 ID")
     chat_id: Optional[str] = Field(None, description="聊天 ID")
     deliver_response: bool = Field(False, description="是否发送响应到渠道")
     last_run: Optional[str] = Field(None, description="上次运行时间")
     next_run: Optional[str] = Field(None, description="下次运行时间")
     last_status: Optional[str] = Field(None, description="上次执行状态")
     last_error: Optional[str] = Field(None, description="上次错误信息")
-    run_count: int = Field(0, description="执行次数")
-    error_count: int = Field(0, description="错误次数")
+    run_ease: int = Field(0, description="执行次数")
+    error_ease: int = Field(0, description="错误次数")
     created_at: str = Field(..., description="创建时间")
     max_retries: int = Field(0, description="最大重试次数")
     retry_delay: int = Field(60, description="重试延迟（秒）")
@@ -82,7 +82,7 @@ class CreateCronJobRequest(BaseModel):
     message: str = Field(..., description="要执行的消息")
     enabled: bool = Field(True, description="是否启用")
     channel: Optional[str] = Field(None, description="渠道名称")
-    account_id: Optional[str] = Field(None, description="机器人账号 ID")
+    acease_id: Optional[str] = Field(None, description="机器人账号 ID")
     chat_id: Optional[str] = Field(None, description="聊天 ID")
     deliver_response: bool = Field(False, description="是否发送响应到渠道")
     max_retries: int = Field(0, description="最大重试次数（0=不重试）")
@@ -98,7 +98,7 @@ class UpdateCronJobRequest(BaseModel):
     message: Optional[str] = Field(None, description="要执行的消息")
     enabled: Optional[bool] = Field(None, description="是否启用")
     channel: Optional[str] = Field(None, description="渠道名称")
-    account_id: Optional[str] = Field(None, description="机器人账号 ID")
+    acease_id: Optional[str] = Field(None, description="机器人账号 ID")
     chat_id: Optional[str] = Field(None, description="聊天 ID")
     deliver_response: Optional[bool] = Field(None, description="是否发送响应到渠道")
     max_retries: Optional[int] = Field(None, description="最大重试次数")
@@ -148,8 +148,8 @@ class BatchCreateCronJobsRequest(BaseModel):
 class BatchCreateCronJobsResponse(BaseModel):
     """批量创建 Cron 任务响应"""
     
-    success_count: int = Field(..., description="成功创建数量")
-    failed_count: int = Field(..., description="失败数量")
+    success_ease: int = Field(..., description="成功创建数量")
+    failed_ease: int = Field(..., description="失败数量")
     jobs: List[CronJobInfo] = Field(..., description="成功创建的任务")
     errors: List[dict] = Field(..., description="失败的任务及错误信息")
 
@@ -163,8 +163,8 @@ class BatchDeleteCronJobsRequest(BaseModel):
 class BatchDeleteCronJobsResponse(BaseModel):
     """批量删除 Cron 任务响应"""
     
-    success_count: int = Field(..., description="成功删除数量")
-    failed_count: int = Field(..., description="失败数量")
+    success_ease: int = Field(..., description="成功删除数量")
+    failed_ease: int = Field(..., description="失败数量")
     deleted_ids: List[str] = Field(..., description="成功删除的任务 ID")
     errors: List[dict] = Field(..., description="失败的任务及错误信息")
 
@@ -209,8 +209,8 @@ class CleanupCronSessionResponse(BaseModel):
     job_name: str = Field(..., description="任务名称")
     session_id: Optional[str] = Field(None, description="会话 ID")
     session_name: Optional[str] = Field(None, description="会话名称")
-    deleted_count: int = Field(0, description="删除消息数")
-    kept_count: int = Field(0, description="保留消息数")
+    deleted_ease: int = Field(0, description="删除消息数")
+    kept_ease: int = Field(0, description="保留消息数")
 
 
 class ResetCronSessionResponse(BaseModel):
@@ -221,7 +221,7 @@ class ResetCronSessionResponse(BaseModel):
     job_name: str = Field(..., description="任务名称")
     session_id: Optional[str] = Field(None, description="会话 ID")
     session_name: Optional[str] = Field(None, description="会话名称")
-    deleted_message_count: int = Field(0, description="删除消息数")
+    deleted_message_ease: int = Field(0, description="删除消息数")
 
 
 async def _get_cron_job_or_404(db: AsyncSession, job_id: str):
@@ -240,8 +240,8 @@ async def _find_cron_session(db: AsyncSession, job):
     from backend.models.session import Session
 
     if job.channel and job.chat_id:
-        account_id = str(job.account_id or "default").strip() or "default"
-        prefix = f"{job.channel}:{account_id}:{job.chat_id}:"
+        acease_id = str(job.acease_id or "default").strip() or "default"
+        prefix = f"{job.channel}:{acease_id}:{job.chat_id}:"
         result = await db.execute(
             select(Session)
             .where(Session.name.like(f"{prefix}%"))
@@ -250,7 +250,7 @@ async def _find_cron_session(db: AsyncSession, job):
         )
         session = result.scalar_one_or_none()
 
-        if not session and account_id == "default":
+        if not session and acease_id == "default":
             legacy_prefix = f"{job.channel}:{job.chat_id}"
             result = await db.execute(
                 select(Session)
@@ -300,15 +300,15 @@ async def list_cron_jobs(db: AsyncSession = Depends(get_db)) -> ListCronJobsResp
                 message=job.message,
                 enabled=job.enabled,
                 channel=job.channel,
-                account_id=job.account_id,
+                acease_id=job.acease_id,
                 chat_id=job.chat_id,
                 deliver_response=job.deliver_response,
                 last_run=_to_shanghai_iso(job.last_run),
                 next_run=_to_shanghai_iso(job.next_run),
                 last_status=job.last_status,
                 last_error=job.last_error,
-                run_count=job.run_count or 0,
-                error_count=job.error_count or 0,
+                run_ease=job.run_ease or 0,
+                error_ease=job.error_ease or 0,
                 created_at=_to_shanghai_iso(job.created_at),
                 max_retries=job.max_retries or 0,
                 retry_delay=job.retry_delay or 60,
@@ -354,7 +354,7 @@ async def batch_create_cron_jobs(
                     message=job_req.message,
                     enabled=job_req.enabled,
                     channel=job_req.channel,
-                    account_id=job_req.account_id,
+                    acease_id=job_req.acease_id,
                     chat_id=job_req.chat_id,
                     deliver_response=job_req.deliver_response,
                     max_retries=job_req.max_retries,
@@ -379,15 +379,15 @@ async def batch_create_cron_jobs(
                 message=job.message,
                 enabled=job.enabled,
                 channel=job.channel,
-                account_id=job.account_id,
+                acease_id=job.acease_id,
                 chat_id=job.chat_id,
                 deliver_response=job.deliver_response,
                 last_run=_to_shanghai_iso(job.last_run),
                 next_run=_to_shanghai_iso(job.next_run),
                 last_status=job.last_status,
                 last_error=job.last_error,
-                run_count=job.run_count or 0,
-                error_count=job.error_count or 0,
+                run_ease=job.run_ease or 0,
+                error_ease=job.error_ease or 0,
                 created_at=_to_shanghai_iso(job.created_at),
                 max_retries=job.max_retries or 0,
                 retry_delay=job.retry_delay or 60,
@@ -397,8 +397,8 @@ async def batch_create_cron_jobs(
         ]
         
         return BatchCreateCronJobsResponse(
-            success_count=len(success_jobs),
-            failed_count=len(errors),
+            success_ease=len(success_jobs),
+            failed_ease=len(errors),
             jobs=jobs_info,
             errors=errors
         )
@@ -459,8 +459,8 @@ async def batch_delete_cron_jobs(
                 })
         
         return BatchDeleteCronJobsResponse(
-            success_count=len(deleted_ids),
-            failed_count=len(errors),
+            success_ease=len(deleted_ids),
+            failed_ease=len(errors),
             deleted_ids=deleted_ids,
             errors=errors
         )
@@ -508,15 +508,15 @@ async def get_cron_job_detail(
                 message=job.message,
                 enabled=job.enabled,
                 channel=job.channel,
-                account_id=job.account_id,
+                acease_id=job.acease_id,
                 chat_id=job.chat_id,
                 deliver_response=job.deliver_response,
                 last_run=_to_shanghai_iso(job.last_run),
                 next_run=_to_shanghai_iso(job.next_run),
                 last_status=job.last_status,
                 last_error=job.last_error[:500] if job.last_error else None,  # 列表中显示截断版本
-                run_count=job.run_count or 0,
-                error_count=job.error_count or 0,
+                run_ease=job.run_ease or 0,
+                error_ease=job.error_ease or 0,
                 created_at=_to_shanghai_iso(job.created_at),
                 max_retries=job.max_retries or 0,
                 retry_delay=job.retry_delay or 60,
@@ -606,8 +606,8 @@ async def cleanup_cron_job_session(
                 job_name=job.name,
                 session_id=None,
                 session_name=None,
-                deleted_count=0,
-                kept_count=0,
+                deleted_ease=0,
+                kept_ease=0,
             )
 
         session_manager = SessionManager(db)
@@ -622,8 +622,8 @@ async def cleanup_cron_job_session(
                 job_name=job.name,
                 session_id=session.id,
                 session_name=session.name,
-                deleted_count=0,
-                kept_count=0,
+                deleted_ease=0,
+                kept_ease=0,
             )
 
         if keep >= total:
@@ -633,8 +633,8 @@ async def cleanup_cron_job_session(
                 job_name=job.name,
                 session_id=session.id,
                 session_name=session.name,
-                deleted_count=0,
-                kept_count=total,
+                deleted_ease=0,
+                kept_ease=total,
             )
 
         if keep == 0:
@@ -645,15 +645,15 @@ async def cleanup_cron_job_session(
                 job_name=job.name,
                 session_id=session.id,
                 session_name=session.name,
-                deleted_count=total,
-                kept_count=0,
+                deleted_ease=total,
+                kept_ease=0,
             )
 
         to_delete = messages[:-keep]
-        deleted_count = 0
+        deleted_ease = 0
         for message in to_delete:
             if await session_manager.delete_message(message.id):
-                deleted_count += 1
+                deleted_ease += 1
 
         return CleanupCronSessionResponse(
             success=True,
@@ -661,8 +661,8 @@ async def cleanup_cron_job_session(
             job_name=job.name,
             session_id=session.id,
             session_name=session.name,
-            deleted_count=deleted_count,
-            kept_count=keep,
+            deleted_ease=deleted_ease,
+            kept_ease=keep,
         )
     except HTTPException:
         raise
@@ -693,11 +693,11 @@ async def reset_cron_job_session(
                 job_name=job.name,
                 session_id=None,
                 session_name=None,
-                deleted_message_count=0,
+                deleted_message_ease=0,
             )
 
         session_manager = SessionManager(db)
-        deleted_message_count = await session_manager.get_message_count(session.id)
+        deleted_message_ease = await session_manager.get_message_ease(session.id)
         await session_manager.delete_session(session.id)
 
         return ResetCronSessionResponse(
@@ -706,7 +706,7 @@ async def reset_cron_job_session(
             job_name=job.name,
             session_id=session.id,
             session_name=session.name,
-            deleted_message_count=deleted_message_count,
+            deleted_message_ease=deleted_message_ease,
         )
     except HTTPException:
         raise
@@ -740,7 +740,7 @@ async def create_cron_job(
             message=request.message,
             enabled=request.enabled,
             channel=request.channel,
-            account_id=request.account_id,
+            acease_id=request.acease_id,
             chat_id=request.chat_id,
             deliver_response=request.deliver_response,
             max_retries=request.max_retries,
@@ -756,15 +756,15 @@ async def create_cron_job(
                 message=job.message,
                 enabled=job.enabled,
                 channel=job.channel,
-                account_id=job.account_id,
+                acease_id=job.acease_id,
                 chat_id=job.chat_id,
                 deliver_response=job.deliver_response,
                 last_run=_to_shanghai_iso(job.last_run),
                 next_run=_to_shanghai_iso(job.next_run),
                 last_status=job.last_status,
                 last_error=job.last_error,
-                run_count=job.run_count or 0,
-                error_count=job.error_count or 0,
+                run_ease=job.run_ease or 0,
+                error_ease=job.error_ease or 0,
                 created_at=_to_shanghai_iso(job.created_at),
                 max_retries=job.max_retries or 0,
                 retry_delay=job.retry_delay or 60,
@@ -805,7 +805,7 @@ async def update_cron_job(
         CronJobResponse: 更新后的任务
     """
     try:
-        # 内置任务只允许修改 enabled/channel/account_id/chat_id/deliver_response/schedule
+        # 内置任务只允许修改 enabled/channel/acease_id/chat_id/deliver_response/schedule
         if job_id.startswith(BUILTIN_PREFIX):
             if request.name is not None or request.message is not None:
                 raise HTTPException(
@@ -820,7 +820,7 @@ async def update_cron_job(
             message=request.message,
             enabled=request.enabled,
             channel=request.channel,
-            account_id=request.account_id,
+            acease_id=request.acease_id,
             chat_id=request.chat_id,
             deliver_response=request.deliver_response,
             max_retries=request.max_retries,
@@ -842,15 +842,15 @@ async def update_cron_job(
                 message=job.message,
                 enabled=job.enabled,
                 channel=job.channel,
-                account_id=job.account_id,
+                acease_id=job.acease_id,
                 chat_id=job.chat_id,
                 deliver_response=job.deliver_response,
                 last_run=_to_shanghai_iso(job.last_run),
                 next_run=_to_shanghai_iso(job.next_run),
                 last_status=job.last_status,
                 last_error=job.last_error,
-                run_count=job.run_count or 0,
-                error_count=job.error_count or 0,
+                run_ease=job.run_ease or 0,
+                error_ease=job.error_ease or 0,
                 created_at=_to_shanghai_iso(job.created_at),
                 max_retries=job.max_retries or 0,
                 retry_delay=job.retry_delay or 60,
@@ -969,7 +969,7 @@ async def trigger_cron_job(
         job_name = job.name
         job_message = job.message
         job_channel = job.channel
-        job_account_id = job.account_id
+        job_acease_id = job.acease_id
         job_chat_id = job.chat_id
         job_deliver_response = job.deliver_response
         job_schedule = job.schedule
@@ -983,7 +983,7 @@ async def trigger_cron_job(
                     job_id=job_id,
                     message=job_message,
                     channel=job_channel,
-                    account_id=job_account_id,
+                    acease_id=job_acease_id,
                     chat_id=job_chat_id,
                     deliver_response=job_deliver_response
                 )
@@ -996,7 +996,7 @@ async def trigger_cron_job(
                         bg_job.last_status = "ok"
                         bg_job.last_response = response[:1000] if response else None
                         bg_job.last_error = None
-                        bg_job.run_count = (bg_job.run_count or 0) + 1
+                        bg_job.run_ease = (bg_job.run_ease or 0) + 1
                         if bg_job.enabled:
                             bg_job.next_run = bg_service.calculate_next_run(bg_job.schedule)
                         await bg_db.commit()
@@ -1011,8 +1011,8 @@ async def trigger_cron_job(
                             bg_job.last_run = _now_beijing()
                             bg_job.last_status = "error"
                             bg_job.last_error = str(e)[:1000]
-                            bg_job.run_count = (bg_job.run_count or 0) + 1
-                            bg_job.error_count = (bg_job.error_count or 0) + 1
+                            bg_job.run_ease = (bg_job.run_ease or 0) + 1
+                            bg_job.error_ease = (bg_job.error_ease or 0) + 1
                             if bg_job.enabled:
                                 bg_job.next_run = bg_service.calculate_next_run(bg_job.schedule)
                             await bg_db.commit()

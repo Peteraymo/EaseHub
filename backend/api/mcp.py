@@ -94,13 +94,13 @@ async def get_overview():
             await manager.ensure_connected()
         status = manager.get_status()
         connected_servers = status["servers"]
-        connected_count = len(connected_servers)
-        mcp_tool_count = status["tool_count"]
+        connected_ease = len(connected_servers)
+        mcp_tool_ease = status["tool_ease"]
         server_status = status.get("server_status", {})
     except Exception:
         connected_servers = []
-        connected_count = 0
-        mcp_tool_count = 0
+        connected_ease = 0
+        mcp_tool_ease = 0
         server_status = {}
 
     server_items = []
@@ -120,7 +120,7 @@ async def get_overview():
             "enabled": s.enabled,
             "running": is_connected,
             "transport": s.transport or "auto",
-            "tool_count": s_status.get("tool_count", 0),
+            "tool_ease": s_status.get("tool_ease", 0),
             "tools": server_tools,
             "last_error": None,
         })
@@ -131,8 +131,8 @@ async def get_overview():
         "summary": {
             "total_servers": len(servers),
             "enabled_servers": len(enabled_servers),
-            "connected_servers": connected_count,
-            "mcp_tool_count": mcp_tool_count,
+            "connected_servers": connected_ease,
+            "mcp_tool_ease": mcp_tool_ease,
         },
         "servers": server_items,
     }
@@ -412,7 +412,7 @@ async def get_server_status(server_id: str):
             "server_id": server_id,
             "connected": server_status.get("connected", False),
             "transport": server_status.get("transport", "auto"),
-            "tool_count": server_status.get("tool_count", 0),
+            "tool_ease": server_status.get("tool_ease", 0),
             "tools": server_tools,
         }
     except ImportError:

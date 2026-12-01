@@ -89,7 +89,7 @@
 ## 补丁 5：§9.1 本地资料，追加一行
 
 ```markdown
-- AI 能力用法：`EaseBot/runs/use/AI-FEATURE-MAP.md`（9 模块 + 练习 + 判据）、`EaseBot/runs/use/log.md`（流水）；技能入口 `EaseBot/.agents/skills/easebot-study/SKILL.md`，规范在 `D:\AI\Agent\.agents\skills\easebot-study\SKILL.md`。
+- AI 能力用法：`EaseBot/runs/use/AI-FEATURE-MAP.md`（9 模块 + 练习 + 判据）、`EaseBot/runs/use/log.md`（流水）；技能入口 `EaseBot/.agents/skills/easehub-study/SKILL.md`，规范在 `D:\AI\Agent\.agents\skills\easehub-study\SKILL.md`。
 ```
 
 ---

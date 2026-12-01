@@ -1,7 +1,7 @@
 """微信渠道模块
 
-基于腾讯微信 iLink Bot HTTP JSON API 实现：
-- 扫码登录获取 bot token
+基于腾讯微信 iLink Hub HTTP JSON API 实现：
+- 扫码登录获取 hub token
 - `getupdates` 长轮询接收入站消息
 - `sendmessage` 发送文本 / 图片 / 视频 / 文件
 - 微信 CDN AES-128-ECB 上传下载
@@ -57,7 +57,7 @@ CONFIG_CACHE_MAX_RETRY_MS = 60 * 60_000
 TYPING_KEEPALIVE_INTERVAL_MS = 5_000
 
 MESSAGE_TYPE_USER = 1
-MESSAGE_TYPE_BOT = 2
+MESSAGE_TYPE_HUB = 2
 
 MESSAGE_ITEM_TEXT = 1
 MESSAGE_ITEM_IMAGE = 2
@@ -149,7 +149,7 @@ class WeChatLoginSession:
     """扫码登录会话。"""
 
     session_key: str
-    account_id: str
+    acease_id: str
     requested_base_url: str
     qrcode: str
     qrcode_url: str
@@ -179,11 +179,11 @@ def _ensure_trailing_slash(url: str) -> str:
 
 def _build_common_headers() -> Dict[str, str]:
     headers: Dict[str, str] = {}
-    app_id = os.getenv("EASEBOT_WECHAT_ILINK_APP_ID", "").strip()
+    app_id = os.getenv("EASEHUB_WECHAT_ILINK_APP_ID", "").strip()
     client_version = (
-        os.getenv("EASEBOT_WECHAT_ILINK_APP_CLIENT_VERSION", "").strip() or "1"
+        os.getenv("EASEHUB_WECHAT_ILINK_APP_CLIENT_VERSION", "").strip() or "1"
     )
-    route_tag = os.getenv("EASEBOT_WECHAT_ROUTE_TAG", "").strip()
+    route_tag = os.getenv("EASEHUB_WECHAT_ROUTE_TAG", "").strip()
 
     if app_id:
         headers["iLink-App-Id"] = app_id
@@ -194,36 +194,36 @@ def _build_common_headers() -> Dict[str, str]:
     return headers
 
 
-def pause_wechat_session(account_id: str) -> None:
+def pause_wechat_session(acease_id: str) -> None:
     """将微信账号标记为登录态暂停。"""
-    _PAUSED_SESSIONS_UNTIL_MS[account_id] = (time.time() * 1000) + SESSION_PAUSE_DURATION_MS
+    _PAUSED_SESSIONS_UNTIL_MS[acease_id] = (time.time() * 1000) + SESSION_PAUSE_DURATION_MS
 
 
-def clear_wechat_session_pause(account_id: str) -> None:
+def clear_wechat_session_pause(acease_id: str) -> None:
     """清除微信账号暂停状态。"""
-    _PAUSED_SESSIONS_UNTIL_MS.pop(account_id, None)
+    _PAUSED_SESSIONS_UNTIL_MS.pop(acease_id, None)
 
 
-def get_wechat_session_pause_remaining_ms(account_id: str) -> int:
+def get_wechat_session_pause_remaining_ms(acease_id: str) -> int:
     """返回微信账号暂停剩余时长。"""
-    until_ms = _PAUSED_SESSIONS_UNTIL_MS.get(account_id)
+    until_ms = _PAUSED_SESSIONS_UNTIL_MS.get(acease_id)
     if until_ms is None:
         return 0
     remaining = int(until_ms - (time.time() * 1000))
     if remaining <= 0:
-        _PAUSED_SESSIONS_UNTIL_MS.pop(account_id, None)
+        _PAUSED_SESSIONS_UNTIL_MS.pop(acease_id, None)
         return 0
     return remaining
 
 
-def is_wechat_session_paused(account_id: str) -> bool:
+def is_wechat_session_paused(acease_id: str) -> bool:
     """判断微信账号是否处于暂停状态。"""
-    return get_wechat_session_pause_remaining_ms(account_id) > 0
+    return get_wechat_session_pause_remaining_ms(acease_id) > 0
 
 
-def _assert_wechat_session_active(account_id: str) -> None:
+def _assert_wechat_session_active(acease_id: str) -> None:
     """当微信账号处于暂停状态时抛出异常。"""
-    remaining_ms = get_wechat_session_pause_remaining_ms(account_id)
+    remaining_ms = get_wechat_session_pause_remaining_ms(acease_id)
     if remaining_ms <= 0:
         return
     remaining_min = max(1, int((remaining_ms + 59_999) / 60_000))
@@ -259,7 +259,7 @@ def _random_wechat_uin() -> str:
 def _build_headers(body: str, token: Optional[str] = None) -> Dict[str, str]:
     headers = {
         "Content-Type": "application/json",
-        "AuthorizationType": "ilink_bot_token",
+        "AuthorizationType": "ilink_hub_token",
         "Content-Length": str(len(body.encode("utf-8"))),
         "X-WECHAT-UIN": _random_wechat_uin(),
         **_build_common_headers(),
@@ -312,7 +312,7 @@ async def _api_get_json(
 
 
 def _build_base_info() -> Dict[str, str]:
-    return {"channel_version": "easebot-wechat"}
+    return {"channel_version": "easehub-wechat"}
 
 
 async def get_wechat_updates(
@@ -327,7 +327,7 @@ async def get_wechat_updates(
         return await _api_post_json(
             client,
             base_url=base_url,
-            endpoint="ilink/bot/getupdates",
+            endpoint="ilink/hub/getupdates",
             payload={
                 "get_updates_buf": get_updates_buf or "",
                 "base_info": _build_base_info(),
@@ -350,12 +350,12 @@ async def send_wechat_message_api(
     response = await _api_post_json(
         client,
         base_url=base_url,
-        endpoint="ilink/bot/sendmessage",
+        endpoint="ilink/hub/sendmessage",
         payload={**payload, "base_info": _build_base_info()},
         token=token,
         timeout_ms=timeout_ms,
     )
-    _raise_if_api_error("ilink/bot/sendmessage", response)
+    _raise_if_api_error("ilink/hub/sendmessage", response)
 
 
 async def get_wechat_upload_url(
@@ -369,12 +369,12 @@ async def get_wechat_upload_url(
     response = await _api_post_json(
         client,
         base_url=base_url,
-        endpoint="ilink/bot/getuploadurl",
+        endpoint="ilink/hub/getuploadurl",
         payload={**payload, "base_info": _build_base_info()},
         token=token,
         timeout_ms=timeout_ms,
     )
-    return _raise_if_api_error("ilink/bot/getuploadurl", response)
+    return _raise_if_api_error("ilink/hub/getuploadurl", response)
 
 
 async def get_wechat_config_api(
@@ -389,7 +389,7 @@ async def get_wechat_config_api(
     response = await _api_post_json(
         client,
         base_url=base_url,
-        endpoint="ilink/bot/getconfig",
+        endpoint="ilink/hub/getconfig",
         payload={
             "ilink_user_id": ilink_user_id,
             "context_token": context_token or "",
@@ -398,7 +398,7 @@ async def get_wechat_config_api(
         token=token,
         timeout_ms=timeout_ms,
     )
-    return _raise_if_api_error("ilink/bot/getconfig", response)
+    return _raise_if_api_error("ilink/hub/getconfig", response)
 
 
 async def send_wechat_typing_api(
@@ -414,7 +414,7 @@ async def send_wechat_typing_api(
     response = await _api_post_json(
         client,
         base_url=base_url,
-        endpoint="ilink/bot/sendtyping",
+        endpoint="ilink/hub/sendtyping",
         payload={
             "ilink_user_id": ilink_user_id,
             "typing_ticket": typing_ticket,
@@ -424,7 +424,7 @@ async def send_wechat_typing_api(
         token=token,
         timeout_ms=timeout_ms,
     )
-    return _raise_if_api_error("ilink/bot/sendtyping", response)
+    return _raise_if_api_error("ilink/hub/sendtyping", response)
 
 
 def _build_cdn_download_url(cdn_base_url: str, encrypted_query_param: str) -> str:
@@ -624,21 +624,21 @@ async def _download_remote_media_to_temp(
     )
 
 
-def _load_sync_buffer(account_id: str) -> str:
+def _load_sync_buffer(acease_id: str) -> str:
     state_dir = get_channel_temp_dir("wechat", "state")
-    path = state_dir / f"sync_{account_id}.txt"
+    path = state_dir / f"sync_{acease_id}.txt"
     if not path.exists():
         return ""
     try:
         return path.read_text(encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
-        logger.warning(f"[wechat] failed to load sync buffer for {account_id}: {exc}")
+        logger.warning(f"[wechat] failed to load sync buffer for {acease_id}: {exc}")
         return ""
 
 
-def _load_context_tokens(account_id: str) -> OrderedDict[str, str]:
+def _load_context_tokens(acease_id: str) -> OrderedDict[str, str]:
     state_dir = get_channel_temp_dir("wechat", "state")
-    path = state_dir / f"context_{account_id}.json"
+    path = state_dir / f"context_{acease_id}.json"
     restored: OrderedDict[str, str] = OrderedDict()
     if not path.exists():
         return restored
@@ -646,7 +646,7 @@ def _load_context_tokens(account_id: str) -> OrderedDict[str, str]:
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001
-        logger.warning(f"[wechat] failed to load context tokens for {account_id}: {exc}")
+        logger.warning(f"[wechat] failed to load context tokens for {acease_id}: {exc}")
         return restored
 
     if isinstance(raw, dict):
@@ -674,25 +674,25 @@ def _load_context_tokens(account_id: str) -> OrderedDict[str, str]:
     return restored
 
 
-def _save_context_tokens(account_id: str, tokens: "OrderedDict[str, str]") -> None:
+def _save_context_tokens(acease_id: str, tokens: "OrderedDict[str, str]") -> None:
     state_dir = get_channel_temp_dir("wechat", "state")
-    path = state_dir / f"context_{account_id}.json"
+    path = state_dir / f"context_{acease_id}.json"
     try:
         path.write_text(
             json.dumps(dict(tokens), ensure_ascii=False),
             encoding="utf-8",
         )
     except Exception as exc:  # noqa: BLE001
-        logger.warning(f"[wechat] failed to save context tokens for {account_id}: {exc}")
+        logger.warning(f"[wechat] failed to save context tokens for {acease_id}: {exc}")
 
 
-def _save_sync_buffer(account_id: str, value: str) -> None:
+def _save_sync_buffer(acease_id: str, value: str) -> None:
     state_dir = get_channel_temp_dir("wechat", "state")
-    path = state_dir / f"sync_{account_id}.txt"
+    path = state_dir / f"sync_{acease_id}.txt"
     try:
         path.write_text(value, encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
-        logger.warning(f"[wechat] failed to save sync buffer for {account_id}: {exc}")
+        logger.warning(f"[wechat] failed to save sync buffer for {acease_id}: {exc}")
 
 
 def _purge_expired_login_sessions() -> None:
@@ -709,15 +709,15 @@ async def _fetch_wechat_login_qrcode(
     client: httpx.AsyncClient,
     *,
     base_url: str = DEFAULT_BASE_URL,
-    bot_type: str = "3",
+    hub_type: str = "3",
 ) -> Dict[str, str]:
     url = (
         f"{_ensure_trailing_slash(base_url)}"
-        f"ilink/bot/get_bot_qrcode?bot_type={quote(bot_type)}"
+        f"ilink/hub/get_hub_qrcode?hub_type={quote(hub_type)}"
     )
     data = await _api_get_json(client, url=url, timeout_ms=5_000)
     if int(data.get("errcode") or 0) or int(data.get("ret") or 0):
-        _raise_if_api_error("ilink/bot/get_bot_qrcode", data)
+        _raise_if_api_error("ilink/hub/get_hub_qrcode", data)
 
     qrcode = str(data.get("qrcode") or "").strip()
     qrcode_url = str(
@@ -733,7 +733,7 @@ async def _fetch_wechat_login_qrcode(
 
 async def start_wechat_qr_login(
     *,
-    account_id: str,
+    acease_id: str,
     base_url: str,
     config_snapshot: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
@@ -744,7 +744,7 @@ async def start_wechat_qr_login(
 
     _ACTIVE_LOGIN_SESSIONS[session_key] = WeChatLoginSession(
         session_key=session_key,
-        account_id=account_id,
+        acease_id=acease_id,
         requested_base_url=str(base_url or "").strip() or DEFAULT_BASE_URL,
         qrcode=qr_data["qrcode"],
         qrcode_url=qr_data["qrcode_url"],
@@ -756,7 +756,7 @@ async def start_wechat_qr_login(
     return {
         "session_key": session_key,
         "qrcode_url": qr_data["qrcode_url"],
-        "account_id": account_id,
+        "acease_id": acease_id,
     }
 
 
@@ -771,7 +771,7 @@ async def poll_wechat_qr_login(session_key: str) -> Dict[str, Any]:
         }
 
     base = _ensure_trailing_slash(session.current_api_base_url or DEFAULT_BASE_URL)
-    url = f"{base}ilink/bot/get_qrcode_status?qrcode={quote(session.qrcode)}"
+    url = f"{base}ilink/hub/get_qrcode_status?qrcode={quote(session.qrcode)}"
     headers = _build_common_headers()
 
     async with httpx.AsyncClient(follow_redirects=True) as client:
@@ -822,14 +822,14 @@ async def poll_wechat_qr_login(session_key: str) -> Dict[str, Any]:
         }
 
     if status == "confirmed":
-        token = str(data.get("bot_token") or "").strip()
-        login_bot_id = str(data.get("ilink_bot_id") or "").strip()
-        if not login_bot_id:
+        token = str(data.get("hub_token") or "").strip()
+        login_hub_id = str(data.get("ilink_hub_id") or "").strip()
+        if not login_hub_id:
             _ACTIVE_LOGIN_SESSIONS.pop(session_key, None)
             return {
                 "success": False,
                 "status": "error",
-                "message": "微信登录已确认，但未返回 bot 标识，请重新扫码登录",
+                "message": "微信登录已确认，但未返回 hub 标识，请重新扫码登录",
             }
         _ACTIVE_LOGIN_SESSIONS.pop(session_key, None)
         return {
@@ -837,7 +837,7 @@ async def poll_wechat_qr_login(session_key: str) -> Dict[str, Any]:
             "status": "confirmed",
             "message": "微信连接成功",
             "session_key": session_key,
-            "account_id": session.account_id,
+            "acease_id": session.acease_id,
             "config_snapshot": session.config_snapshot,
             "result": {
                 "token": token,
@@ -846,7 +846,7 @@ async def poll_wechat_qr_login(session_key: str) -> Dict[str, Any]:
                     or session.requested_base_url
                     or DEFAULT_BASE_URL
                 ).strip(),
-                "login_bot_id": login_bot_id,
+                "login_hub_id": login_hub_id,
                 "login_user_id": str(data.get("ilink_user_id") or "").strip(),
             },
         }
@@ -962,8 +962,8 @@ class WeChatChannel(BaseChannel):
 
     def _mark_session_paused(self, reason: str) -> None:
         """写入当前实例的暂停状态说明。"""
-        pause_wechat_session(self.account_id)
-        pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.account_id)
+        pause_wechat_session(self.acease_id)
+        pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.acease_id)
         self._last_runtime_note = (
             f"{reason}，暂停中，约 {max(1, int((pause_remaining_ms + 59_999) / 60_000))} 分钟后重试"
         )
@@ -977,24 +977,24 @@ class WeChatChannel(BaseChannel):
 
     async def start(self) -> None:
         if not self.token:
-            logger.warning(f"[wechat:{self.account_id}] token 未配置，跳过启动")
+            logger.warning(f"[wechat:{self.acease_id}] token 未配置，跳过启动")
             return
 
         if self._running:
             return
 
-        self._context_tokens = _load_context_tokens(self.account_id)
+        self._context_tokens = _load_context_tokens(self.acease_id)
         self._http = httpx.AsyncClient(follow_redirects=True)
         self._running = True
         self._poll_task = asyncio.create_task(self._poll_loop())
-        if is_wechat_session_paused(self.account_id):
-            remaining_ms = get_wechat_session_pause_remaining_ms(self.account_id)
+        if is_wechat_session_paused(self.acease_id):
+            remaining_ms = get_wechat_session_pause_remaining_ms(self.acease_id)
             self._last_runtime_note = (
                 f"登录态暂停中，约 {max(1, int((remaining_ms + 59_999) / 60_000))} 分钟后重试"
             )
         else:
             self._last_runtime_note = "微信渠道已连接"
-        logger.info(f"[wechat:{self.account_id}] 微信渠道已启动")
+        logger.info(f"[wechat:{self.acease_id}] 微信渠道已启动")
 
     async def stop(self) -> None:
         self._running = False
@@ -1014,14 +1014,14 @@ class WeChatChannel(BaseChannel):
         if self._http:
             await self._http.aclose()
             self._http = None
-        logger.info(f"[wechat:{self.account_id}] 微信渠道已停止")
+        logger.info(f"[wechat:{self.acease_id}] 微信渠道已停止")
 
     async def send(self, msg: OutboundMessage) -> None:
         if not self._http:
             raise WeChatApiError("微信渠道未启动")
         if not self.token:
             raise WeChatApiError("微信 token 未配置")
-        _assert_wechat_session_active(self.account_id)
+        _assert_wechat_session_active(self.acease_id)
 
         try:
             context_token = str((msg.metadata or {}).get("context_token") or "").strip()
@@ -1067,16 +1067,16 @@ class WeChatChannel(BaseChannel):
         if not self.token:
             return {"success": False, "message": "微信 token 未配置，请先扫码登录"}
 
-        pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.account_id)
+        pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.acease_id)
         if pause_remaining_ms > 0:
             pause_minutes = max(1, int((pause_remaining_ms + 59_999) / 60_000))
             return {
                 "success": False,
                 "message": f"微信登录态已暂停，请重新扫码登录或等待约 {pause_minutes} 分钟",
-                "bot_info": {
+                "hub_info": {
                     "status": "session_paused",
                     "base_url": self.base_url,
-                    "login_bot_id": str(getattr(self.config, "login_bot_id", "") or ""),
+                    "login_hub_id": str(getattr(self.config, "login_hub_id", "") or ""),
                     "login_user_id": str(getattr(self.config, "login_user_id", "") or ""),
                     "pause_remaining_ms": pause_remaining_ms,
                 },
@@ -1112,23 +1112,23 @@ class WeChatChannel(BaseChannel):
         return {
             "success": True,
             "message": "微信连接正常",
-            "bot_info": {
+            "hub_info": {
                 "status": "connected",
                 "base_url": self.base_url,
-                "login_bot_id": str(getattr(self.config, "login_bot_id", "") or ""),
+                "login_hub_id": str(getattr(self.config, "login_hub_id", "") or ""),
                 "login_user_id": str(getattr(self.config, "login_user_id", "") or ""),
             },
         }
 
     async def _poll_loop(self) -> None:
         assert self._http is not None
-        get_updates_buf = _load_sync_buffer(self.account_id)
+        get_updates_buf = _load_sync_buffer(self.acease_id)
         timeout_ms = DEFAULT_LONG_POLL_TIMEOUT_MS
         consecutive_failures = 0
 
         try:
             while self._running:
-                pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.account_id)
+                pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.acease_id)
                 if pause_remaining_ms > 0:
                     self._last_runtime_note = (
                         f"登录态暂停中，约 {max(1, int((pause_remaining_ms + 59_999) / 60_000))} 分钟后重试"
@@ -1150,9 +1150,9 @@ class WeChatChannel(BaseChannel):
                     if errcode == SESSION_EXPIRED_ERRCODE or ret == SESSION_EXPIRED_ERRCODE:
                         consecutive_failures = 0
                         self._mark_session_paused("登录态过期")
-                        pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.account_id)
+                        pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.acease_id)
                         logger.warning(
-                            f"[wechat:{self.account_id}] 登录态过期，暂停出站与轮询约 "
+                            f"[wechat:{self.acease_id}] 登录态过期，暂停出站与轮询约 "
                             f"{max(1, int((pause_remaining_ms + 59_999) / 60_000))} 分钟"
                         )
                         continue
@@ -1168,7 +1168,7 @@ class WeChatChannel(BaseChannel):
                             f"微信轮询异常，{int(delay_ms / 1000)} 秒后重试"
                         )
                         logger.warning(
-                            f"[wechat:{self.account_id}] getupdates failed: ret={ret}, "
+                            f"[wechat:{self.acease_id}] getupdates failed: ret={ret}, "
                             f"errcode={errcode}, errmsg={response.get('errmsg')}, "
                             f"failures={consecutive_failures}, retry_in_ms={delay_ms}"
                         )
@@ -1184,7 +1184,7 @@ class WeChatChannel(BaseChannel):
                     next_buf = str(response.get("get_updates_buf") or "").strip()
                     if next_buf:
                         get_updates_buf = next_buf
-                        _save_sync_buffer(self.account_id, next_buf)
+                        _save_sync_buffer(self.acease_id, next_buf)
 
                     for raw_msg in response.get("msgs") or []:
                         if not isinstance(raw_msg, dict):
@@ -1205,7 +1205,7 @@ class WeChatChannel(BaseChannel):
                     )
                     self._last_runtime_note = f"长轮询异常，{int(delay_ms / 1000)} 秒后重试"
                     logger.warning(
-                        f"[wechat:{self.account_id}] poll loop error: {exc} "
+                        f"[wechat:{self.acease_id}] poll loop error: {exc} "
                         f"(failures={consecutive_failures}, retry_in_ms={delay_ms})"
                     )
                     await asyncio.sleep(delay_ms / 1000)
@@ -1216,7 +1216,7 @@ class WeChatChannel(BaseChannel):
 
     def get_runtime_status(self) -> Dict[str, Any]:
         """返回微信渠道运行时状态。"""
-        pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.account_id)
+        pause_remaining_ms = get_wechat_session_pause_remaining_ms(self.acease_id)
         paused = pause_remaining_ms > 0
         return {
             "paused": paused,
@@ -1234,7 +1234,7 @@ class WeChatChannel(BaseChannel):
         """获取微信用户侧配置，包含 typing_ticket 缓存。"""
         if not self._http or not user_id:
             return {"typing_ticket": ""}
-        _assert_wechat_session_active(self.account_id)
+        _assert_wechat_session_active(self.acease_id)
 
         now_ms = time.time() * 1000
         entry = self._config_cache.get(user_id)
@@ -1260,7 +1260,7 @@ class WeChatChannel(BaseChannel):
                 fetch_ok = True
             except Exception as exc:  # noqa: BLE001
                 self._handle_possible_session_expiry(exc, reason="getconfig 返回登录态过期")
-                logger.debug(f"[wechat:{self.account_id}] getconfig failed for {user_id}: {exc}")
+                logger.debug(f"[wechat:{self.acease_id}] getconfig failed for {user_id}: {exc}")
 
             if not fetch_ok:
                 previous = entry.retry_delay_ms if entry else CONFIG_CACHE_INITIAL_RETRY_MS
@@ -1284,7 +1284,7 @@ class WeChatChannel(BaseChannel):
         """开启微信 typing keepalive，会返回一个内部 session key。"""
         if not self._http or not chat_id or not self.token:
             return None
-        if is_wechat_session_paused(self.account_id):
+        if is_wechat_session_paused(self.acease_id):
             return None
 
         config = await self._get_cached_user_config(user_id=chat_id, context_token=context_token)
@@ -1322,7 +1322,7 @@ class WeChatChannel(BaseChannel):
     ) -> None:
         """周期性发送 typing 状态，并在退出时尝试 cancel。"""
         try:
-            while self._running and self._http and not is_wechat_session_paused(self.account_id):
+            while self._running and self._http and not is_wechat_session_paused(self.acease_id):
                 try:
                     await send_wechat_typing_api(
                         self._http,
@@ -1333,7 +1333,7 @@ class WeChatChannel(BaseChannel):
                         status=TYPING_STATUS_TYPING,
                     )
                 except Exception as exc:  # noqa: BLE001
-                    logger.debug(f"[wechat:{self.account_id}] sendtyping failed for {chat_id}: {exc}")
+                    logger.debug(f"[wechat:{self.acease_id}] sendtyping failed for {chat_id}: {exc}")
                     if self._handle_possible_session_expiry(
                         exc,
                         reason="sendtyping 返回登录态过期",
@@ -1344,7 +1344,7 @@ class WeChatChannel(BaseChannel):
             raise
         finally:
             try:
-                if self._http and not is_wechat_session_paused(self.account_id):
+                if self._http and not is_wechat_session_paused(self.acease_id):
                     await send_wechat_typing_api(
                         self._http,
                         base_url=self.base_url,
@@ -1354,7 +1354,7 @@ class WeChatChannel(BaseChannel):
                         status=TYPING_STATUS_CANCEL,
                     )
             except Exception as exc:  # noqa: BLE001
-                logger.debug(f"[wechat:{self.account_id}] cancel typing failed for {chat_id}: {exc}")
+                logger.debug(f"[wechat:{self.acease_id}] cancel typing failed for {chat_id}: {exc}")
             self._typing_tasks.pop(session_key, None)
 
     def _remember_context_token(self, chat_id: str, context_token: str) -> None:
@@ -1364,7 +1364,7 @@ class WeChatChannel(BaseChannel):
         self._context_tokens.move_to_end(chat_id)
         while len(self._context_tokens) > 500:
             self._context_tokens.popitem(last=False)
-        _save_context_tokens(self.account_id, self._context_tokens)
+        _save_context_tokens(self.acease_id, self._context_tokens)
 
     def _remember_message_id(self, message_id: str) -> bool:
         if not message_id:
@@ -1377,7 +1377,7 @@ class WeChatChannel(BaseChannel):
         return True
 
     async def _handle_inbound_wechat_message(self, raw_msg: Dict[str, Any]) -> None:
-        if int(raw_msg.get("message_type") or 0) == MESSAGE_TYPE_BOT:
+        if int(raw_msg.get("message_type") or 0) == MESSAGE_TYPE_HUB:
             return
 
         sender_id = str(raw_msg.get("from_user_id") or "").strip()
@@ -1406,14 +1406,14 @@ class WeChatChannel(BaseChannel):
             "message_id": message_id,
             "context_token": context_token,
             "sender_name": sender_id,
-            "login_bot_id": str(getattr(self.config, "login_bot_id", "") or ""),
+            "login_hub_id": str(getattr(self.config, "login_hub_id", "") or ""),
             "login_user_id": str(getattr(self.config, "login_user_id", "") or ""),
         }
         upstream_session_id = str(raw_msg.get("session_id") or "").strip()
         if upstream_session_id:
             metadata["session_id"] = upstream_session_id
 
-        logger.info(f"[wechat:{self.account_id}] inbound from {sender_id}: {content[:80]}")
+        logger.info(f"[wechat:{self.acease_id}] inbound from {sender_id}: {content[:80]}")
         await self._handle_message(
             sender_id=sender_id,
             chat_id=sender_id,
@@ -1448,7 +1448,7 @@ class WeChatChannel(BaseChannel):
                 else:
                     media_path = None
             except Exception as exc:  # noqa: BLE001
-                logger.warning(f"[wechat:{self.account_id}] failed to download media: {exc}")
+                logger.warning(f"[wechat:{self.acease_id}] failed to download media: {exc}")
                 media_path = None
 
             if media_path:
@@ -1476,7 +1476,7 @@ class WeChatChannel(BaseChannel):
                 else:
                     media_path = None
             except Exception as exc:  # noqa: BLE001
-                logger.warning(f"[wechat:{self.account_id}] failed to download ref media: {exc}")
+                logger.warning(f"[wechat:{self.acease_id}] failed to download ref media: {exc}")
                 media_path = None
 
             if media_path:
@@ -1632,7 +1632,7 @@ class WeChatChannel(BaseChannel):
         context_token: str,
     ) -> None:
         assert self._http is not None
-        _assert_wechat_session_active(self.account_id)
+        _assert_wechat_session_active(self.acease_id)
         plain_text = _markdown_to_plain_text(text)
         if not plain_text:
             return
@@ -1644,8 +1644,8 @@ class WeChatChannel(BaseChannel):
                 "msg": {
                     "from_user_id": "",
                     "to_user_id": to_user_id,
-                    "client_id": f"easebot-{uuid.uuid4().hex[:16]}",
-                    "message_type": MESSAGE_TYPE_BOT,
+                    "client_id": f"easehub-{uuid.uuid4().hex[:16]}",
+                    "message_type": MESSAGE_TYPE_HUB,
                     "message_state": 2,
                     "context_token": context_token,
                     "item_list": [
@@ -1667,7 +1667,7 @@ class WeChatChannel(BaseChannel):
         context_token: str,
     ) -> None:
         assert self._http is not None
-        _assert_wechat_session_active(self.account_id)
+        _assert_wechat_session_active(self.acease_id)
         local_path = file_path
         if file_path.startswith("http://") or file_path.startswith("https://"):
             local_path = await _download_remote_media_to_temp(self._http, file_path)
@@ -1736,8 +1736,8 @@ class WeChatChannel(BaseChannel):
                     "msg": {
                         "from_user_id": "",
                         "to_user_id": to_user_id,
-                        "client_id": f"easebot-{uuid.uuid4().hex[:16]}",
-                        "message_type": MESSAGE_TYPE_BOT,
+                        "client_id": f"easehub-{uuid.uuid4().hex[:16]}",
+                        "message_type": MESSAGE_TYPE_HUB,
                         "message_state": 2,
                         "context_token": context_token,
                         "item_list": [item],
@@ -1747,7 +1747,7 @@ class WeChatChannel(BaseChannel):
 
     async def _upload_local_file(self, *, to_user_id: str, file_path: str) -> Dict[str, Any]:
         assert self._http is not None
-        _assert_wechat_session_active(self.account_id)
+        _assert_wechat_session_active(self.acease_id)
         plaintext = Path(file_path).read_bytes()
         aes_key = secrets.token_bytes(16)
         filekey = secrets.token_hex(16)

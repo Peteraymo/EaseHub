@@ -80,7 +80,7 @@ CONFIG_DIR = get_config_dir()
 
 if __name__ == "__main__":
     print("=" * 70)
-    print("EaseBot 路径配置")
+    print("EaseHub 路径配置")
     print("=" * 70)
     print(f"运行模式: {'编译版' if getattr(sys, 'frozen', False) else '开发版'}")
     print(f"平台: {sys.platform}")

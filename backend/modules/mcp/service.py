@@ -86,13 +86,13 @@ class McpService:
             return {
                 "status": "connecting",
                 "task_id": task_id,
-                "server_count": len(servers)
+                "server_ease": len(servers)
             }
         else:
             await self._manager.connect(servers)
             return {
                 "status": "connected",
-                "server_count": len(servers),
+                "server_ease": len(servers),
                 "connected_servers": list(self._manager._conn_tasks.keys())
             }
 

@@ -1,11 +1,11 @@
-# AGENTS.md（EaseBot 工作区常驻规则）
+# AGENTS.md（EaseHub 工作区常驻规则）
 
 > 开发控制文件，不是产品代码，不参与结构对照。
 > 事实源：`HANDOFF.md`（进度/决策/下一步）。能力用法：`runs/use/AI-FEATURE-MAP.md`。
 
-## 0. 触发：用户说「继续开发 EaseBot」
+## 0. 触发：用户说「继续开发 EaseHub」
 
-（同义：继续 easebot 开发 / 继续easebot开发 / 继续 EaseBot / 继续项目 / 今天做什么 / 当前单元 / 接着写 UXX。**按语义匹配，不要求逐字相同**：出现「继续/接着 + EaseBot/easebot + 开发/项目/单元」任一组合即触发。）
+（同义：继续 easehub 开发 / 继续easehub开发 / 继续 EaseHub / 继续项目 / 今天做什么 / 当前单元 / 接着写 UXX。**按语义匹配，不要求逐字相同**：出现「继续/接着 + EaseHub/easehub + 开发/项目/单元」任一组合即触发。）
 
 **第一轮只做四件事，不写代码：**
 

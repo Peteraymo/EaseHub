@@ -507,7 +507,7 @@ class AnthropicProvider(LLMProvider):
 
         tool_call_buffer: Dict[str, Dict[str, Any]] = {}
         content_block_buffer: Dict[str, Dict[str, Any]] = {}
-        chunk_count = 0
+        chunk_ease = 0
         content_yielded = False
         stream_done = False
         input_tokens = 0
@@ -522,9 +522,9 @@ class AnthropicProvider(LLMProvider):
         while not stream_done and stream_retry <= max_stream_retries:
             try:
                 async for event in stream:
-                    chunk_count += 1
-                    if chunk_count <= 3:
-                        logger.debug(f"Anthropic SDK event #{chunk_count}: {event}")
+                    chunk_ease += 1
+                    if chunk_ease <= 3:
+                        logger.debug(f"Anthropic SDK event #{chunk_ease}: {event}")
 
                     if event.type == "message_start":
                         if hasattr(event, "message") and hasattr(event.message, "usage"):
@@ -663,12 +663,12 @@ class AnthropicProvider(LLMProvider):
                         stream = await client.messages.create(**request_params)
                         tool_call_buffer = {}
                         content_block_buffer = {}
-                        chunk_count = 0
+                        chunk_ease = 0
                         continue
 
                     if content_yielded:
                         logger.warning(
-                            f"Anthropic SDK stream timed out after {chunk_count} chunks: "
+                            f"Anthropic SDK stream timed out after {chunk_ease} chunks: "
                             f"{stream_err}"
                         )
                         yield StreamChunk(finish_reason="length")
@@ -689,7 +689,7 @@ class AnthropicProvider(LLMProvider):
         for attempt in range(1, self.max_retries + 1):
             tool_call_buffer: Dict[str, Dict[str, Any]] = {}
             content_block_buffer: Dict[str, Dict[str, Any]] = {}
-            chunk_count = 0
+            chunk_ease = 0
             content_yielded = False
             input_tokens = 0
             output_tokens = 0
@@ -709,11 +709,11 @@ class AnthropicProvider(LLMProvider):
                         await self._raise_for_status(response)
 
                         async for event in self._iter_sse_events(response):
-                            chunk_count += 1
-                            if chunk_count <= 3:
+                            chunk_ease += 1
+                            if chunk_ease <= 3:
                                 logger.debug(
                                     "Anthropic HTTP event "
-                                    f"#{chunk_count}: {json.dumps(event, ensure_ascii=False)}"
+                                    f"#{chunk_ease}: {json.dumps(event, ensure_ascii=False)}"
                                 )
 
                             event_type = event.get("type")
@@ -869,7 +869,7 @@ class AnthropicProvider(LLMProvider):
 
                 if self._is_timeout_error(e) and content_yielded:
                     logger.warning(
-                        f"Anthropic HTTP stream timed out after {chunk_count} events: {e}"
+                        f"Anthropic HTTP stream timed out after {chunk_ease} events: {e}"
                     )
                     yield StreamChunk(finish_reason="length")
                     return

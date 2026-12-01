@@ -3,7 +3,7 @@
 职责：
 - M1：挂载在现有 WikiService 之上，按 mtime 增量同步分块 BM25 索引，
   对外提供 search_chunks（块级检索，注入用），持久化 chunk_index.json；
-- M2（Phase 1 任务 4）：EASEBOT_RAG_HYBRID=1 且嵌入端点已配置时，
+- M2（Phase 1 任务 4）：EASEHUB_RAG_HYBRID=1 且嵌入端点已配置时，
   同一 sync 事务内对新增/变更块双写向量（vector_index.npz/.json），
   search_chunks 分派到 HybridRetriever（BM25 + Dense RRF 融合）。
 
@@ -16,8 +16,8 @@
 调用线程阻塞一个嵌入 RTT（个人运行时可接受）；Phase 2 改造 _rag_ask
 时顺势全链路异步化。
 
-启用方式：EASEBOT_RAG_CHUNKS=1（M1）+ EASEBOT_RAG_HYBRID=1 与
-EASEBOT_RAG_EMBEDDING_*（M2，见 embeddings.py）。
+启用方式：EASEHUB_RAG_CHUNKS=1（M1）+ EASEHUB_RAG_HYBRID=1 与
+EASEHUB_RAG_EMBEDDING_*（M2，见 embeddings.py）。
 """
 
 import asyncio
@@ -31,7 +31,7 @@ from loguru import logger
 
 def _hybrid_enabled() -> bool:
     """M2 混合检索开关（默认关 = 纯 BM25，与 M1 行为完全一致）"""
-    return os.environ.get("EASEBOT_RAG_HYBRID", "").lower() in ("1", "true", "yes", "on")
+    return os.environ.get("EASEHUB_RAG_HYBRID", "").lower() in ("1", "true", "yes", "on")
 
 
 def _run_coro(coro):

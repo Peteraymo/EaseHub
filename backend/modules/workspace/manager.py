@@ -52,7 +52,7 @@ class WorkspaceManager:
         old_skills_dir = old_workspace / "skills"
         new_skills_dir = new_workspace / "skills"
         
-        def count_skills(skills_dir: Path) -> int:
+        def ease_skills(skills_dir: Path) -> int:
             """统计包含 SKILL.md 的技能目录数量。"""
             if not skills_dir.exists() or not skills_dir.is_dir():
                 return 0
@@ -69,16 +69,16 @@ class WorkspaceManager:
                 logger.warning(f"无法读取技能目录 {skills_dir}: {e}")
                 return 0
 
-        old_skills_count = count_skills(old_skills_dir)
-        new_skills_count = count_skills(new_skills_dir)
+        old_skills_ease = ease_skills(old_skills_dir)
+        new_skills_ease = ease_skills(new_skills_dir)
         
         # 如果旧工作空间有技能，但新工作空间技能较少，则需要迁移
-        migration_needed = old_skills_count > 0 and new_skills_count < old_skills_count
+        migration_needed = old_skills_ease > 0 and new_skills_ease < old_skills_ease
         
         return {
             "needed": migration_needed,
-            "old_skills_count": old_skills_count,
-            "new_skills_count": new_skills_count,
+            "old_skills_ease": old_skills_ease,
+            "new_skills_ease": new_skills_ease,
             "old_skills_path": str(old_skills_dir),
             "new_skills_path": str(new_skills_dir)
         }
@@ -164,7 +164,7 @@ class WorkspaceManager:
             (fallback_workspace / "temp").mkdir(parents=True, exist_ok=True)
             return fallback_workspace
     
-    def get_temp_file(self, suffix: str = "", prefix: str = "easebot_") -> Path:
+    def get_temp_file(self, suffix: str = "", prefix: str = "easehub_") -> Path:
         """获取临时文件路径"""
         import uuid
         filename = f"{prefix}{uuid.uuid4().hex[:8]}{suffix}"
@@ -180,9 +180,9 @@ class WorkspaceManager:
         import time
         
         if not self.temp_dir.exists():
-            return {"success": True, "cleaned_count": 0, "message": "临时目录不存在"}
+            return {"success": True, "cleaned_ease": 0, "message": "临时目录不存在"}
         
-        cleaned_count = 0
+        cleaned_ease = 0
         current_time = time.time()
         max_age_seconds = max_age_hours * 3600
         
@@ -200,7 +200,7 @@ class WorkspaceManager:
                     if should_delete:
                         try:
                             file_path.unlink()
-                            cleaned_count += 1
+                            cleaned_ease += 1
                         except Exception as e:
                             logger.warning(f"清理临时文件失败 {file_path.name}: {e}")
         except Exception as e:
@@ -211,16 +211,16 @@ class WorkspaceManager:
         self._info_cache = None
         
         if clean_all:
-            message = f"已清理所有 {cleaned_count} 个临时文件" if cleaned_count > 0 else "没有临时文件需要清理"
+            message = f"已清理所有 {cleaned_ease} 个临时文件" if cleaned_ease > 0 else "没有临时文件需要清理"
         else:
-            message = f"已清理 {cleaned_count} 个超过 {max_age_hours} 小时的临时文件" if cleaned_count > 0 else f"没有超过 {max_age_hours} 小时的临时文件需要清理"
+            message = f"已清理 {cleaned_ease} 个超过 {max_age_hours} 小时的临时文件" if cleaned_ease > 0 else f"没有超过 {max_age_hours} 小时的临时文件需要清理"
         
-        if cleaned_count > 0:
+        if cleaned_ease > 0:
             logger.info(message)
         
         return {
             "success": True,
-            "cleaned_count": cleaned_count,
+            "cleaned_ease": cleaned_ease,
             "message": message
         }
     
@@ -249,8 +249,8 @@ class WorkspaceManager:
                 max_depth: 最大递归深度，防止深层目录影响性能
             """
             total_size = 0
-            file_count = 0
-            dir_count = 0
+            file_ease = 0
+            dir_ease = 0
             
             try:
                 # 使用 os.walk 提高性能，避免递归调用
@@ -267,8 +267,8 @@ class WorkspaceManager:
                         'venv', 'env', 'build', 'dist', 'target'
                     }]
                     
-                    dir_count += len(dirs)
-                    file_count += len(files)
+                    dir_ease += len(dirs)
+                    file_ease += len(files)
                     
                     # 批量获取文件大小，跳过大文件和特殊文件
                     for file in files:
@@ -287,7 +287,7 @@ class WorkspaceManager:
             except (OSError, IOError) as e:
                 logger.warning(f"无法访问目录 {path}: {e}")
                 
-            return file_count, dir_count, total_size
+            return file_ease, dir_ease, total_size
         
         def format_size(size_bytes: int) -> str:
             """格式化文件大小"""

@@ -62,8 +62,8 @@ class BaseChannel(ABC):
         self.config = config
         self._running = False
         self._message_callback = None
-        self._account_id = str(getattr(config, "account_id", "default") or "default")
-        self._instance_key = f"{self.name}:{self._account_id}"
+        self._acease_id = str(getattr(config, "acease_id", "default") or "default")
+        self._instance_key = f"{self.name}:{self._acease_id}"
 
     # ------------------------------------------------------------------
     # 抽象方法 - 子类必须实现
@@ -148,7 +148,7 @@ class BaseChannel(ABC):
             media=media or [],
             metadata={
                 **(metadata or {}),
-                "account_id": str((metadata or {}).get("account_id") or self._account_id),
+                "acease_id": str((metadata or {}).get("acease_id") or self._acease_id),
                 "instance_key": str((metadata or {}).get("instance_key") or self._instance_key),
             },
         )
@@ -171,13 +171,13 @@ class BaseChannel(ABC):
         configured_name = str(getattr(self.config, "display_name", "") or "").strip()
         if configured_name:
             return configured_name
-        if self._account_id == "default":
+        if self._acease_id == "default":
             return self.name.capitalize()
-        return f"{self.name.capitalize()} [{self._account_id}]"
+        return f"{self.name.capitalize()} [{self._acease_id}]"
 
     @property
-    def account_id(self) -> str:
-        return self._account_id
+    def acease_id(self) -> str:
+        return self._acease_id
 
     @property
     def instance_key(self) -> str:

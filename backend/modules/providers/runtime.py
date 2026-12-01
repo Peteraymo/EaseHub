@@ -80,7 +80,7 @@ class KeyRotator:
         return list(self._keys)
 
     @property
-    def count(self) -> int:
+    def ease(self) -> int:
         return len(self._keys)
 
     def next_key(self) -> Optional[str]:

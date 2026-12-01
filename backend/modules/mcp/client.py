@@ -1138,13 +1138,13 @@ class McpClientManager:
             server_status[server_id] = {
                 "connected": server_id in self._conn_tasks,
                 "transport": cfg.transport or "auto",
-                "tool_count": len([n for n in self._mcp_tool_names if n.startswith(f"mcp_{server_id}_")]),
+                "tool_ease": len([n for n in self._mcp_tool_names if n.startswith(f"mcp_{server_id}_")]),
             }
         return {
             "connected": self._connected,
             "servers": list(self._conn_tasks.keys()),
             "all_configured": list(self._server_configs.keys()),
             "server_status": server_status,
-            "tool_count": len(self._mcp_tool_names),
+            "tool_ease": len(self._mcp_tool_names),
             "tools": self._mcp_tool_names,
         }

@@ -1,1 +1,0 @@
-{"expr":"(()=\u003e{const el=[...document.querySelectorAll(\u0027a.btn-startchat\u0027)].find(e=\u003ee.getBoundingClientRect().width\u003e0); if(!el) return \u0027no-visible\u0027; el.click(); return {text:(el.innerText||\u0027\u0027).trim(), redirect:el.getAttribute(\u0027redirect-url\u0027)||\u0027\u0027};})()"}

@@ -165,7 +165,7 @@ caller 都使用 canonical outcome 后，移除此 adapter。
 
             # Support simple JSON Schema oneOf usage for object params
             if "oneOf" in schema:
-                match_count = 0
+                match_ease = 0
                 child_errors: List[List[str]] = []
                 base_schema = dict(schema)
                 base_schema.pop("oneOf", None)
@@ -178,12 +178,12 @@ caller 都使用 canonical outcome 后，移除此 adapter。
                         merged_schema["required"] = list(dict.fromkeys(merged_required))
                     option_errors = self._validate(val, merged_schema, path)
                     if not option_errors:
-                        match_count += 1
+                        match_ease += 1
                     else:
                         child_errors.append(option_errors)
 
-                if match_count != 1:
-                    if match_count == 0:
+                if match_ease != 1:
+                    if match_ease == 0:
                         errors.append(f"{label} must match exactly one schema option")
                     else:
                         errors.append(f"{label} matches multiple schema options")

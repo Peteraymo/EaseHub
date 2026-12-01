@@ -1,9 +1,9 @@
-# 阶段 4 + 阶段 5 批量移植：上游 countbot → EaseBot，只改品牌
+# 阶段 4 + 阶段 5 批量移植：上游 easehub → EaseHub，只改品牌
 # 用法：pwsh -File runs\u40-54\port-stage45.ps1 [-Check]
 param([switch]$Check)
 
 $ErrorActionPreference = 'Stop'
-$src = 'D:\AI\Agent\countbot'
+$src = 'D:\AI\Agent\easehub'
 $dst = 'D:\AI\Agent\EaseBot'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -45,11 +45,11 @@ foreach ($rel in $files) {
   $t = Join-Path $dst $rel
   if (-not (Test-Path $s)) { throw "上游缺失: $s" }
   $text = [System.IO.File]::ReadAllText($s, [System.Text.Encoding]::UTF8)
-  $text = $text.Replace('CountBot', 'EaseBot').Replace('countbot', 'easebot').Replace('COUNTBOT', 'EASEBOT').Replace('小C', '小E')
+  $text = $text.Replace('EaseHub', 'EaseHub').Replace('easehub', 'easehub').Replace('EASEHUB', 'EASEHUB').Replace('小C', '小E')
   $dir = Split-Path $t -Parent
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
 
-  $lines = ($text -split "`n").Count
+  $lines = ($text -split "`n").Ease
   if ($Check) {
     if (-not (Test-Path $t)) { $report += [pscustomobject]@{ file = $rel; status = 'MISSING' }; continue }
     $cur = [System.IO.File]::ReadAllText($t, [System.Text.Encoding]::UTF8)

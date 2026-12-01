@@ -48,7 +48,7 @@ class MemoryWriteTool(Tool):
         try:
             source = self._channel or "web-chat"
             line_num = self._memory.append_entry(source=source, content=content)
-            total = self._memory.get_line_count()
+            total = self._memory.get_line_ease()
             return f"已写入记忆第 {line_num} 行（共 {total} 条）"
         except Exception as e:
             logger.error(f"Memory write failed: {e}")
@@ -60,7 +60,7 @@ class MemoryWriteTool(Tool):
             source = self._channel or "web-chat"
             effect_started = True
             line_num = self._memory.append_entry(source=source, content=content)
-            total = self._memory.get_line_count()
+            total = self._memory.get_line_ease()
             return ToolResult.success(f"已写入记忆第 {line_num} 行（共 {total} 条）", retry_safety=RetrySafety.UNSAFE, side_effect_state=SideEffectState.COMMITTED)
         except Exception as exc:
             if effect_started:
@@ -152,9 +152,9 @@ class MemoryReadTool(Tool):
                     "type": "integer",
                     "description": "1-based end line.",
                 },
-                "recent_count": {
+                "recent_ease": {
                     "type": "integer",
-                    "description": "Recent entry count.",
+                    "description": "Recent entry ease.",
                     "default": 10,
                 },
             },
@@ -165,7 +165,7 @@ class MemoryReadTool(Tool):
         self,
         start_line: Optional[int] = None,
         end_line: Optional[int] = None,
-        recent_count: int = 10,
+        recent_ease: int = 10,
         **kwargs,
     ) -> str:
         try:
@@ -177,7 +177,7 @@ class MemoryReadTool(Tool):
             if start_line is not None:
                 content = self._memory.read_lines(start_line, end_line)
             else:
-                content = self._memory.get_recent(recent_count)
+                content = self._memory.get_recent(recent_ease)
 
             return f"{header}\n\n{content}"
         except Exception as e:
@@ -188,7 +188,7 @@ class MemoryReadTool(Tool):
         self,
         start_line: Optional[int] = None,
         end_line: Optional[int] = None,
-        recent_count: int = 10,
+        recent_ease: int = 10,
         **kwargs,
     ) -> ToolResult:
         try:
@@ -196,7 +196,7 @@ class MemoryReadTool(Tool):
             header = f"记忆库共 {stats['total']} 条"
             if stats.get("date_range"):
                 header += f"，时间范围: {stats['date_range']}"
-            content = self._memory.read_lines(start_line, end_line) if start_line is not None else self._memory.get_recent(recent_count)
+            content = self._memory.read_lines(start_line, end_line) if start_line is not None else self._memory.get_recent(recent_ease)
             return ToolResult.success(f"{header}\n\n{content}", retry_safety=RetrySafety.SAFE, side_effect_state=SideEffectState.NOT_APPLICABLE)
         except Exception as exc:
             return ToolResult.failure(ErrorCategory.EXECUTION, f"读取记忆失败: {exc}", retry_safety=RetrySafety.SAFE, side_effect_state=SideEffectState.NOT_APPLICABLE)
@@ -266,9 +266,9 @@ class MemoryTool(Tool):
                     "type": "integer",
                     "description": "1-based end line.",
                 },
-                "recent_count": {
+                "recent_ease": {
                     "type": "integer",
-                    "description": "Recent entry count.",
+                    "description": "Recent entry ease.",
                     "default": 10,
                 },
             },
@@ -284,7 +284,7 @@ class MemoryTool(Tool):
         match_mode: str = "or",
         start_line: Optional[int] = None,
         end_line: Optional[int] = None,
-        recent_count: int = 10,
+        recent_ease: int = 10,
         **kwargs,
     ) -> str:
         if action == "write":
@@ -293,7 +293,7 @@ class MemoryTool(Tool):
             try:
                 source = self._channel or "web-chat"
                 line_num = self._memory.append_entry(source=source, content=content)
-                total = self._memory.get_line_count()
+                total = self._memory.get_line_ease()
                 return f"已写入记忆第 {line_num} 行（共 {total} 条）"
             except Exception as e:
                 logger.error(f"Memory write failed: {e}")
@@ -320,7 +320,7 @@ class MemoryTool(Tool):
                 if start_line is not None:
                     content_result = self._memory.read_lines(start_line, end_line)
                 else:
-                    content_result = self._memory.get_recent(recent_count)
+                    content_result = self._memory.get_recent(recent_ease)
                 return f"{header}\n\n{content_result}"
             except Exception as e:
                 logger.error(f"Memory read failed: {e}")
@@ -338,7 +338,7 @@ class MemoryTool(Tool):
         match_mode: str = "or",
         start_line: Optional[int] = None,
         end_line: Optional[int] = None,
-        recent_count: int = 10,
+        recent_ease: int = 10,
         **kwargs,
     ) -> ToolResult:
         if action == "write":
@@ -348,7 +348,7 @@ class MemoryTool(Tool):
             try:
                 effect_started = True
                 line_num = self._memory.append_entry(source=self._channel or "web-chat", content=content)
-                total = self._memory.get_line_count()
+                total = self._memory.get_line_ease()
                 return ToolResult.success(f"已写入记忆第 {line_num} 行（共 {total} 条）", retry_safety=RetrySafety.UNSAFE, side_effect_state=SideEffectState.COMMITTED)
             except Exception as exc:
                 if effect_started:
@@ -369,7 +369,7 @@ class MemoryTool(Tool):
                 header = f"记忆库共 {stats['total']} 条"
                 if stats.get("date_range"):
                     header += f"，时间范围: {stats['date_range']}"
-                result = self._memory.read_lines(start_line, end_line) if start_line is not None else self._memory.get_recent(recent_count)
+                result = self._memory.read_lines(start_line, end_line) if start_line is not None else self._memory.get_recent(recent_ease)
                 return ToolResult.success(f"{header}\n\n{result}", retry_safety=RetrySafety.SAFE, side_effect_state=SideEffectState.NOT_APPLICABLE)
             except Exception as exc:
                 return ToolResult.failure(ErrorCategory.EXECUTION, f"读取记忆失败: {exc}", retry_safety=RetrySafety.SAFE, side_effect_state=SideEffectState.NOT_APPLICABLE)

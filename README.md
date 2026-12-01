@@ -67,7 +67,7 @@ easehub 由自然语言而生。easehub 的愿景，不是让更多人先学会�
   - 发布说明：[https://easehub.cn/docs/releases/v0.7.0](https://easehub.cn/docs/releases/v0.7.0)
 
 - **v0.6.0**
-  - 新增微信ClawBot接入，支持多个账号绑定
+  - 新增微信ClawHub接入，支持多个账号绑定
   - 新增外部编程工具接入（Claude/Codex/OpenCode）,可以作为工具提供LLM调用，亦可成为代理连接IM渠道
   - 新增远程首次初始化安全入口 `/setup/<random>`
   - 新增 `REMOTE_SETUP_SECRET_TTL_MINUTES`，远程初始化入口有效期可控
@@ -243,7 +243,7 @@ MIT License
 ### 项目灵感
 
 - OpenClaw
-- NanoBot
+- NanoHub
 - ZeroClaw
 - anthropics/skills
 

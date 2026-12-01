@@ -51,14 +51,14 @@ class QueuedMessage:
         message: 原始入站消息
         priority: 消息优先级
         timestamp: 入队时间戳
-        retry_count: 当前重试次数
+        retry_ease: 当前重试次数
         max_retries: 最大重试次数
     """
     id: str
     message: InboundMessage
     priority: MessagePriority
     timestamp: float
-    retry_count: int = 0
+    retry_ease: int = 0
     max_retries: int = 3
     
     def to_dict(self) -> dict:
@@ -74,7 +74,7 @@ class QueuedMessage:
             },
             'priority': self.priority.name,
             'timestamp': self.timestamp,
-            'retry_count': self.retry_count,
+            'retry_ease': self.retry_ease,
             'max_retries': self.max_retries,
         }
 
@@ -235,13 +235,13 @@ class EnterpriseMessageQueue:
     
     async def mark_failed(self, msg: QueuedMessage, error: str):
         """标记消息处理失败"""
-        msg.retry_count += 1
+        msg.retry_ease += 1
         
-        if msg.retry_count < msg.max_retries:
+        if msg.retry_ease < msg.max_retries:
             # 重新入队（降低优先级）
             lower_priority = MessagePriority(max(0, msg.priority.value - 1))
             await self._queues[lower_priority].put(msg)
-            logger.warning(f"Message retry {msg.retry_count}/{msg.max_retries}: {msg.id[:8]}")
+            logger.warning(f"Message retry {msg.retry_ease}/{msg.max_retries}: {msg.id[:8]}")
         else:
             # 进入死信队列
             await self._dead_letter_queue.put((msg, error))

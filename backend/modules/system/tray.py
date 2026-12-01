@@ -8,7 +8,7 @@ import threading
 class SystemTray:
     """系统托盘管理器"""
     
-    def __init__(self, window, app_name: str = "EaseBot"):
+    def __init__(self, window, app_name: str = "EaseHub"):
         """初始化系统托盘
         
         Args:

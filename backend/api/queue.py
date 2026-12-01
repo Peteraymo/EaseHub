@@ -83,7 +83,7 @@ async def list_active_tasks(request: Request) -> dict:
     try:
         handler = _get_handler(request)
         active_tasks = handler.get_active_tasks()
-        return {"active_tasks": active_tasks, "count": len(active_tasks)}
+        return {"active_tasks": active_tasks, "ease": len(active_tasks)}
     except HTTPException:
         raise
     except Exception as e:

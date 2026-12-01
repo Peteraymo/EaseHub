@@ -228,8 +228,8 @@ class CronScheduler:
                             timed_out_job.last_run = _now_shanghai()
                             timed_out_job.last_status = "error"
                             timed_out_job.last_error = f"Timed out after {self.job_timeout}s"
-                            timed_out_job.error_count = (timed_out_job.error_count or 0) + 1
-                            timed_out_job.run_count = (timed_out_job.run_count or 0) + 1
+                            timed_out_job.error_ease = (timed_out_job.error_ease or 0) + 1
+                            timed_out_job.run_ease = (timed_out_job.run_ease or 0) + 1
                             if timed_out_job.enabled:
                                 try:
                                     timed_out_job.next_run = service.calculate_next_run(timed_out_job.schedule)
@@ -254,7 +254,7 @@ class CronScheduler:
                     job.id,
                     job.message,
                     job.channel,
-                    job.account_id,
+                    job.acease_id,
                     job.chat_id,
                     job.deliver_response
                 )
@@ -264,8 +264,8 @@ class CronScheduler:
                 job.last_status = "ok"
                 job.last_error = None
                 job.last_response = response[:1000] if response else None
-                job.run_count = (job.run_count or 0) + 1
-                job.retry_count = 0
+                job.run_ease = (job.run_ease or 0) + 1
+                job.retry_ease = 0
                 
                 logger.info(f"Job completed: {job.name}")
                 
@@ -299,26 +299,26 @@ class CronScheduler:
             
             job.last_run = started_at
             job.last_error = str(e)[:1000]
-            job.error_count = (job.error_count or 0) + 1
-            job.run_count = (job.run_count or 0) + 1
+            job.error_ease = (job.error_ease or 0) + 1
+            job.run_ease = (job.run_ease or 0) + 1
             
             # 检查是否需要重试
-            if job.max_retries > 0 and job.retry_count < job.max_retries:
-                job.retry_count += 1
+            if job.max_retries > 0 and job.retry_ease < job.max_retries:
+                job.retry_ease += 1
                 job.last_status = "retrying"
                 # 设置重试时间
                 retry_time = started_at + timedelta(seconds=job.retry_delay)
                 job.next_run = retry_time
                 logger.warning(
                     f"Job failed, will retry in {job.retry_delay}s "
-                    f"(attempt {job.retry_count}/{job.max_retries}): {job.name}"
+                    f"(attempt {job.retry_ease}/{job.max_retries}): {job.name}"
                 )
             else:
                 # 重试耗尽或不重试
-                job.retry_count = 0
+                job.retry_ease = 0
                 job.last_status = "error"
                 
-                if job.retry_count > 0:
+                if job.retry_ease > 0:
                     logger.error(f"Job failed after {job.max_retries} retries: {job.name}")
                 
                 # 按原定计划继续
@@ -357,7 +357,7 @@ class CronScheduler:
         return job_id in self._active_jobs
     
     @property
-    def active_job_count(self) -> int:
+    def active_job_ease(self) -> int:
         """当前正在执行的任务数"""
         return len(self._active_jobs)
     

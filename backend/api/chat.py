@@ -287,7 +287,7 @@ class MessageResponse(BaseModel):
     reasoning_content: Optional[str] = None
     attachment_items: List[AttachmentItemResponse] = Field(default_factory=list)
     created_at: str
-    tool_call_count: int = 0
+    tool_call_ease: int = 0
     special_tool_call_names: List[str] = Field(default_factory=list)
     tool_calls: List[ToolCallResponse] = Field(default_factory=list, description="工具调用记录")
 
@@ -682,7 +682,7 @@ def _prepare_external_task(profile, task: str, history: list[dict]) -> str:
     return build_history_prompt(
         task=task,
         history_messages=history,
-        history_message_count=profile.history_message_count,
+        history_message_ease=profile.history_message_ease,
     )
 
 
@@ -1461,13 +1461,13 @@ async def get_session_messages(
             offset=offset,
         )
         
-        tool_call_counts: Dict[int, int] = {}
+        tool_call_eases: Dict[int, int] = {}
         special_tool_names_by_message: Dict[int, List[str]] = {}
         tool_calls_by_message: Dict[int, List[ToolConversation]] = {}
         if messages:
             valid_message_ids = {msg.id for msg in messages}
 
-            count_query = (
+            ease_query = (
                 select(
                     ToolConversation.message_id,
                     func.count(ToolConversation.id),
@@ -1476,10 +1476,10 @@ async def get_session_messages(
                 .where(ToolConversation.message_id.in_(valid_message_ids))
                 .group_by(ToolConversation.message_id)
             )
-            count_result = await db.execute(count_query)
-            tool_call_counts = {
+            ease_result = await db.execute(ease_query)
+            tool_call_eases = {
                 int(message_id): int(total)
-                for message_id, total in count_result.all()
+                for message_id, total in ease_result.all()
                 if message_id is not None
             }
 
@@ -1553,7 +1553,7 @@ async def get_session_messages(
                         )
                     ],
                     created_at=to_utc_iso(msg.created_at),
-                    tool_call_count=tool_call_counts.get(msg.id, 0),
+                    tool_call_ease=tool_call_eases.get(msg.id, 0),
                     special_tool_call_names=special_tool_names_by_message.get(msg.id, []),
                     tool_calls=tool_call_responses,
                 )
@@ -2165,7 +2165,7 @@ async def summarize_session_to_memory(
         return SummarizeSessionResponse(
             success=True,
             summary=summary,
-            message=f"已保存到记忆第 {line_num} 行（共 {memory.get_line_count()} 条）",
+            message=f"已保存到记忆第 {line_num} 行（共 {memory.get_line_ease()} 条）",
         )
         
     except HTTPException:

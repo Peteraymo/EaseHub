@@ -13,7 +13,7 @@ from backend.utils.paths import APPLICATION_ROOT
 
 def _copy_directory_contents(source: Path, target: Path) -> int:
     """只复制目标目录中缺失的条目。"""
-    copied_count = 0
+    copied_ease = 0
     target.mkdir(parents=True, exist_ok=True)
 
     for child in source.iterdir():
@@ -24,9 +24,9 @@ def _copy_directory_contents(source: Path, target: Path) -> int:
             shutil.copytree(child, destination)
         else:
             shutil.copy2(child, destination)
-        copied_count += 1
+        copied_ease += 1
 
-    return copied_count
+    return copied_ease
 
 
 def seed_bundled_workspace_resources(workspace: Path) -> Dict[str, List[str] | int]:

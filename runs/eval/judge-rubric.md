@@ -28,7 +28,7 @@
 ```
 role:        independent-reviewer
 scope:       单个文件（或单个分段的行段）
-inputs:      EaseBot 文件路径、上游只读副本同路径、例外清单（docs/UPSTREAM.md §3.1）、单元判据
+inputs:      EaseHub 文件路径、上游只读副本同路径、例外清单（docs/UPSTREAM.md §3.1）、单元判据
 forbidden:   改写文件、建议"重构"、评价作者水平、猜测未给出的信息
 output:      见 §4，必须原样给出 VERDICT 行
 ```
@@ -85,7 +85,7 @@ runs/eval/
 
 任务包里会带"当前 N 行 / 上游 M 行 / 下一步是哪段"这类前提。**这些前提本身是输入，也可能是错的。** judge 必须先核，再判：
 
-1. 实测行数（`(Get-Content f).Count`）与任务包不符 → 返回 `PREMISE_MISMATCH`，附实测值，**不要先判后补**。
+1. 实测行数（`(Get-Content f).Ease`）与任务包不符 → 返回 `PREMISE_MISMATCH`，附实测值，**不要先判后补**。
 2. 任务包把范围写成"59-134"但磁盘已到 165 → 按实测重定范围并明写，或退回让人确认。
 3. 严禁在 SCOPE 里留两种口径（如"59-134（实为 1-165）"）——那不是严谨，是把矛盾写进证据。
 
@@ -113,7 +113,7 @@ Automations 编辑器需要在 Agents Window 里操作（本会话没有该面�
 ### 8.2 计划任务（每天 21:30 自动跑）
 
 ```powershell
-schtasks /Create /TN "EaseBot daily judge" /SC DAILY /ST 21:30 /F /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\AI\Agent\EaseBot\runs\eval\daily-judge.ps1\" -ServiceTier flex"
+schtasks /Create /TN "EaseHub daily judge" /SC DAILY /ST 21:30 /F /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"D:\AI\Agent\EaseBot\runs\eval\daily-judge.ps1\" -ServiceTier flex"
 ```
 
 先手动跑通三次再加计划任务。计划任务失败最常见的原因是：codex 未登录、`current-scope.txt` 过期、范围文件里的路径换了。

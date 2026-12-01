@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-EaseBot 应用启动脚本
+EaseHub 应用启动脚本
 生产模式启动，自动打开浏览器
 支持本地网络 IP 监控，类似 Vue3 启动模式
 """
@@ -84,7 +84,7 @@ def main() -> None:
     
     # 打印启动信息
     logger.info("=" * 60)
-    logger.info("EaseBot 启动中...")
+    logger.info("EaseHub 启动中...")
     logger.info("=" * 60)
     
     try:
@@ -106,7 +106,7 @@ def main() -> None:
                 logger.info(f"提示: 请检查网络连接或手动访问 http://<your-ip>:{port}")
         else:
             logger.info(f"Network: http://{host}:{port}")
-            logger.info("提示: 如需从其他设备访问，请设置 EASEBOT_HOST=0.0.0.0")
+            logger.info("提示: 如需从其他设备访问，请设置 EASEHUB_HOST=0.0.0.0")
         
         logger.info("-" * 60)
         logger.info("浏览器将在 15 秒后自动打开")

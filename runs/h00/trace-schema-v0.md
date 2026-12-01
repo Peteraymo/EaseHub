@@ -1,4 +1,4 @@
-# EaseBot trace schema v0
+# EaseHub trace schema v0
 
 > 产出：H00（2026-11-17）｜状态：**v0 草案，只在 `runs/` 生效**
 > 约束：不新开产品文件、不改上游结构。v0 先当"记什么"的合同，落地位置见 §5。

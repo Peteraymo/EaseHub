@@ -101,7 +101,7 @@ class HeartbeatConfig(BaseModel):
     """主动问候配置"""
     enabled: bool = Field(default=False, description="是否启用主动问候")
     channel: str = Field(default="", description="推送渠道（feishu/telegram/dingtalk/wecom/qq）")
-    account_id: str = Field(default="default", description="推送机器人账号 ID（多机器人渠道）")
+    acease_id: str = Field(default="default", description="推送机器人账号 ID（多机器人渠道）")
     chat_id: str = Field(default="", description="推送目标 ID（群组或用户）")
     schedule: str = Field(default="0 * * * *", description="检查频率 cron 表达式")
     idle_threshold_hours: int = Field(default=4, ge=1, le=24, description="用户空闲多少小时后触发")
@@ -165,16 +165,16 @@ class AgentConfig(BaseModel):
     )
 
 
-class ChannelAccountConfig(BaseModel):
+class ChannelAceaseConfig(BaseModel):
     """支持多机器人实例的基础渠道配置。"""
 
     enabled: bool = False
     display_name: str = Field(default="", description="机器人名称")
-    account_id: str = Field(default="default", description="机器人账号 ID")
+    acease_id: str = Field(default="default", description="机器人账号 ID")
     allow_from: List[str] = Field(default_factory=list)
     routing_mode: str = Field(
         default="ai",
-        description="默认路由模式：ai=通过 EaseBot 主 AI，direct=直接转发给外部编程代理",
+        description="默认路由模式：ai=通过 EaseHub 主 AI，direct=直接转发给外部编程代理",
     )
     external_coding_profile: str = Field(
         default="",
@@ -182,32 +182,32 @@ class ChannelAccountConfig(BaseModel):
     )
 
 
-class TelegramAccountConfig(ChannelAccountConfig):
+class TelegramAceaseConfig(ChannelAceaseConfig):
     """Telegram 机器人配置"""
 
     token: str = ""
     proxy: Optional[str] = None
 
 
-class TelegramConfig(TelegramAccountConfig):
+class TelegramConfig(TelegramAceaseConfig):
     """Telegram 渠道配置"""
 
-    accounts: Dict[str, TelegramAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, TelegramAceaseConfig] = Field(default_factory=dict)
 
 
-class DiscordAccountConfig(ChannelAccountConfig):
+class DiscordAceaseConfig(ChannelAceaseConfig):
     """Discord 机器人配置"""
 
     token: str = ""
 
 
-class DiscordConfig(DiscordAccountConfig):
+class DiscordConfig(DiscordAceaseConfig):
     """Discord 渠道配置"""
 
-    accounts: Dict[str, DiscordAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, DiscordAceaseConfig] = Field(default_factory=dict)
 
 
-class QQAccountConfig(ChannelAccountConfig):
+class QQAceaseConfig(ChannelAceaseConfig):
     """QQ 机器人配置"""
 
     app_id: str = ""
@@ -216,95 +216,95 @@ class QQAccountConfig(ChannelAccountConfig):
     group_markdown_enabled: bool = True
 
 
-class QQConfig(QQAccountConfig):
+class QQConfig(QQAceaseConfig):
     """QQ 渠道配置"""
 
-    accounts: Dict[str, QQAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, QQAceaseConfig] = Field(default_factory=dict)
 
 
-class DingTalkAccountConfig(ChannelAccountConfig):
+class DingTalkAceaseConfig(ChannelAceaseConfig):
     """钉钉机器人配置"""
 
     client_id: str = ""
     client_secret: str = ""
 
 
-class DingTalkConfig(DingTalkAccountConfig):
+class DingTalkConfig(DingTalkAceaseConfig):
     """钉钉渠道配置"""
 
-    accounts: Dict[str, DingTalkAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, DingTalkAceaseConfig] = Field(default_factory=dict)
 
 
-class FeishuAccountConfig(ChannelAccountConfig):
+class FeishuAceaseConfig(ChannelAceaseConfig):
     """飞书机器人配置"""
 
     app_id: str = ""
     app_secret: str = ""
 
 
-class FeishuConfig(FeishuAccountConfig):
+class FeishuConfig(FeishuAceaseConfig):
     """飞书渠道配置"""
 
-    accounts: Dict[str, FeishuAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, FeishuAceaseConfig] = Field(default_factory=dict)
 
 
-class WeiboAccountConfig(ChannelAccountConfig):
+class WeiboAceaseConfig(ChannelAceaseConfig):
     """微博机器人配置"""
 
     app_id: str = ""
     app_secret: str = ""
-    account_id: str = Field(default="default", description="账号 ID，用于多账号支持")
+    acease_id: str = Field(default="default", description="账号 ID，用于多账号支持")
     token_endpoint: str = Field(default="http://open-im.api.weibo.com/open/auth/ws_token")
     ws_endpoint: str = Field(default="ws://open-im.api.weibo.com/ws/stream")
 
 
-class WeiboConfig(WeiboAccountConfig):
+class WeiboConfig(WeiboAceaseConfig):
     """微博渠道配置"""
 
-    accounts: Dict[str, WeiboAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, WeiboAceaseConfig] = Field(default_factory=dict)
 
 
-class WeComAccountConfig(ChannelAccountConfig):
+class WeComAceaseConfig(ChannelAceaseConfig):
     """企业微信机器人配置"""
 
-    bot_id: str = ""
+    hub_id: str = ""
     secret: str = ""
     websocket_url: str = Field(default="wss://openws.work.weixin.qq.com", description="WebSocket 连接地址")
 
 
-class WeComConfig(WeComAccountConfig):
+class WeComConfig(WeComAceaseConfig):
     """企业微信渠道配置"""
 
-    accounts: Dict[str, WeComAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, WeComAceaseConfig] = Field(default_factory=dict)
 
 
-class WeChatAccountConfig(ChannelAccountConfig):
+class WeChatAceaseConfig(ChannelAceaseConfig):
     """微信机器人配置"""
 
     base_url: str = Field(default="https://ilinkai.weixin.qq.com", description="微信 iLink API 地址")
     cdn_base_url: str = Field(default="https://novac2c.cdn.weixin.qq.com/c2c", description="微信 CDN 地址")
     token: str = ""
-    login_bot_id: str = Field(default="", description="扫码登录返回的 bot 标识")
+    login_hub_id: str = Field(default="", description="扫码登录返回的 hub 标识")
     login_user_id: str = Field(default="", description="扫码登录返回的微信用户标识")
 
 
-class WeChatConfig(WeChatAccountConfig):
+class WeChatConfig(WeChatAceaseConfig):
     """微信渠道配置"""
 
-    accounts: Dict[str, WeChatAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, WeChatAceaseConfig] = Field(default_factory=dict)
 
 
-class XiaozhiAccountConfig(ChannelAccountConfig):
+class XiaozhiAceaseConfig(ChannelAceaseConfig):
     """小智AI 机器人配置（MCP Client 模式）"""
 
     endpoint: str = Field(default="", description="小智AI MCP WebSocket 接入点，如 ws://192.168.1.x:8765")
     enable_conversation: bool = Field(default=False, description="启用对话模式（通过 send_message 工具接收用户消息）")
 
 
-class XiaozhiConfig(XiaozhiAccountConfig):
+class XiaozhiConfig(XiaozhiAceaseConfig):
     """小智AI渠道配置（MCP Client 模式）"""
 
-    accounts: Dict[str, XiaozhiAccountConfig] = Field(default_factory=dict)
+    aceases: Dict[str, XiaozhiAceaseConfig] = Field(default_factory=dict)
 
 
 class McpServerConfig(BaseModel):

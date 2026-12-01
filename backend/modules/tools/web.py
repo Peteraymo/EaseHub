@@ -219,7 +219,7 @@ class WebFetchTool(Tool):
         # 记录可用的功能
         features = []
         if SCRAPLING_AVAILABLE:
-            features.append("Scrapling (anti-bot)")
+            features.append("Scrapling (anti-hub)")
         if BS4_AVAILABLE:
             features.append("BeautifulSoup4 (better extraction)")
         features.append("httpx (fallback)")

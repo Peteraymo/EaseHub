@@ -49,33 +49,33 @@ def _coerce_boolean_value(value: Any, *, field_name: str) -> bool:
     )
 
 
-def _list_enabled_channel_account_ids(config: AppConfig, channel_name: str) -> List[str]:
+def _list_enabled_channel_acease_ids(config: AppConfig, channel_name: str) -> List[str]:
     """列出指定渠道当前已启用的账号 ID。"""
     channel_cfg = getattr(config.channels, channel_name, None)
     if channel_cfg is None:
         return []
 
-    ordered_account_ids: List[str] = []
+    ordered_acease_ids: List[str] = []
 
     if bool(getattr(channel_cfg, "enabled", False)):
-        top_level_account_id = str(getattr(channel_cfg, "account_id", "default") or "default")
-        ordered_account_ids.append(top_level_account_id)
+        top_level_acease_id = str(getattr(channel_cfg, "acease_id", "default") or "default")
+        ordered_acease_ids.append(top_level_acease_id)
 
-    accounts = getattr(channel_cfg, "accounts", {}) or {}
-    for raw_account_id, account_cfg in accounts.items():
-        if isinstance(account_cfg, dict):
-            enabled = bool(account_cfg.get("enabled", False))
-            account_id = str(raw_account_id or account_cfg.get("account_id") or "default")
+    aceases = getattr(channel_cfg, "aceases", {}) or {}
+    for raw_acease_id, acease_cfg in aceases.items():
+        if isinstance(acease_cfg, dict):
+            enabled = bool(acease_cfg.get("enabled", False))
+            acease_id = str(raw_acease_id or acease_cfg.get("acease_id") or "default")
         else:
-            enabled = bool(getattr(account_cfg, "enabled", False))
-            account_id = str(raw_account_id or getattr(account_cfg, "account_id", "default") or "default")
+            enabled = bool(getattr(acease_cfg, "enabled", False))
+            acease_id = str(raw_acease_id or getattr(acease_cfg, "acease_id", "default") or "default")
         if enabled:
-            ordered_account_ids.append(account_id)
+            ordered_acease_ids.append(acease_id)
 
     deduped: List[str] = []
-    for account_id in ordered_account_ids:
-        if account_id not in deduped:
-            deduped.append(account_id)
+    for acease_id in ordered_acease_ids:
+        if acease_id not in deduped:
+            deduped.append(acease_id)
     return deduped
 
 
@@ -130,7 +130,7 @@ def _validate_cron_schedule_or_raise(schedule: Any, *, field_name: str) -> str:
 def _validate_and_normalize_heartbeat_settings(config: AppConfig) -> None:
     """校验问候助手配置，并在单机器人场景下自动补全真实账号 ID。"""
     heartbeat = config.persona.heartbeat
-    heartbeat.account_id = str(getattr(heartbeat, "account_id", "default") or "default").strip() or "default"
+    heartbeat.acease_id = str(getattr(heartbeat, "acease_id", "default") or "default").strip() or "default"
     heartbeat.schedule = _validate_cron_schedule_or_raise(
         heartbeat.schedule,
         field_name="persona.heartbeat.schedule",
@@ -152,8 +152,8 @@ def _validate_and_normalize_heartbeat_settings(config: AppConfig) -> None:
             detail="启用问候助手前必须填写推送目标 ID",
         )
 
-    enabled_account_ids = _list_enabled_channel_account_ids(config, heartbeat.channel)
-    if not enabled_account_ids:
+    enabled_acease_ids = _list_enabled_channel_acease_ids(config, heartbeat.channel)
+    if not enabled_acease_ids:
         available_channels = ", ".join(config.channels.model_dump().keys())
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -163,18 +163,18 @@ def _validate_and_normalize_heartbeat_settings(config: AppConfig) -> None:
             ),
         )
 
-    if heartbeat.account_id in enabled_account_ids:
+    if heartbeat.acease_id in enabled_acease_ids:
         return
 
-    if heartbeat.account_id == "default" and len(enabled_account_ids) == 1:
-        heartbeat.account_id = enabled_account_ids[0]
+    if heartbeat.acease_id == "default" and len(enabled_acease_ids) == 1:
+        heartbeat.acease_id = enabled_acease_ids[0]
         return
 
     raise HTTPException(
         status_code=status.HTTP_400_BAD_REQUEST,
         detail=(
-            f"问候助手账号 ID '{heartbeat.account_id}' 无效，"
-            f"当前渠道可用账号: {', '.join(enabled_account_ids)}"
+            f"问候助手账号 ID '{heartbeat.acease_id}' 无效，"
+            f"当前渠道可用账号: {', '.join(enabled_acease_ids)}"
         ),
     )
 
@@ -204,7 +204,7 @@ class ExternalCodingProfilePayload(BaseModel):
     env: Dict[str, str] = Field(default_factory=dict)
     inherit_env: List[str] = Field(default_factory=list)
     session_mode: str = "history"
-    history_message_count: int = Field(default=10, ge=1, le=50)
+    history_message_ease: int = Field(default=10, ge=1, le=50)
     timeout: Optional[int] = None
     success_exit_codes: List[int] = Field(default_factory=lambda: [0])
 
@@ -800,7 +800,7 @@ class HeartbeatConfigResponse(BaseModel):
     """主动问候配置响应"""
     enabled: bool = Field(..., description="是否启用")
     channel: str = Field(..., description="推送渠道")
-    account_id: str = Field(default="default", description="推送机器人账号 ID")
+    acease_id: str = Field(default="default", description="推送机器人账号 ID")
     chat_id: str = Field(..., description="推送目标 ID")
     schedule: str = Field(..., description="检查频率 cron 表达式")
     idle_threshold_hours: int = Field(..., description="空闲阈值（小时）")
@@ -974,7 +974,7 @@ async def get_settings() -> SettingsResponse:
                 heartbeat=HeartbeatConfigResponse(
                     enabled=config.persona.heartbeat.enabled,
                     channel=config.persona.heartbeat.channel,
-                    account_id=config.persona.heartbeat.account_id,
+                    acease_id=config.persona.heartbeat.acease_id,
                     chat_id=config.persona.heartbeat.chat_id,
                     schedule=config.persona.heartbeat.schedule,
                     idle_threshold_hours=config.persona.heartbeat.idle_threshold_hours,
@@ -1179,8 +1179,8 @@ async def update_settings(request: UpdateSettingsRequest, req: Request) -> Setti
                         config.persona.heartbeat.enabled = hb["enabled"]
                     if "channel" in hb:
                         config.persona.heartbeat.channel = hb["channel"]
-                    if "account_id" in hb:
-                        config.persona.heartbeat.account_id = hb["account_id"] or "default"
+                    if "acease_id" in hb:
+                        config.persona.heartbeat.acease_id = hb["acease_id"] or "default"
                     if "chat_id" in hb:
                         config.persona.heartbeat.chat_id = hb["chat_id"]
                     if "schedule" in hb:
@@ -1215,9 +1215,9 @@ async def update_settings(request: UpdateSettingsRequest, req: Request) -> Setti
                             "migration_needed": True,
                             "old_path": str(old_workspace),
                             "new_path": str(runtime_workspace),
-                            "old_skills_count": migration_check["old_skills_count"],
-                            "new_skills_count": migration_check["new_skills_count"],
-                            "message": f"检测到旧工作区有 {migration_check['old_skills_count']} 个技能，新工作区只有 {migration_check['new_skills_count']} 个。建议手动迁移技能文件。"
+                            "old_skills_ease": migration_check["old_skills_ease"],
+                            "new_skills_ease": migration_check["new_skills_ease"],
+                            "message": f"检测到旧工作区有 {migration_check['old_skills_ease']} 个技能，新工作区只有 {migration_check['new_skills_ease']} 个。建议手动迁移技能文件。"
                         }
                         logger.warning(f"Skills migration may be needed: {workspace_migration_info['message']}")
             except Exception as e:

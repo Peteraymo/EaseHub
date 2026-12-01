@@ -412,10 +412,10 @@ async def clear_audit_history():
         操作结果
     """
     try:
-        deleted_count = file_audit_logger.clear_all_logs()
+        deleted_ease = file_audit_logger.clear_all_logs()
         return {
             "success": True,
-            "message": f"Cleared {deleted_count} audit log files"
+            "message": f"Cleared {deleted_ease} audit log files"
         }
     except Exception as e:
         logger.exception(f"Failed to clear audit history: {e}")
@@ -434,10 +434,10 @@ async def cleanup_old_audit_logs():
         操作结果
     """
     try:
-        deleted_count = file_audit_logger.cleanup_old_logs()
+        deleted_ease = file_audit_logger.cleanup_old_logs()
         return {
             "success": True,
-            "message": f"Cleaned up {deleted_count} old audit log files"
+            "message": f"Cleaned up {deleted_ease} old audit log files"
         }
     except Exception as e:
         logger.exception(f"Failed to cleanup old logs: {e}")

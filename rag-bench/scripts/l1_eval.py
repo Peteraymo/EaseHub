@@ -17,7 +17,7 @@
   # 对比多个 run
   python l1_eval.py --qrels ../data/qrels.txt --run G1=../data/g1.txt --run G2=../data/g2.txt
 
-  # 从 CountBot 现役 BM25 索引直接生成 run 并评测
+  # 从 EaseHub 现役 BM25 索引直接生成 run 并评测
   # （语料 JSONL 每行含 id/title/content/tags，可由 C-MTEB corpus 转换得到）
   python l1_eval.py --qrels ../data/qrels.txt --bm25-corpus ../data/corpus.jsonl \
                     --queries ../data/queries.json --tag G1
@@ -60,7 +60,7 @@ DEFAULT_METRICS = ["ndcg@10", "recall@50", "mrr@10", "map@10"]
 CHUNK_METRICS = ["hit_rate@6", "mrr@6", "recall@6"]
 SCRIPT_DIR = Path(__file__).resolve().parent
 BENCH = SCRIPT_DIR.parent          # rag-bench/
-REPO_ROOT = BENCH.parent           # countbot-rag 仓库根
+REPO_ROOT = BENCH.parent           # easehub-rag 仓库根
 
 
 # ────────────────────────────────────────────
@@ -99,7 +99,7 @@ def parse_run_specs(specs: list[str]) -> dict[str, dict[str, float]]:
 
 
 # ────────────────────────────────────────────
-# 与 CountBot 现役代码对接
+# 与 EaseHub 现役代码对接
 # ────────────────────────────────────────────
 
 def load_bm25_index_class():
@@ -143,7 +143,7 @@ def build_bm25_run(
     bypass_threshold: bool = True,
     name: str = "bm25",
 ) -> Run:
-    """用 CountBot 现役 BM25Index 生成 TREC run
+    """用 EaseHub 现役 BM25Index 生成 TREC run
 
     ⚠️ 关键：BM25Index.search() 内置两重结果过滤——
         相对阈值 score >= max_score * min_score_ratio(默认 0.3)
@@ -305,14 +305,14 @@ def build_vector_run(
     top_k: int = 50,
     name: str | None = None,
 ) -> Run:
-    """G2 纯向量 / G3 混合（RRF） / G4 重排块级 run（需 COUNTBOT_RAG_EMBEDDING_* 环境变量）
+    """G2 纯向量 / G3 混合（RRF） / G4 重排块级 run（需 EASEHUB_RAG_EMBEDDING_* 环境变量）
 
     嵌入文本组装与生产一致（service.chunk_embedding_text），保证向量空间可比。
     G2 = Dense 单通道排序（停级条款的判定依据）；
     G3 = HybridRetriever 双通道融合（与生产 search_chunks 同一条代码路径）；
     G4 = G3 候选 top-50 → RerankerClient 精排 top-6（与生产 _rag_ask 同一条
     精排路径；Phase 2 门禁"rerank 后 Hit@6 ≥90% / MRR 相对 +20%"的判定依据，
-    需额外配置 COUNTBOT_RAG_RERANK_*）。
+    需额外配置 EASEHUB_RAG_RERANK_*）。
     """
     import asyncio
 
@@ -328,7 +328,7 @@ def build_vector_run(
 
     embedder = build_embedding_client()
     if embedder is None:
-        sys.exit("未配置 COUNTBOT_RAG_EMBEDDING_BASE_URL / API_KEY，无法构建向量 run")
+        sys.exit("未配置 EASEHUB_RAG_EMBEDDING_BASE_URL / API_KEY，无法构建向量 run")
 
     store = build_chunk_index(corpus_dir)
     check_jieba()
@@ -357,7 +357,7 @@ def build_vector_run(
             from backend.modules.rag.reranker import build_reranker
             reranker = build_reranker()
             if reranker is None:
-                sys.exit("未配置 COUNTBOT_RAG_RERANK_BASE_URL / API_KEY，无法构建 rerank run")
+                sys.exit("未配置 EASEHUB_RAG_RERANK_BASE_URL / API_KEY，无法构建 rerank run")
         for qid, query in queries.items():
             candidates = asyncio.run(retriever.search(query, top_k=top_k))
             # rerank 返回已按相关性截断的 top_n（默认 6）；未启用 rerank 时为 RRF 全序
@@ -650,12 +650,12 @@ def main() -> int:
                         help="块级模式：用 ChunkedBM25Index（--corpus）对自建 60 题生成 run 并评测，"
                              "qrels 由 questions.jsonl 自动构造")
     parser.add_argument("--dense-run", metavar="TAG",
-                        help="G2 纯向量 run（需 COUNTBOT_RAG_EMBEDDING_* 环境变量），停级条款判定用")
+                        help="G2 纯向量 run（需 EASEHUB_RAG_EMBEDDING_* 环境变量），停级条款判定用")
     parser.add_argument("--hybrid-run", metavar="TAG",
                         help="G3 混合 run（BM25+Dense RRF，生产同路径），Phase 1 门禁用")
     parser.add_argument("--rerank-run", metavar="TAG",
                         help="G4 重排 run（G3 候选 top-50 → reranker 精排 top-6，生产 _rag_ask 同路径），"
-                             "Phase 2 门禁用；需 COUNTBOT_RAG_RERANK_* 环境变量")
+                             "Phase 2 门禁用；需 EASEHUB_RAG_RERANK_* 环境变量")
     parser.add_argument("--corpus", default=str(BENCH / "corpus"),
                         help="块级模式语料目录（含 manifest.json），默认 rag-bench/corpus")
     parser.add_argument("--questions-jsonl", default=str(BENCH / "questions.jsonl"),

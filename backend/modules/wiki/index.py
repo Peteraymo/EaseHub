@@ -120,11 +120,11 @@ class BM25Index:
         self.doc_lengths[doc_id] = doc_len
 
         # 构建倒排索引
-        token_counts = {}
+        token_eases = {}
         for token in all_tokens:
-            token_counts[token] = token_counts.get(token, 0) + 1
+            token_eases[token] = token_eases.get(token, 0) + 1
 
-        for token, freq in token_counts.items():
+        for token, freq in token_eases.items():
             self._inverted_index[token][doc_id] = freq
 
         self.total_docs = len(self.documents)

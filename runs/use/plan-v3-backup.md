@@ -1,8 +1,8 @@
-# EaseBot 全量复现计划（1:1 目录与文件）
+# EaseHub 全量复现计划（1:1 目录与文件）
 
-> **2026-11-10 文件精简（2026-11-16 增补）：** 根目录保留四份文件——[10天冲刺计划](10天Agent实习冲刺计划.md)、本文件、[学习资料索引](学习计划资料索引.md)、[Harness 工程实践手册](Harness工程实践手册.md)；30 天版已压缩成 10 天并归档（[存档](plan_archive/30天Agent实习学习总计划_2026-11-10_压缩前存档.md)）。旧版 10 天计划、复现手册、P0 执行表，以及配套的逐文件清单/改名清单/命名映射表格与 `_build_*.py`、`_plan_*.md` 等均已删除（在回收站可恢复）；项目文件夹（EaseBot、countbot 等）及其内容未动，相关引用也已一并清掉。
+> **2026-11-10 文件精简（2026-11-16 增补）：** 根目录保留四份文件——[10天冲刺计划](10天Agent实习冲刺计划.md)、本文件、[学习资料索引](学习计划资料索引.md)、[Harness 工程实践手册](Harness工程实践手册.md)；30 天版已压缩成 10 天并归档（[存档](plan_archive/30天Agent实习学习总计划_2026-11-10_压缩前存档.md)）。旧版 10 天计划、复现手册、P0 执行表，以及配套的逐文件清单/改名清单/命名映射表格与 `_build_*.py`、`_plan_*.md` 等均已删除（在回收站可恢复）；项目文件夹（EaseHub、easehub 等）及其内容未动，相关引用也已一并清掉。
 
-> 2026-11-10 重新定稿。**不再用 10 天版、不再做“mini 版”**：目标是把 CountBot 的全部源码与目录结构复现成 **EaseBot**，目录、文件名、模块边界与上游高度一致，只做品牌改名。
+> 2026-11-10 重新定稿。**不再用 10 天版、不再做“mini 版”**：目标是把 EaseHub 的全部源码与目录结构复现成 **EaseHub**，目录、文件名、模块边界与上游高度一致，只做品牌改名。
 >
 > **不设截止日期。** 按“单元”推进，一个单元的判据全过才进入下一个；单元不是自然日，累了就停，不要跳判据。
 >
@@ -28,7 +28,7 @@
 | 学习单元 | **74 个 + 1 个生成物单元** |
 | 预计学习日 | **约 149 天**（每天 1 单元、3—4 小时；全天投入可并行） |
 
-**“所有文件”的定义：** 最终 `D:\AI\Agent\EaseBot` 的目录树与 CountBot 1:1；每个文件至少满足一条：
+**“所有文件”的定义：** 最终 `D:\AI\Agent\EaseBot` 的目录树与 EaseHub 1:1；每个文件至少满足一条：
 
 1. 你**手写/仿写**并跑过判据；
 2. 你**复制后改品牌**，并能解释它的作用；
@@ -43,7 +43,7 @@
 - `data/*.db`、`data/logs/*`、`data/cli_traces/*`：运行数据；新仓库只建空目录，首次启动生成。旧日志/轨迹不复制。
 - 图标/字体等二进制资源：复制并改名，不算“手写”。
 
-**“高度一致”的验收：** 除品牌文件、生成物、`docs/UPSTREAM.md` 外，`CountBot` 与 `EaseBot` 的相对路径集合应完全相同；同名文件的公开类/函数/路由名保持一致。
+**“高度一致”的验收：** 除品牌文件、生成物、`docs/UPSTREAM.md` 外，`EaseHub` 与 `EaseHub` 的相对路径集合应完全相同；同名文件的公开类/函数/路由名保持一致。
 
 ### 0.1 这次改了什么（只加实践，不改复现目标）
 
@@ -57,15 +57,15 @@
 | 产品树 | 602 文件 | **不变**；新增产物只进 `runs/` 与手册，不参与 1:1 diff |
 | 时间 | 约 149 个学习日 | 不额外加天；观察从项目时间里出，H 实验替换当天部分复现，单元进度顺延 |
 
-**一句话：** 你还是在造 EaseBot，只是每造一块，都要亲手用它、看它、弄坏它一次，并说清楚“没有这块会怎样”。
+**一句话：** 你还是在造 EaseHub，只是每造一块，都要亲手用它、看它、弄坏它一次，并说清楚“没有这块会怎样”。
 
 ## 1. 三类动作与优先级
 
 | 动作 | 含义 | 适用 | 验收 |
 |---|---|---|---|
-| **手写** | 关掉 CountBot，按接口自己写；卡住只看 2—3 行伪代码 | 后端核心：配置/DB/provider/tools/agent/RAG/API/WS | import/单测/命令通过；能讲数据流 |
+| **手写** | 关掉 EaseHub，按接口自己写；卡住只看 2—3 行伪代码 | 后端核心：配置/DB/provider/tools/agent/RAG/API/WS | import/单测/命令通过；能讲数据流 |
 | **仿写** | 结构照上游，逻辑自己写 | 前端组件、测试、评测、脚本 | `pnpm build`/`pytest`/脚本跑通；交互一致 |
-| **复制改品牌** | 复制后只改品牌、路径、示例 | 技能包、图标、i18n、文档 | `rg -i countbot` 为 0；功能不变 |
+| **复制改品牌** | 复制后只改品牌、路径、示例 | 技能包、图标、i18n、文档 | `rg -i easehub` 为 0；功能不变 |
 | **生成** | 由命令产生 | DB/日志/dist/lock | 删除后能重建 |
 
 **优先级：**
@@ -84,33 +84,33 @@
 
 **改名规则：**
 
-| 对象 | CountBot | EaseBot |
+| 对象 | EaseHub | EaseHub |
 |---|---|---|
-| 显示名/文案 | `CountBot` | `EaseBot` |
-| 路径/包/标识符 | `countbot` | `easebot` |
-| 环境变量 | `COUNTBOT_*` | `EASEBOT_*` |
-| 图标 | `countbot.ico/png/icns` | `easebot.ico/png/icns` |
-| 前端 logo | `countbot-logo.svg` | `easebot-logo.svg` |
-| 数据库 | `countbot.db` | `easebot.db` |
-| 日志前缀 | `CountBot_` | `EaseBot_` |
-| 前端包名 | `countbot-frontend` | `easebot-frontend` |
-| localStorage | `CountBot_token` | `EaseBot_token` |
-| 技能 frontmatter | `metadata.CountBot` | `metadata.EaseBot` |
+| 显示名/文案 | `EaseHub` | `EaseHub` |
+| 路径/包/标识符 | `easehub` | `easehub` |
+| 环境变量 | `EASEHUB_*` | `EASEHUB_*` |
+| 图标 | `easehub.ico/png/icns` | `easehub.ico/png/icns` |
+| 前端 logo | `easehub-logo.svg` | `easehub-logo.svg` |
+| 数据库 | `easehub.db` | `easehub.db` |
+| 日志前缀 | `EaseHub_` | `EaseHub_` |
+| 前端包名 | `easehub-frontend` | `easehub-frontend` |
+| localStorage | `EaseHub_token` | `EaseHub_token` |
+| 技能 frontmatter | `metadata.EaseHub` | `metadata.EaseHub` |
 
 **高危点（必须逐项改，不能只改显示文案）：**
 
-1. `backend/utils/runtime_env.py` 的 `COUNTBOT_HOST/PORT` 常量与错误文案。
-2. RAG：`COUNTBOT_RAG_CHUNKS/HYBRID/RERANK/EMBEDDING_*/RERANK_*`。
-3. `backend/modules/tools/shell.py` 注入给子进程的 `COUNTBOT_CHANNEL/...`。
-4. `backend/modules/channels/wechat.py` 的 `COUNTBOT_WECHAT_*`、`client_id`、`channel_version`。
-5. `backend/modules/agent/skills.py` 的 frontmatter 键 `CountBot` 与全部 `workspace/skills/*/SKILL.md`。
-6. `frontend/src/i18n/locales/*.json` 的 `skills.countbotGuide*` 键，以及 `SkillsLibrary.vue` 的 `countbotGuide` 状态。
-7. `frontend/src/modules/system/SystemSidebar.vue`、`LoginView.vue` 的 `CountBot_token`/品牌/外链。
-8. `start_desktop.py` 的 `countbot.desktop.app`、窗口标题、`COUNTBOT_PORT` 提示。
+1. `backend/utils/runtime_env.py` 的 `EASEHUB_HOST/PORT` 常量与错误文案。
+2. RAG：`EASEHUB_RAG_CHUNKS/HYBRID/RERANK/EMBEDDING_*/RERANK_*`。
+3. `backend/modules/tools/shell.py` 注入给子进程的 `EASEHUB_CHANNEL/...`。
+4. `backend/modules/channels/wechat.py` 的 `EASEHUB_WECHAT_*`、`client_id`、`channel_version`。
+5. `backend/modules/agent/skills.py` 的 frontmatter 键 `EaseHub` 与全部 `workspace/skills/*/SKILL.md`。
+6. `frontend/src/i18n/locales/*.json` 的 `skills.easehubGuide*` 键，以及 `SkillsLibrary.vue` 的 `easehubGuide` 状态。
+7. `frontend/src/modules/system/SystemSidebar.vue`、`LoginView.vue` 的 `EaseHub_token`/品牌/外链。
+8. `start_desktop.py` 的 `easehub.desktop.app`、窗口标题、`EASEHUB_PORT` 提示。
 9. `backend/database.py` 的 DB 文件名；`utils/logger.py` 的日志前缀。
-10. 上游链接 `github.com/countbot-ai/countbot`、`countbot.cn`：**代码/UI 里不保留**；统一放到 `docs/UPSTREAM.md` 作为出处说明，验收 `rg` 时排除该文件。
+10. 上游链接 `github.com/easehub-ai/easehub`、`easehub.cn`：**代码/UI 里不保留**；统一放到 `docs/UPSTREAM.md` 作为出处说明，验收 `rg` 时排除该文件。
 
-**执行时点：** U00 先写“品牌基线”（新代码只用 EaseBot），U123 做全仓清零与 `rg` 验收。中间每写一个文件都按 EaseBot 命名，避免最后大返工。
+**执行时点：** U00 先写“品牌基线”（新代码只用 EaseHub），U123 做全仓清零与 `rg` 验收。中间每写一个文件都按 EaseHub 命名，避免最后大返工。
 
 ## 3. 环境与依赖
 
@@ -127,20 +127,20 @@ pnpm build
 
 - Python 3.10.6（已验证）；Node 18+；pnpm 10。
 - 无 API Key 时：H01 在 `runs/h01/probe.py` 写 echo provider 跑控制流（只用于观察，不进产品）；真实 provider 在设置页配 key。
-- 端口：`EASEBOT_HOST` / `EASEBOT_PORT`，默认 `127.0.0.1:8000`。
+- 端口：`EASEHUB_HOST` / `EASEHUB_PORT`，默认 `127.0.0.1:8000`。
 - 依赖体积：`scrapling`/`camoufox` 是可选大依赖，不装会自动回退；MCP 默认关闭。
 
 ## 4. 每个文件怎么写（五步法）
 
-1. **读：** 先读 CountBot 同路径文件。≤200 行整读；>200 行按函数分段，只读今天要写的段。
+1. **读：** 先读 EaseHub 同路径文件。≤200 行整读；>200 行按函数分段，只读今天要写的段。
 2. **讲：** 合上文件，用 3 句话讲清“输入/输出/失败”；讲不出就再读，不要开始写。
-3. **写：** 在 EaseBot 同路径从空白写；先接口/类型，再主流程，最后异常与边界。
+3. **写：** 在 EaseHub 同路径从空白写；先接口/类型，再主流程，最后异常与边界。
 4. **验：** 跑该单元判据（import/单测/命令/页面/截图）。
-5. **diff：** 与 CountBot 对比，只找“漏了哪条分支/哪个字段/哪个错误码”，不追求逐行一样。
+5. **diff：** 与 EaseHub 对比，只找“漏了哪条分支/哪个字段/哪个错误码”，不追求逐行一样。
 
 ### 4.1 增量构建：同一文件允许多次进入
 
-全量复现不是“从头写到尾一次启动”。有些文件第一次只写最小可用路径，等依赖齐了再补全；最终以 CountBot 同路径文件为准。
+全量复现不是“从头写到尾一次启动”。有些文件第一次只写最小可用路径，等依赖齐了再补全；最终以 EaseHub 同路径文件为准。
 
 | 文件 | 首次（最小可用） | 补全 |
 |---|---|---|
@@ -180,7 +180,7 @@ pnpm build
 
 H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的允许差异内，不参与产品树 1:1 验收。
 
-**禁止：** 整文件复制进 EaseBot；把 `countbot` 字符串留在代码里；用 `pass` 占位核心函数；跳过判据进入下一单元；为了观察改产品结构。
+**禁止：** 整文件复制进 EaseHub；把 `easehub` 字符串留在代码里；用 `pass` 占位核心函数；跳过判据进入下一单元；为了观察改产品结构。
 
 ## 5. 阶段地图
 
@@ -209,7 +209,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 
 | 阶段 | 本阶段要“看见”什么 | 单元观察项（至少记一条） | 破坏实验（至少一个） | H 实验 |
 |---|---|---|---|---|
-| 0 地基 U00—U01 | 一次任务的最小 trace 结构 | 读 CountBot 一条 CLI trace：任务级字段/步骤级字段/缺什么 | 删一个 `__init__.py`，看 import 报错是否可读 | H00 |
+| 0 地基 U00—U01 | 一次任务的最小 trace 结构 | 读 EaseHub 一条 CLI trace：任务级字段/步骤级字段/缺什么 | 删一个 `__init__.py`，看 import 报错是否可读 | H00 |
 | 1 配置/DB U10—U14 | 配置优先级、DB 状态、日志里的 trace | U10 默认/覆盖/坏值；U11 init 幂等 + CRUD 前后状态；U12 日志字段 | 写坏配置/重复 init，看是否报清晰错误 | H00→H01 准备 |
 | 2 Provider U20—U23 | 一次模型调用的时间线 | U20 五类 chunk；U21 TTFT/finish_reason/坏 JSON/悬空 tool_calls；U23 选中/回退 | 坏 key、超时、断网 | H01 |
 | 3 Tools U30—U35 | 工具失败的“五段归因” | U30 outcome 字段；U31 schema 拒绝；U33 越界；U34 超时/危险命令 | 未知工具、坏参数、`../` 越界、超时 | H03 |
@@ -251,7 +251,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 >
 > 表中 `agent/...`、`tools/...`、`rag/...` 省略了 `backend/modules/` 前缀；`tests/`、`rag-bench/`、`scripts/` 是仓库根目录。
 
-| 域 | 一句话 | 主要 EaseBot 落点 | 对应 H | 核心手段 |
+| 域 | 一句话 | 主要 EaseHub 落点 | 对应 H | 核心手段 |
 |---|---|---|---|---|
 | 1 循环治理 | 一圈怎么转、什么时候停 | `agent/loop.py` | H04 | 五变量、预算四闸、终止三层、去重/取消 |
 | 2 上下文治理 | 这一轮喂什么、怎么压 | `agent/context.py` | H02/H05 | 五段分层、选压截、7 留 4 丢、稳定前缀/Reset |
@@ -269,7 +269,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ## 6. 单元清单
 
 > 每个单元固定五段：**文件 / 先学 / 参考 / 写什么 / 判据**；有难点的加“难点提示”。
-> 文件超过 10 个的单元只列主要目录，逐文件明细按 CountBot 同路径对照。
+> 文件超过 10 个的单元只列主要目录，逐文件明细按 EaseHub 同路径对照。
 > 每个文件的“手写 / 仿写 / 复制 / 生成”按第 1 节的四类动作判断，写完跑该单元卡片的判据。
 > **第六行是 Harness（v3 新增）：** 关键单元末尾有一条“**Harness 观察**”；没写这条的单元，按 §5.1 的阶段观察项执行。它只要求“跑一次、看一眼、记一行”，不是新任务。
 
@@ -280,10 +280,10 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U00｜仓库骨架与命名基线（1 天）
 
 - 15 个文件；主要目录：`.` ×4；`backend` ×2；`backend/api` ×1；`backend/models` ×1；`backend/modules` ×1；`backend/modules/websocket` ×1；`backend/utils` ×1；`backend/ws` ×1；`frontend/src/modules/chat` ×1；`frontend/src/modules/settings` ×1
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** 目录即架构；包声明；依赖清单；忽略文件；品牌基线
-- **写什么：** 按 CountBot 建同名目录（骨架对照 CountBot 同名目录）；先写 requirements/.gitignore/.flake8；所有包 __init__.py；建 EaseBot 命名规则（CountBot→EaseBot / countbot→easebot / COUNTBOT→EASEBOT）
-- **判据：** 目录树与 CountBot 同构；`python -c "import backend"` 成功；`rg -i countbot` 在新建骨架里为 0（排除 `docs/UPSTREAM.md`）
+- **写什么：** 按 EaseHub 建同名目录（骨架对照 EaseHub 同名目录）；先写 requirements/.gitignore/.flake8；所有包 __init__.py；建 EaseHub 命名规则（EaseHub→EaseHub / easehub→easehub / EASEHUB→EASEHUB）
+- **判据：** 目录树与 EaseHub 同构；`python -c "import backend"` 成功；`rg -i easehub` 在新建骨架里为 0（排除 `docs/UPSTREAM.md`）
 
 ### U01｜环境与依赖安装（1 天）
 
@@ -320,7 +320,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 - `backend/models/tool_conversation.py`（45 行，手写）
 - **先学：** SQLAlchemy 2.0 async；aiosqlite；Base.metadata；兼容迁移
 - **参考：** `backend/database.py:1-280`；`backend/models/session.py:1-65`
-- **写什么：** 9 张表（setting/session/message/personality/task/cron_job/agent_team/tool_conversation）；get_db_session_factory；init_db；DB 文件名 easebot.db
+- **写什么：** 9 张表（setting/session/message/personality/task/cron_job/agent_team/tool_conversation）；get_db_session_factory；init_db；DB 文件名 easehub.db
 - **判据：** `init_db` 后 sqlite 表齐全；Session/Message CRUD 通
 
 ### U12｜日志/路径/环境/网络（1 天）
@@ -331,8 +331,8 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 - `backend/utils/paths.py`（92 行，手写）
 - `backend/utils/runtime_env.py`（62 行，手写）
 - **先学：** loguru；pathlib；环境变量；本机 IP
-- **写什么：** setup_logger；APPLICATION_ROOT/RUNTIME_ROOT/DATA_DIR/WORKSPACE_DIR/CONFIG_DIR；EASEBOT_HOST/PORT；get_local_ips
-- **判据：** 日志写到 data/logs/EaseBot_*.log；EASEBOT_PORT 覆盖生效
+- **写什么：** setup_logger；APPLICATION_ROOT/RUNTIME_ROOT/DATA_DIR/WORKSPACE_DIR/CONFIG_DIR；EASEHUB_HOST/PORT；get_local_ips
+- **判据：** 日志写到 data/logs/EaseHub_*.log；EASEHUB_PORT 覆盖生效
 
 ### U13｜应用装配与启动脚本（2 天）
 
@@ -494,7 +494,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 - `backend/modules/agent/skills_schema.py`（1063 行，手写）
 - **先学：** YAML frontmatter；渐进披露；技能 schema；元信息
 - **参考：** `agent/skills.py:85`、`221-229`（metadata 键）；`skills_schema.py:1-100`
-- **写什么：** SkillsLoader 解析 SKILL.md；metadata.EaseBot.requires/always；SkillConfigManager；SkillConfigSchema；坏 frontmatter 告警
+- **写什么：** SkillsLoader 解析 SKILL.md；metadata.EaseHub.requires/always；SkillConfigManager；SkillConfigSchema；坏 frontmatter 告警
 - **判据：** 加载 14 个技能；开关/依赖生效；坏文件只 warning 不崩
 
 ### U42｜提示词与性格（1 天）
@@ -599,7 +599,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 - `backend/modules/wiki/tool.py`（949 行，手写）
 - **先学：** tool schema；块级检索；grader；引用；开关
 - **参考：** `wiki/tool.py:392`（search）、`552`（retrieve+rerank）、`598`（grader）、`681`（generate）
-- **写什么：** WikiTool._handle_search/_retrieve_and_rerank/_grade_chunks/_generate_from_chunks；COUNTBOT_RAG_CHUNKS/RERANK
+- **写什么：** WikiTool._handle_search/_retrieve_and_rerank/_grade_chunks/_generate_from_chunks；EASEHUB_RAG_CHUNKS/RERANK
 - **判据：** RAG 问答带来源；无关问题拒答/降级；开关回滚
 - **Harness 观察：** 记引用是否带文档名+章节、负样本是否拒答、grader 的理由；抽 3 条失败写“召回/排序/生成/该拒不拒”分类。H07 的失败卡。
 - **难点提示：** 先做 search，再做 retrieve+rerank，最后 grader/citation；开关默认关，保证回滚。
@@ -754,7 +754,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U80｜前端壳/Vite/路由/登录（1 天）
 
 - 11 个文件；主要目录：`frontend` ×5；`frontend/src` ×3；`frontend/src/components` ×1；`frontend/src/router` ×1；`frontend/src/views` ×1
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** Vue3；Vite；TypeScript；Vue Router
 - **参考：** `frontend/src/main.ts`、`App.vue`、`router/index.ts`、`views/LoginView.vue`
 - **写什么：** package.json/vite/tsconfig/index.html/main.ts/App.vue/router；LoginView
@@ -763,7 +763,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U81｜前端 API 客户端/端点/类型（2 天）
 
 - 11 个文件；主要目录：`frontend/src/api` ×7；`frontend/src/types` ×4
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** axios 拦截器；SSE；TS 类型
 - **写什么：** client.ts；endpoints.ts；agentTeams/personalities；types/*
 - **判据：** 登录/会话/设置请求通；`vue-tsc` 无错
@@ -771,7 +771,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U82｜Pinia stores（2 天）
 
 - 11 个文件；主要目录：`frontend/src/store` ×11
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** Pinia；状态持久化；异步 action
 - **写什么：** chat/settings/tools/skills/channels/cron/memory/agentTeams stores
 - **判据：** 刷新后关键状态保留；action 错误处理
@@ -779,7 +779,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U83｜i18n/工具函数/预设数据（3 天）
 
 - 17 个文件；主要目录：`frontend/src/data` ×2；`frontend/src/i18n` ×1；`frontend/src/i18n/locales` ×3；`frontend/src/i18n/utils` ×3；`frontend/src/utils` ×8
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** vue-i18n；JSON 键；mermaid/time/modelConfig；模板数据
 - **写什么：** zh-CN/en-US；detector；utils；agentTeamTemplates/codingPlanPresets
 - **判据：** 中英切换；无 missing key；工具函数单测
@@ -787,7 +787,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U84｜组合式函数（2 天）
 
 - 21 个文件；主要目录：`frontend/src/composables` ×21
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** Composition API；WebSocket；流式；上传；Markdown
 - **参考：** `composables/useWebSocket.ts`、`useMessageStreaming.ts`、`useChatAttachments.ts`
 - **写什么：** useWebSocket；useMessageStreaming；useChatAttachments；useMarkdown；useTheme
@@ -811,7 +811,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U86｜消息项/工具卡/推理块（4 天）
 
 - 37 个文件；主要目录：`frontend/src/components/chat` ×21；`frontend/src/components/chat/styles` ×10；`frontend/src/modules/chat` ×1；`frontend/src/modules/chat/components/message-item/styles` ×5
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** Markdown 渲染；工具折叠；推理块；附件
 - **参考：** `modules/chat/MessageItem.vue`、`components/chat/ToolCallCard.vue`、`ReasoningBlock.vue`
 - **写什么：** MessageItem；ToolCallCard；ReasoningBlock；SessionConfigPanel；TeamConfigPanel；message-item styles
@@ -830,7 +830,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U88｜样式/设计系统/通用组件（4 天）
 
 - 50 个文件；主要目录：`frontend/src/assets` ×1；`frontend/src/assets/styles` ×10；`frontend/src/assets/styles/themes` ×2；`frontend/src/components/ui` ×28；`frontend/src/components/ui/styles` ×4；`frontend/src/modules/chat/styles` ×5
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** CSS 变量；设计系统；表单/弹窗/反馈组件
 - **写什么：** design-system.css/main.css；Button/Input/Modal/Select/Toast/...；assets
 - **判据：** 页面无样式错乱；组件交互正常
@@ -905,15 +905,15 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U101｜渠道配置 UI（3 天）
 
 - 14 个文件；主要目录：`frontend/src/modules/settings` ×1；`frontend/src/modules/settings/channels` ×11；`frontend/src/modules/settings/channels/styles` ×2
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** 多账号表单；渠道子组件；校验
-- **写什么：** ChannelsConfig；WeChat/Feishu/DingTalk/QQ/...；MultiBotChannelEditor；styles
+- **写什么：** ChannelsConfig；WeChat/Feishu/DingTalk/QQ/...；MultiHubChannelEditor；styles
 - **判据：** 各渠道表单保存；错误提示
 
 ### U102｜人格/安全/导入导出/多 Agent UI（4 天）
 
 - 20 个文件；主要目录：`frontend/src/modules/settings` ×7；`frontend/src/modules/settings/styles` ×13
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** 编辑器；敏感配置；导入导出；多 Agent
 - **写什么：** PersonaConfig；PersonalityEditor；SecurityConfig；ConfigImportExport；MultiAgentConfig；ExternalCodingToolsConfig
 - **判据：** 导入导出；安全项保存；人格编辑
@@ -921,7 +921,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U103｜技能库 UI（2 天）
 
 - 19 个文件；主要目录：`frontend/src/modules/skills` ×7；`frontend/src/modules/skills/components` ×3；`frontend/src/modules/skills/components/skills-library/styles` ×6；`frontend/src/modules/skills/components/styles` ×1；`frontend/src/modules/skills/styles` ×2
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** 技能列表/详情/安装/开关
 - **写什么：** SkillsLibrary；SkillDetail；install/toggle；guide tabs
 - **判据：** 加载/开关/安装；i18n 键同步
@@ -1000,7 +1000,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U109｜Wiki/系统 UI（2 天）
 
 - 11 个文件；主要目录：`frontend/src/modules/system` ×1；`frontend/src/modules/system/styles` ×1；`frontend/src/modules/wiki` ×2；`frontend/src/modules/wiki/components` ×4；`frontend/src/modules/wiki/composables` ×1；`frontend/src/modules/wiki/services` ×1；`frontend/src/modules/wiki/styles` ×1
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** Wiki 列表/编辑/搜索；系统侧栏
 - **写什么：** WikiPanel；SystemSidebar；system info
 - **判据：** CRUD/搜索；侧栏链接
@@ -1028,7 +1028,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U111｜MCP/RAG/外部工具测试（2 天）
 
 - 16 个文件；主要目录：`tests` ×9；`tests/rag` ×7
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** mock；异步；边界
 - **写什么：** test_mcp_*；tests/rag/*；external
 - **判据：** `pytest` 全绿或 known skip
@@ -1036,7 +1036,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U112｜RAG 评测台（2 天）
 
 - 17 个文件；主要目录：`rag-bench` ×3；`rag-bench/results/l1-fuzzy` ×1；`rag-bench/results/l1-fuzzy-bge` ×1；`rag-bench/results/l1-g123` ×1；`rag-bench/results/l1-g123-bge` ×3；`rag-bench/results/l1-p2-rerank` ×1；`rag-bench/scripts` ×7
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** qrels；Hit/MRR/Recall；TREC；单变量
 - **写什么：** l1_eval.py；questions.jsonl；results；report_layer_gates
 - **判据：** 跑出指标；与手算一致
@@ -1075,30 +1075,30 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 ### U121｜图标/静态资源（1 天）
 
 - `frontend/public/.gitkeep`（0 行，复制改品牌）
-- `resources/easebot.icns`（0 行，复制改品牌）
-- `resources/easebot.ico`（0 行，复制改品牌）
-- `resources/easebot.png`（0 行，复制改品牌）
+- `resources/easehub.icns`（0 行，复制改品牌）
+- `resources/easehub.ico`（0 行，复制改品牌）
+- `resources/easehub.png`（0 行，复制改品牌）
 - **先学：** 品牌资源命名；打包路径
-- **写什么：** resources/easebot.ico/png/icns；frontend/public
-- **判据：** 图标显示；文件名无 countbot
+- **写什么：** resources/easehub.ico/png/icns；frontend/public
+- **判据：** 图标显示；文件名无 easehub
 
 ### U122｜工作空间资产（技能/Wiki/速查）（5 天）
 
 - 86 个文件；主要目录：`workspace` ×4；`workspace/skills` ×1；`workspace/skills/agent-browser` ×2；`workspace/skills/agent-browser/references` ×6；`workspace/skills/agent-browser/templates` ×3；`workspace/skills/agent-team-manager` ×1；`workspace/skills/agent-team-manager/scripts` ×1；`workspace/skills/baidu-search` ×1；`workspace/skills/baidu-search/scripts` ×4；`workspace/skills/cron-manager` ×1
-- 完整清单见 CountBot 同路径目录
+- 完整清单见 EaseHub 同路径目录
 - **先学：** SKILL.md frontmatter；脚本；知识库；速查
 - **写什么：** workspace/skills 14 个；workspace/wiki；AI_QUICK_REFERENCE.md；external_coding_tools.json
 - **判据：** 技能加载；wiki 搜索；速查可读
-- **难点提示：** 技能是内容资产：复制后改 frontmatter 的 CountBot→EaseBot；不要改脚本接口。
+- **难点提示：** 技能是内容资产：复制后改 frontmatter 的 EaseHub→EaseHub；不要改脚本接口。
 
 ### U123｜全局改名/E2E/发布收口（3 天）
 
 - 本单元无源码文件：环境准备/收口检查，按判据执行。
 - **先学：** 品牌替换；树 diff；端到端；发布
-- **写什么：** rg -i countbot 清零；env/i18n/localStorage/URL 改名；tree diff；全链路演示
-- **判据：** `rg -i countbot` 0（UPSTREAM 除外）；tree 只差预期；全链路跑通
+- **写什么：** rg -i easehub 清零；env/i18n/localStorage/URL 改名；tree diff；全链路演示
+- **判据：** `rg -i easehub` 0（UPSTREAM 除外）；tree 只差预期；全链路跑通
 - **Harness 观察：** 从干净环境跑一次全链路，记启动/首字/总耗时/成本/失败分支；写一页 harness review。H12 收官。
-- **参考：** CountBot 仓库根的 requirements/.gitignore/.flake8 与 README 改名段落。
+- **参考：** EaseHub 仓库根的 requirements/.gitignore/.flake8 与 README 改名段落。
 
 ## 阶段 99｜生成物
 
@@ -1106,7 +1106,7 @@ H 实验单独放 `runs/hXX/`：`report.md` + `data/`。`runs/` 已在 §7.2 的
 
 ### U999｜生成物（不手写）（0 天）
 
-- 本单元无源码文件。`data/easebot.db`、`data/logs/*`、`data/cli_traces/*` 由首次运行生成；`frontend/package-lock.json` 由 `pnpm install` 生成；`frontend/dist/` 由 `pnpm build` 生成。
+- 本单元无源码文件。`data/easehub.db`、`data/logs/*`、`data/cli_traces/*` 由首次运行生成；`frontend/package-lock.json` 由 `pnpm install` 生成；`frontend/dist/` 由 `pnpm build` 生成。
 - **先学：** 生成物与源码的边界；可重建；`.gitignore` 该排除什么。
 - **写什么：** 不手写；按项目惯例忽略 DB/日志/轨迹/dist/lock。
 - **判据：** 删除生成物后，按 `init_db`/启动/安装/构建命令能重建；不纳入源码 diff。
@@ -1143,14 +1143,14 @@ function RelFiles($root) {
     ForEach-Object { $_.FullName.Substring($root.Length).TrimStart('\') } |
     Sort-Object
 }
-$c = RelFiles 'D:\AI\Agent\countbot'
+$c = RelFiles 'D:\AI\Agent\easehub'
 $e = RelFiles 'D:\AI\Agent\EaseBot'
 Compare-Object $c $e
 ```
 
 **允许的差异：**
 
-- 品牌文件：`resources/countbot.*` ↔ `resources/easebot.*`，`countbot-logo.svg` ↔ `easebot-logo.svg`，`countbot.db` ↔ `easebot.db`。
+- 品牌文件：`resources/easehub.*` ↔ `resources/easehub.*`，`easehub-logo.svg` ↔ `easehub-logo.svg`，`easehub.db` ↔ `easehub.db`。
 - 新增：`docs/UPSTREAM.md`、`runs/`、`data/` 下的空目录。
 - 生成物：`package-lock.json`、`dist/`、日志/轨迹。
 - 其他差异 = 漏文件，必须补。
@@ -1159,7 +1159,7 @@ Compare-Object $c $e
 
 ```powershell
 cd D:\AI\Agent\EaseBot
-rg -i "countbot" --glob '!docs/UPSTREAM.md' --glob '!*.log' --glob '!data/**' --glob '!node_modules/**' .
+rg -i "easehub" --glob '!docs/UPSTREAM.md' --glob '!*.log' --glob '!data/**' --glob '!node_modules/**' .
 # 目标：0 命中
 ```
 
@@ -1199,7 +1199,7 @@ python rag-bench/scripts/l1_eval.py --help
 - [ ] 能现场演示四种情况都被正确处理并留痕：预算耗尽、坏参数、取消、重复调用。
 - [ ] RAG 有一张 before/after 表（同一批题、同一 judge、单变量），并能解释“提升来自召回还是排序”。
 - [ ] 失败样本 ≥5 条进入回归集，修前后各跑一次；允许“无提升”，但必须有记录。
-- [ ] 能口述 12 个能力域各 1 分钟，并各举一个 EaseBot 文件/行号。
+- [ ] 能口述 12 个能力域各 1 分钟，并各举一个 EaseHub 文件/行号。
 - [ ] `runs/` 之外没有新增观测代码；产品树仍满足 §7.2。
 
 > 时间不够时的最小集：H00、H03、H04、H07、H11（见[手册 §10](Harness工程实践手册.md)）；其余可顺延，但不能全跳过。
@@ -1223,7 +1223,7 @@ python rag-bench/scripts/l1_eval.py --help
 
 ### 9.1 本地（优先）
 
-- CountBot 全仓：`D:\AI\Agent\countbot`（只读）。
+- EaseHub 全仓：`D:\AI\Agent\easehub`（只读）。
 - All-in-RAG：`D:\AI\Agent\all-in-rag\docs\chapter1..7`（RAG 入门、切分、Embedding、向量库、混合检索、评估、Agentic RAG）与 `code\C1..C6`。
 - 已有记录：`study\D1-上下文与调用链.md`、`DailyRecord\2026-10-12.md`（RAG 已见问题）。
 - 个人面经：`interview-experience\enterprise\...`（M1—M7）。
@@ -1282,7 +1282,7 @@ python rag-bench/scripts/l1_eval.py --help
 ## 11. 今天从哪开始
 
 1. 读 [HANDOFF.md](EaseBot/HANDOFF.md)，确认当前单元是 **U10**（U00/U01 已完成）。
-2. **先做 H00（30—45 分钟，不写 EaseBot 代码）：** 读 CountBot 一条 CLI trace（`data/cli_traces/`），填“任务级/步骤级字段有/无/该补”表，写到 `runs/h00/report.md`（附 `trace-schema-v0.md`）。步骤见[手册 H00](Harness工程实践手册.md)。
+2. **先做 H00（30—45 分钟，不写 EaseHub 代码）：** 读 EaseHub 一条 CLI trace（`data/cli_traces/`），填“任务级/步骤级字段有/无/该补”表，写到 `runs/h00/report.md`（附 `trace-schema-v0.md`）。步骤见[手册 H00](Harness工程实践手册.md)。
 3. 回到 U10：照旧写 `schema.py` → `loader.py` → `__init__.py`；收尾多写 `runs/u10/harness.md`（配置优先级、坏值报错、脱敏快照）。
 4. U10 过了进 U11；**U23 收口时做 H01**（一次模型调用全链路），之后按 §5.2 的触发单元推进。
 5. 每阶段收口做对应 H 实验；欠账写进 `HANDOFF.md` 的“未决”，连续两个阶段欠账就停下来补。

@@ -285,7 +285,7 @@ class ExternalCodingAgentTool(Tool):
         extra_instructions: str,
     ) -> str:
         lines = [
-            "You are an external coding agent invoked by EaseBot.",
+            "You are an external coding agent invoked by EaseHub.",
             f"Mode: {mode}",
             f"Workspace: {self.workspace}",
             f"Working directory: {working_dir}",

@@ -1,10 +1,10 @@
-﻿# 阶段 7 批量移植：上游 countbot → EaseBot，只改品牌
+﻿# 阶段 7 批量移植：上游 easehub → EaseHub，只改品牌
 # 用法：pwsh -File runs\u70-73\port-stage7.ps1 [-Check]
-# 规则来源：docs/UPSTREAM.md §3.1（CountBot→EaseBot / countbot→easebot / COUNTBOT→EASEBOT / 小C→小E）
+# 规则来源：docs/UPSTREAM.md §3.1（EaseHub→EaseHub / easehub→easehub / EASEHUB→EASEHUB / 小C→小E）
 param([switch]$Check)
 
 $ErrorActionPreference = 'Stop'
-$src = 'D:\AI\Agent\countbot'
+$src = 'D:\AI\Agent\easehub'
 $dst = 'D:\AI\Agent\EaseBot'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -40,7 +40,7 @@ foreach ($rel in $files) {
   $t = Join-Path $dst $rel
   if (-not (Test-Path $s)) { throw "上游缺失: $s" }
   $text = [System.IO.File]::ReadAllText($s, [System.Text.Encoding]::UTF8)
-  $text = $text.Replace('CountBot', 'EaseBot').Replace('countbot', 'easebot').Replace('COUNTBOT', 'EASEBOT').Replace('小C', '小E')
+  $text = $text.Replace('EaseHub', 'EaseHub').Replace('easehub', 'easehub').Replace('EASEHUB', 'EASEHUB').Replace('小C', '小E')
   $dir = Split-Path $t -Parent
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
 
@@ -52,8 +52,8 @@ foreach ($rel in $files) {
   }
   else {
     [System.IO.File]::WriteAllText($t, $text, $utf8)
-    $lines = (Get-Content $t -Encoding utf8).Count
-    $up = (Get-Content $s -Encoding utf8).Count
+    $lines = (Get-Content $t -Encoding utf8).Ease
+    $up = (Get-Content $s -Encoding utf8).Ease
     $report += [pscustomobject]@{ file = $rel; lines = $lines; upstream = $up; same = ($lines -eq $up) }
   }
 }

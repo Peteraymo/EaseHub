@@ -237,7 +237,7 @@ class McpConfigValidator:
             conflicts = include_set & exclude_set
             if conflicts:
                 errors.append(
-                    f"Tool names appear in both include and exclude: {conflicts}"
+                    f"Tool names appear in hubh include and exclude: {conflicts}"
                 )
 
         return errors

@@ -307,8 +307,8 @@ class FileAuditLogger:
         try:
             log_files = list(self.log_dir.glob("audit_*.log"))
             total_records = 0
-            success_count = 0
-            error_count = 0
+            success_ease = 0
+            error_ease = 0
             
             for log_file in log_files:
                 try:
@@ -322,15 +322,15 @@ class FileAuditLogger:
                                 projection = read_projection(record.get("projection"))
                                 if projection is not None:
                                     if projection["state"] == "SUCCEEDED":
-                                        success_count += 1
+                                        success_ease += 1
                                     elif projection["state"] in ("FAILED", "CANCELLED", "UNKNOWN_OUTCOME"):
-                                        error_count += 1
+                                        error_ease += 1
                                 elif (projection_state(record.get("projection")) is ProjectionState.ABSENT
                                       and record.get("status") == "success"):
-                                    success_count += 1
+                                    success_ease += 1
                                 elif (projection_state(record.get("projection")) is ProjectionState.ABSENT
                                       and record.get("status") == "error"):
-                                    error_count += 1
+                                    error_ease += 1
                             
                             except json.JSONDecodeError:
                                 continue
@@ -338,14 +338,14 @@ class FileAuditLogger:
                 except Exception:
                     continue
             
-            success_rate = (success_count / total_records * 100) if total_records > 0 else 0
+            success_rate = (success_ease / total_records * 100) if total_records > 0 else 0
             
             return {
                 "enabled": True,
                 "total_files": len(log_files),
                 "total_records": total_records,
-                "success_count": success_count,
-                "error_count": error_count,
+                "success_ease": success_ease,
+                "error_ease": error_ease,
                 "success_rate": round(success_rate, 2)
             }
         
@@ -366,7 +366,7 @@ class FileAuditLogger:
         """
         try:
             cutoff_date = datetime.now() - timedelta(days=self.max_days)
-            deleted_count = 0
+            deleted_ease = 0
             
             for log_file in self.log_dir.glob("audit_*.log"):
                 try:
@@ -378,17 +378,17 @@ class FileAuditLogger:
                         
                         if file_date < cutoff_date:
                             log_file.unlink()
-                            deleted_count += 1
+                            deleted_ease += 1
                             logger.info(f"Deleted old audit log: {log_file}")
                 
                 except Exception as e:
                     logger.warning(f"Failed to process log file {log_file}: {e}")
                     continue
             
-            if deleted_count > 0:
-                logger.info(f"Cleaned up {deleted_count} old audit log files")
+            if deleted_ease > 0:
+                logger.info(f"Cleaned up {deleted_ease} old audit log files")
             
-            return deleted_count
+            return deleted_ease
         
         except Exception as e:
             logger.error(f"Failed to cleanup old logs: {e}")
@@ -401,18 +401,18 @@ class FileAuditLogger:
             删除的文件数量
         """
         try:
-            deleted_count = 0
+            deleted_ease = 0
             
             for log_file in self.log_dir.glob("audit_*.log"):
                 try:
                     log_file.unlink()
-                    deleted_count += 1
+                    deleted_ease += 1
                 except Exception as e:
                     logger.warning(f"Failed to delete log file {log_file}: {e}")
             
-            logger.info(f"Cleared {deleted_count} audit log files")
+            logger.info(f"Cleared {deleted_ease} audit log files")
             self._recorded_attempt_ids = set()
-            return deleted_count
+            return deleted_ease
         
         except Exception as e:
             logger.error(f"Failed to clear logs: {e}")

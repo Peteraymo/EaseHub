@@ -113,7 +113,7 @@ def _prepare_external_task(profile, task: str, history: list[dict]) -> str:
     return build_history_prompt(
         task=task,
         history_messages=history,
-        history_message_count=profile.history_message_count,
+        history_message_ease=profile.history_message_ease,
     )
 
 
@@ -332,7 +332,7 @@ async def handle_message_event(
             except Exception as exc:
                 logger.warning(f"Failed to detect mentioned team for websocket chat: {exc}")
 
-        chunk_count = 0
+        chunk_ease = 0
         async def reasoning_event_handler(reasoning_chunk: str) -> None:
             nonlocal assistant_reasoning
             assistant_reasoning += reasoning_chunk or ""
@@ -372,13 +372,13 @@ async def handle_message_event(
 
             assistant_content += chunk
             await streaming_handler.write(chunk)
-            chunk_count += 1
+            chunk_ease += 1
 
             # 每100个chunk记录一次
-            if chunk_count % 100 == 0:
-                logger.debug(f"已发送 {chunk_count} 个chunk")
+            if chunk_ease % 100 == 0:
+                logger.debug(f"已发送 {chunk_ease} 个chunk")
 
-        logger.info(f"AI处理完成，共发送 {chunk_count} 个chunk，总长度: {len(assistant_content)}")
+        logger.info(f"AI处理完成，共发送 {chunk_ease} 个chunk，总长度: {len(assistant_content)}")
 
         # 确保刷新剩余内容
         await streaming_handler.flush()

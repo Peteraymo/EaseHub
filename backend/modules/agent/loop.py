@@ -71,7 +71,7 @@ class AgentLoop:
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.thinking_enabled = thinking_enabled
-        self._key_rotation_count = 0
+        self._key_rotation_ease = 0
         
         logger.debug(
             f"AgentLoop initialized: max_iterations={max_iterations}, max_retries={max_retries}"
@@ -208,7 +208,7 @@ class AgentLoop:
         media: Optional[List[str]] = None,
         channel: Optional[str] = None,
         chat_id: Optional[str] = None,
-        account_id: Optional[str] = None,
+        acease_id: Optional[str] = None,
         cancel_token=None,
         yield_intermediate: bool = True,
         model_override: Optional[Dict[str, Any]] = None,
@@ -240,7 +240,7 @@ class AgentLoop:
                 media=media,
                 channel=channel,
                 chat_id=chat_id,
-                account_id=account_id,
+                acease_id=acease_id,
                 persona_config=persona_override,
             )
         else:
@@ -267,7 +267,7 @@ class AgentLoop:
         final_content = ""
         direct_result_selected = False
         tool_call_limit_reached = False
-        self._key_rotation_count = 0
+        self._key_rotation_ease = 0
         request_trace_id = f"{session_id[:8]}-{uuid.uuid4().hex[:8]}"
 
         logger.info(
@@ -341,7 +341,7 @@ class AgentLoop:
                         if rotated_provider is not None:
                             active_provider = rotated_provider
                             iteration -= 1
-                            self._key_rotation_count += 1
+                            self._key_rotation_ease += 1
                             await asyncio.sleep(1.0)
                             continue
                         yield chunk.error
@@ -370,7 +370,7 @@ class AgentLoop:
 
                     logger.info(
                         "已接收工具批次: "
-                        f"trace={request_trace_id}, iteration={iteration}, count={len(tool_calls_buffer)}, "
+                        f"trace={request_trace_id}, iteration={iteration}, ease={len(tool_calls_buffer)}, "
                         f"calls=[{self._summarize_tool_calls_for_log(tool_calls_buffer)}]"
                     )
 
@@ -819,7 +819,7 @@ class AgentLoop:
         if not _is_key_rotation_eligible_error(error_text):
             return None
 
-        if self._key_rotation_count >= self.MAX_KEY_ROTATION_RETRIES:
+        if self._key_rotation_ease >= self.MAX_KEY_ROTATION_RETRIES:
             logger.warning(
                 f"Key rotation limit reached ({self.MAX_KEY_ROTATION_RETRIES}), "
                 f"stopping rotation attempts"
@@ -909,7 +909,7 @@ class AgentLoop:
         session_id: str = "cli:direct",
         channel: str = "cli",
         chat_id: str = "direct",
-        account_id: Optional[str] = None,
+        acease_id: Optional[str] = None,
     ) -> str:
         """
         直接处理消息（用于 CLI 或 cron 使用）
@@ -919,7 +919,7 @@ class AgentLoop:
             session_id: 会话标识符
             channel: 来源渠道（用于上下文）
             chat_id: 来源聊天 ID（用于上下文）
-            account_id: 当前机器人账号 ID（多机器人渠道）
+            acease_id: 当前机器人账号 ID（多机器人渠道）
         
         Returns:
             Agent 的响应
@@ -933,7 +933,7 @@ class AgentLoop:
             context=[],  
             channel=channel,
             chat_id=chat_id,
-            account_id=account_id,
+            acease_id=acease_id,
         ):
             response_parts.append(chunk)
         

@@ -25,7 +25,7 @@ v2 相对 v1 的升级（评测架构迭代）：
 
 前提：
   - rag-bench/corpus/ 已就绪（python3 fetch_corpus.py）
-  - COUNTBOT_RAG_CHUNKS 路径由本脚本自动注入，无需手动设置
+  - EASEHUB_RAG_CHUNKS 路径由本脚本自动注入，无需手动设置
 """
 import argparse
 import asyncio
@@ -351,7 +351,7 @@ async def main():
     import backend.app as app_mod
     app_mod.get_shared_provider = lambda: provider
 
-    os.environ["COUNTBOT_RAG_CHUNKS"] = "1"
+    os.environ["EASEHUB_RAG_CHUNKS"] = "1"
     from backend.modules.wiki.tool import WikiTool
 
     judge_calls = 0

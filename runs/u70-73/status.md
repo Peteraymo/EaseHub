@@ -1,6 +1,6 @@
 # 阶段 7（U70—U73）落盘状态
 
-> 日期：2026-11-20｜执行：AI 代做（用户口头授权「你把阶段7也做了」）｜上游：`D:\AI\Agent\countbot` @ `d5cb8cb`
+> 日期：2026-11-20｜执行：AI 代做（用户口头授权「你把阶段7也做了」）｜上游：`D:\AI\Agent\easehub` @ `d5cb8cb`
 > 方式：与阶段 4/5 相同的批量移植，只改品牌；脚本 `runs/u70-73/port-stage7.ps1`（`-Check` 可复验）
 
 ## 1. 文件（23 个，行数与上游逐个相同）
@@ -16,9 +16,9 @@
 
 | 判据 | 结果 | 证据 |
 |---|---|---|
-| 行数与上游逐文件相同 | 23/23 OK，0 DIFF | `line-counts.txt`、`verify.txt`（`-Check` 全部 OK） |
+| 行数与上游逐文件相同 | 23/23 OK，0 DIFF | `line-eases.txt`、`verify.txt`（`-Check` 全部 OK） |
 | `py_compile` | 23/23 OK，0 FAIL | `compile.txt` |
-| 品牌清零 `countbot/CountBot/COUNTBOT` | **0 命中** | `brand-scan.txt` |
+| 品牌清零 `easehub/EaseHub/EASEHUB` | **0 命中** | `brand-scan.txt` |
 | import（22 个模块） | 21 OK，1 EXPECTED（`messaging.enterprise_queue` → 缺 `backend.modules.channels`，阶段 9） | `import-check.txt` |
 | 离线冒烟（18 条） | **PASS 17 / EXPECTED 1 / FAIL 0** | `smoke.py`、`smoke.txt` |
 
@@ -26,7 +26,7 @@
 - U70：异常层级 + `to_dict`、stdio/http/工具名三类校验、`McpClientManager` 单例、`MCPToolWrapper ⊂ Tool`
 - U71：默认 profile 生成（`claude/codex/opencode/dsh`，全 disabled）、未知 profile 抛 `ValueError`、中文显式路由提取（`用 claude 帮我改一下配置` → `claude`）、`_build_argv` / `_resolve_timeout`
 - U72：cron 表达式校验、`*/5` 从 10:02 → 10:05、`CronJobInfo.to_dict`、时区函数
-- U73：限流 2/60 第 3 次拒绝且 `reset` 生效、托盘构造（`app_name=EaseBot`）
+- U73：限流 2/60 第 3 次拒绝且 `reset` 生效、托盘构造（`app_name=EaseHub`）
 
 ## 3. 未验 / 阻塞（不是缺陷，是依赖没到）
 

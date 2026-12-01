@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-EaseBot 应用启动脚本
+EaseHub 应用启动脚本
 开发模式启动，支持热重载
 支持本地网络 IP 监控，类似 Vue3 启动模式
 """
@@ -57,7 +57,7 @@ def main():
     
     # 打印启动信息
     logger.info("=" * 60)
-    logger.info("EaseBot 开发模式启动中...")
+    logger.info("EaseHub 开发模式启动中...")
     logger.info("=" * 60)
     
     try:
@@ -80,11 +80,11 @@ def main():
             # 即使监听 127.0.0.1，也显示可用的网络 IP 供参考
             if local_ips:
                 logger.info(f"Network: http://{host}:{port}")
-                logger.info("提示: 如需从其他设备访问，请设置 EASEBOT_HOST=0.0.0.0")
+                logger.info("提示: 如需从其他设备访问，请设置 EASEHUB_HOST=0.0.0.0")
                 logger.info(f"可用网络 IP: {', '.join(local_ips)}")
             else:
                 logger.info(f"Network: http://{host}:{port}")
-                logger.info("提示: 如需从其他设备访问，请设置 EASEBOT_HOST=0.0.0.0")
+                logger.info("提示: 如需从其他设备访问，请设置 EASEHUB_HOST=0.0.0.0")
         
         logger.info("-" * 60)
         logger.info("热重载已启用 - 文件更改将自动重启")

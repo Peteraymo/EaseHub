@@ -1,4 +1,4 @@
-"""EaseBot Desktop Backend"""
+"""EaseHub Desktop Backend"""
 
 from backend.version import APP_VERSION, VERSION, __version__
 

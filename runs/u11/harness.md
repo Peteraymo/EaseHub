@@ -10,8 +10,8 @@
   | 项 | 值 |
   |---|---|
   | 建表数 | 8（`agent_teams, cron_jobs, messages, personalities, sessions, settings, tasks, tool_conversations`） |
-  | 列数 vs 上游 `countbot.db` | 8/8 完全一致（16/6/3/10/13/22/12/12） |
-  | `data/easebot.db` 大小 | 110592 B |
+  | 列数 vs 上游 `easehub.db` | 8/8 完全一致（16/6/3/10/13/22/12/12） |
+  | `data/easehub.db` 大小 | 110592 B |
   | CRUD | `messages: 1 你好` → 删会话后 `after cascade: 0` ✅ |
   | `settings` 行数 | **0** |
   | `personalities` 行数 | **0** |

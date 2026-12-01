@@ -247,21 +247,21 @@ class ExecTool(Tool):
             if text:
                 env[name] = text
 
-        set_env("EASEBOT_CHANNEL", context.get("channel"))
-        set_env("EASEBOT_CHAT_ID", context.get("chat_id"))
-        set_env("EASEBOT_SENDER_ID", context.get("sender_id"))
+        set_env("EASEHUB_CHANNEL", context.get("channel"))
+        set_env("EASEHUB_CHAT_ID", context.get("chat_id"))
+        set_env("EASEHUB_SENDER_ID", context.get("sender_id"))
         set_env(
-            "EASEBOT_ACCOUNT_ID",
-            metadata.get("account_id")
-            or metadata.get("reply_account_id")
-            or metadata.get("context_owner_account_id"),
+            "EASEHUB_ACEASE_ID",
+            metadata.get("acease_id")
+            or metadata.get("reply_acease_id")
+            or metadata.get("context_owner_acease_id"),
         )
-        set_env("EASEBOT_SOURCE_ACCOUNT_ID", metadata.get("source_account_id"))
-        set_env("EASEBOT_REPLY_ACCOUNT_ID", metadata.get("reply_account_id"))
-        set_env("EASEBOT_CONTEXT_OWNER_ACCOUNT_ID", metadata.get("context_owner_account_id"))
-        set_env("EASEBOT_SESSION_SCOPE", metadata.get("session_scope"))
+        set_env("EASEHUB_SOURCE_ACEASE_ID", metadata.get("source_acease_id"))
+        set_env("EASEHUB_REPLY_ACEASE_ID", metadata.get("reply_acease_id"))
+        set_env("EASEHUB_CONTEXT_OWNER_ACEASE_ID", metadata.get("context_owner_acease_id"))
+        set_env("EASEHUB_SESSION_SCOPE", metadata.get("session_scope"))
         if metadata:
-            env["EASEBOT_MESSAGE_METADATA"] = json.dumps(
+            env["EASEHUB_MESSAGE_METADATA"] = json.dumps(
                 self._json_safe_metadata(metadata),
                 ensure_ascii=False,
             )

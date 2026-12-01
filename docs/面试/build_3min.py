@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""生成《EaseBot 三分钟面试讲解》DOCX（含结构图）。"""
+"""生成《EaseHub 三分钟面试讲解》DOCX（含结构图）。"""
 
 from pathlib import Path
 
@@ -12,7 +12,7 @@ from docx.shared import Cm, Pt, RGBColor
 from PIL import Image, ImageDraw, ImageFont
 
 OUT_DIR = Path(r"D:\AI\Agent\EaseBot\docs\面试")
-DOCX = OUT_DIR / "EaseBot-3分钟面试讲解稿.docx"
+DOCX = OUT_DIR / "EaseHub-3分钟面试讲解稿.docx"
 DIAGRAM = OUT_DIR / "_structure.png"
 
 FONT = "微软雅黑"
@@ -124,12 +124,12 @@ def h1(doc, num, text, before=16):
     set_run(run, size=14.5, bold=True, color=TEAL)
     ppr = p._p.get_or_add_pPr()
     bdr = OxmlElement("w:pBdr")
-    bottom = OxmlElement("w:bottom")
-    bottom.set(qn("w:val"), "single")
-    bottom.set(qn("w:sz"), "6")
-    bottom.set(qn("w:space"), "4")
-    bottom.set(qn("w:color"), "C9D6DA")
-    bdr.append(bottom)
+    hubtom = OxmlElement("w:hubtom")
+    hubtom.set(qn("w:val"), "single")
+    hubtom.set(qn("w:sz"), "6")
+    hubtom.set(qn("w:space"), "4")
+    hubtom.set(qn("w:color"), "C9D6DA")
+    bdr.append(hubtom)
     ppr.append(bdr)
     return p
 
@@ -154,10 +154,10 @@ def fix_layout(table, width_cm):
     tblpr.append(layout)
 
 
-def cell_margins(table, top=80, bottom=80, left=140, right=140):
+def cell_margins(table, top=80, hubtom=80, left=140, right=140):
     tblpr = table._tbl.tblPr
     mar = OxmlElement("w:tblCellMar")
-    for name, val in (("top", top), ("left", left), ("bottom", bottom), ("right", right)):
+    for name, val in (("top", top), ("left", left), ("hubtom", hubtom), ("right", right)):
         node = OxmlElement(f"w:{name}")
         node.set(qn("w:w"), str(val))
         node.set(qn("w:type"), "dxa")
@@ -168,7 +168,7 @@ def cell_margins(table, top=80, bottom=80, left=140, right=140):
 def table_borders(table, color=BORDER_HEX, sz=6):
     tblpr = table._tbl.tblPr
     borders = OxmlElement("w:tblBorders")
-    for name in ("top", "left", "bottom", "right", "insideH", "insideV"):
+    for name in ("top", "left", "hubtom", "right", "insideH", "insideV"):
         node = OxmlElement(f"w:{name}")
         node.set(qn("w:val"), "single")
         node.set(qn("w:sz"), str(sz))
@@ -249,7 +249,7 @@ def onecell_block(doc, head, spoken, note=None, fill=FILL):
 
     tblpr = table._tbl.tblPr
     borders = OxmlElement("w:tblBorders")
-    for name in ("top", "left", "bottom", "right", "insideH", "insideV"):
+    for name in ("top", "left", "hubtom", "right", "insideH", "insideV"):
         node = OxmlElement(f"w:{name}")
         if name == "left":
             node.set(qn("w:val"), "single")
@@ -260,7 +260,7 @@ def onecell_block(doc, head, spoken, note=None, fill=FILL):
         node.set(qn("w:space"), "0")
         borders.append(node)
     tblpr.append(borders)
-    cell_margins(table, top=130, bottom=130, left=220, right=180)
+    cell_margins(table, top=130, hubtom=130, left=220, right=180)
     fix_layout(table, 16.6)
 
     trpr = table.rows[0]._tr.get_or_add_trPr()
@@ -292,7 +292,7 @@ def add_footer(section):
     footer = section.footer
     p = footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run("EaseBot · 三分钟面试讲解　·　第 ")
+    r = p.add_run("EaseHub · 三分钟面试讲解　·　第 ")
     set_run(r, size=8, color=GRAY)
     add_field(p, "PAGE")
     r = p.add_run(" 页 / 共 ")
@@ -330,7 +330,7 @@ def build():
     sec.page_width = Cm(21.0)
     sec.page_height = Cm(29.7)
     sec.top_margin = Cm(2.0)
-    sec.bottom_margin = Cm(1.9)
+    sec.hubtom_margin = Cm(1.9)
     sec.left_margin = Cm(2.2)
     sec.right_margin = Cm(2.2)
     add_footer(sec)
@@ -349,7 +349,7 @@ def build():
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.line_spacing = 1.1
-    set_run(p.add_run("EaseBot"), size=26, bold=True, color=INK)
+    set_run(p.add_run("EaseHub"), size=26, bold=True, color=INK)
     set_run(p.add_run("  八个模块，五个讲透"), size=17, bold=False, color=GRAY)
 
     p = doc.add_paragraph()
@@ -422,7 +422,7 @@ def build():
 
     onecell_block(
         doc, "00:00 — 00:18 ｜ 定位",
-        "这个项目叫 **EaseBot**，一个跑在本机的私人 Agent：能对话，能动手改文件，能接微信飞书，还能到点自己干活。"
+        "这个项目叫 **EaseHub**，一个跑在本机的私人 Agent：能对话，能动手改文件，能接微信飞书，还能到点自己干活。"
         "后端 **159 个 Python 文件**，**八个模块**，前端 Vue3。",
         "旁注：不要念技术栈清单。这句只干一件事——让他知道这不是个 demo。",
     )
@@ -485,7 +485,7 @@ def build():
     body(doc, "**如果他说“你只有一分钟”**——用这一段，30 秒讲完：", space_after=4)
     p = doc.add_paragraph()
     p.paragraph_format.left_indent = Cm(0.5)
-    rich(p, "“EaseBot 是一个本机私人 Agent，后端 159 个 Python 文件、八个模块。核心五个：25 圈上限的 Agent Loop、"
+    rich(p, "“EaseHub 是一个本机私人 Agent，后端 159 个 Python 文件、八个模块。核心五个：25 圈上限的 Agent Loop、"
             "受注册表管控的 12 个工具加 SKILL.md 技能、把 22 家模型压成两套协议的接入层、三层记忆、"
             "以及复用 cron 的心跳。一句话——它不是聊天框，是有预算、有边界、有生物钟的运行时。”",
          size=10, color=INK, spacing=1.42, space_after=0)

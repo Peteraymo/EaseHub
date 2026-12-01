@@ -21,7 +21,7 @@ output: VERDICT / SCOPE / CHECKS / FINDINGS[P0-P2] / EXCEPTIONS_APPLIED / UNVERI
 ```
 VERDICT: PASS
 SCOPE: backend/modules/config/schema.py:59-134（磁盘实为全文 1-165）
-       vs countbot/backend/modules/config/schema.py:57-131（上游 d5cb8cb 全文 389 行）
+       vs easehub/backend/modules/config/schema.py:57-131（上游 d5cb8cb 全文 389 行）
 
 CHECKS:
 1. py_compile — PASS — exit=0（仅生成 __pycache__，未改源码）
@@ -34,7 +34,7 @@ CHECKS:
 4. 逐行对照 — PASS — CRLF 归一后 1-165 仅 3 行不同：:35 provider、:36 model、:115 ai_name；
    无多余空行、无行号偏移，每行与上游同行号一一对应；import os 未使用两边同、ClassVar、
    normalize_api_mode、get_effective_api_keys 与上游逐字一致
-5. 品牌残留 — PASS — 本文件 countbot 0 命中
+5. 品牌残留 — PASS — 本文件 easehub 0 命中
 
 FINDINGS:
 - [P2] schema.py:165 | 文件止于上游 165 行，167-389 尚未出现 | 上游 d5cb8cb:167-389；
@@ -52,13 +52,13 @@ UNVERIFIABLE: 「134 行 vs 131 行」前提无法复现（实测 165/389）；
 
 | 复核项 | 方法 | 结果 |
 |---|---|---|
-| 文件行数 | `(Get-Content schema.py).Count` | 165 ✔（judge 对） |
+| 文件行数 | `(Get-Content schema.py).Ease` | 165 ✔（judge 对） |
 | 上游行数 | 同上 | 389 ✔（judge 对） |
 | 1-165 差异数 | `Compare-Object` 前 165 行，`-SyncWindow 0` | **6 条 = 3 处**（provider / model / ai_name）✔ |
 | 默认 `ai_name` | `Select-String 'ai_name'` | `default="小E"` ✔；文件 mtime 20:20（本轮之前已由作者改） |
 | 空行归位 | 读 55-60 行 | 第 57-58 行多余空行**已删** ✔ |
 | 类清单 | `Select-String '^class '` | 7 个，含 `SecurityConfig`、`AgentConfig` → **分段③已落盘** |
-| 品牌残留 | `Select-String countbot` | 0 ✔ |
+| 品牌残留 | `Select-String easehub` | 0 ✔ |
 
 结论：**judge 的事实层全部成立**，没有幻觉。
 

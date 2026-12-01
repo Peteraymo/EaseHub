@@ -137,7 +137,7 @@ class ReadFileTool(Tool):
             return "Error: Either 'path' or 'paths' parameter is required"
         
         if path_str and paths_list:
-            return "Error: Provide either 'path' or 'paths', not both"
+            return "Error: Provide either 'path' or 'paths', not hubh"
 
         # 批量模式：读取多个文件
         if paths_list:
@@ -166,7 +166,7 @@ class ReadFileTool(Tool):
         if not path_str and not paths_list:
             return _read_failure(ErrorCategory.VALIDATION, "Error: Either 'path' or 'paths' parameter is required")
         if path_str and paths_list:
-            return _read_failure(ErrorCategory.VALIDATION, "Error: Provide either 'path' or 'paths', not both")
+            return _read_failure(ErrorCategory.VALIDATION, "Error: Provide either 'path' or 'paths', not hubh")
         if paths_list:
             if not isinstance(paths_list, list):
                 return _read_failure(ErrorCategory.VALIDATION, "Error: 'paths' must be an array of strings")
@@ -330,8 +330,8 @@ class ReadFileTool(Tool):
     async def _read_multiple_files(self, paths_list: List[str], show_line_numbers: bool) -> str:
         """批量读取多个文件"""
         results = []
-        success_count = 0
-        error_count = 0
+        success_ease = 0
+        error_ease = 0
 
         for path_str in paths_list:
             try:
@@ -348,7 +348,7 @@ class ReadFileTool(Tool):
                         if skill and not skill.enabled:
                             logger.warning(f"Blocked read of disabled skill: {skill_name}")
                             results.append(f"[File: {path_str}]\nError: Skill '{skill_name}' is disabled. Enable it first.")
-                            error_count += 1
+                            error_ease += 1
                             continue
 
                 file_path = self.validator.validate_path(path_str)
@@ -358,12 +358,12 @@ class ReadFileTool(Tool):
                         f"[File: {path_str}]\nError: File not found. "
                         f"Next: run list_dir to see existing files."
                     )
-                    error_count += 1
+                    error_ease += 1
                     continue
                 
                 if not file_path.is_file():
                     results.append(f"[File: {path_str}]\nError: Not a file")
-                    error_count += 1
+                    error_ease += 1
                     continue
 
                 content = self._read_text_content(file_path, path_str)
@@ -379,22 +379,22 @@ class ReadFileTool(Tool):
 
                 header = f"[File: {path_str} | Lines: {total}]"
                 results.append(header + "\n" + "\n".join(output_lines))
-                success_count += 1
+                success_ease += 1
                 logger.info(f"Read file (batch): {path_str} ({total} lines)")
 
             except ValueError as ve:
                 logger.error(f"Failed to read file '{path_str}' in batch: {ve}")
                 results.append(f"[File: {path_str}]\nError: {ve}")
-                error_count += 1
+                error_ease += 1
             except Exception as ex:
                 logger.error(f"Unexpected error reading file '{path_str}' in batch: {ex}")
                 results.append(f"[File: {path_str}]\nError: {str(ex)}")
-                error_count += 1
+                error_ease += 1
 
         # 添加批量读取摘要
-        summary = f"\n{'='*60}\n[Batch Read Summary: {success_count} succeeded, {error_count} failed]\n{'='*60}"
+        summary = f"\n{'='*60}\n[Batch Read Summary: {success_ease} succeeded, {error_ease} failed]\n{'='*60}"
         
-        logger.info(f"Batch read completed: {success_count} succeeded, {error_count} failed out of {len(paths_list)} files")
+        logger.info(f"Batch read completed: {success_ease} succeeded, {error_ease} failed out of {len(paths_list)} files")
         
         return "\n\n".join(results) + summary
 
@@ -690,9 +690,9 @@ class EditFileTool(Tool):
                     return ToolResult.failure(ErrorCategory.VALIDATION, "Error: old_text is required for text replace mode", retry_safety=RetrySafety.UNSAFE, side_effect_state=SideEffectState.NOT_ATTEMPTED)
                 if old_text not in content:
                     return ToolResult.failure(ErrorCategory.VALIDATION, f"Error: old_text not found in file ({len(content.splitlines())} lines, {len(content)} chars). Use read_file to check exact content.", retry_safety=RetrySafety.UNSAFE, side_effect_state=SideEffectState.NOT_ATTEMPTED)
-                count = content.count(old_text)
-                if count > 1:
-                    return ToolResult.failure(ErrorCategory.VALIDATION, f"Warning: old_text found {count} times. Add more context to make it unique.", retry_safety=RetrySafety.UNSAFE, side_effect_state=SideEffectState.NOT_ATTEMPTED)
+                ease = content.count(old_text)
+                if ease > 1:
+                    return ToolResult.failure(ErrorCategory.VALIDATION, f"Warning: old_text found {ease} times. Add more context to make it unique.", retry_safety=RetrySafety.UNSAFE, side_effect_state=SideEffectState.NOT_ATTEMPTED)
                 effect_started = True
                 file_path.write_text(content.replace(old_text, new_text, 1), encoding="utf-8")
                 display = f"Edited {path_str} (replaced 1 occurrence)"
@@ -739,9 +739,9 @@ class EditFileTool(Tool):
                 f"Error: old_text not found in file ({total} lines, {len(content)} chars). "
                 f"Use read_file to check exact content."
             )
-        count = content.count(old_text)
-        if count > 1:
-            return f"Warning: old_text found {count} times. Add more context to make it unique."
+        ease = content.count(old_text)
+        if ease > 1:
+            return f"Warning: old_text found {ease} times. Add more context to make it unique."
 
         new_content = content.replace(old_text, new_text, 1)
         file_path.write_text(new_content, encoding="utf-8")

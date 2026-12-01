@@ -1,9 +1,9 @@
 # H00｜Trace 解剖：一条 Agent 任务到底留下了什么
 
 - **前置单元 / 日期：** U01 完成（U10 进行中）；2026-11-17
-- **问题：** 上游 CLI 的一条 trace 到底记了任务级什么、步骤级什么；EaseBot 要补哪些字段，缺了会导致哪种问题定位不了。
-- **固定输入：** `countbot\data\cli_traces\20261110-180138-cli-9959\`（`meta.json`、`messages.json`）；对照 `20261109-160649-cli-bce0\`
-- **操作：** 读 `countbot\scripts\cli_chat.py:52-77`（Tracer 类）、`:181-193`（事件转发）、`:196-221`（一轮时间线）、`:224-256`（dry_run / one_shot 分支）；用 PowerShell 统计 messages 尺寸与技能条目数；结构与字段逐项对表。
+- **问题：** 上游 CLI 的一条 trace 到底记了任务级什么、步骤级什么；EaseHub 要补哪些字段，缺了会导致哪种问题定位不了。
+- **固定输入：** `easehub\data\cli_traces\20261110-180138-cli-9959\`（`meta.json`、`messages.json`）；对照 `20261109-160649-cli-bce0\`
+- **操作：** 读 `easehub\scripts\cli_chat.py:52-77`（Tracer 类）、`:181-193`（事件转发）、`:196-221`（一轮时间线）、`:224-256`（dry_run / one_shot 分支）；用 PowerShell 统计 messages 尺寸与技能条目数；结构与字段逐项对表。
 - **观测字段：** trace 目录结构、meta 键、事件种类、messages 条数与字符数、时间线可得性。
 
 ## 1. 这次 trace 实际留下了什么
@@ -56,7 +56,7 @@
 2. **`messages.json` 只存开局。** `:248` 在进入 REPL 前 dump 一次，之后每轮不再落盘。多轮对话里，能看到的永远是第一轮的上下文。
 3. **提示词与工具清单不同步，且失败是静默的。** system 里写着「复杂或耗时任务优先用 `spawn` 创建子代理」，但 `meta.tools` 的 11 项里没有 `spawn`。上游 `tools/setup.py:130-136` 注册 `SpawnTool` 是包在 `try/except` 里的，失败只 `logger.error` 不致命。→ 模型被指示去用一个没挂上的工具，而系统不会为此报错；这属于工具契约（域 4）+ 静默降级（域 12）的组合问题。
 
-## 4. 做对了的两处（值得 EaseBot 照抄）
+## 4. 做对了的两处（值得 EaseHub 照抄）
 
 - **动态内容不进 system。** 时间、称呼、语言都放在 user 尾部 → system 前缀稳定，prompt cache 才有意义（手册 C4）。
 - **技能只注入目录。** system 里是 13 条 `name: description`，不是 13 篇全文；要正文再 `read_file`（手册 X7 的"三级加载"）。13 个技能只花了 system 4252 字符里的一段。
@@ -65,16 +65,16 @@
 
 1. 上游 trace 是"**上下文快照 + 少量整轮事件**"，不是步骤级 trace：它回答得了"模型看见了什么"，回答不了"模型一步步做了什么"。
 2. 缺的三类字段各有明确代价：没有 `context_refs` 无法复盘裁剪，没有 `state_before/after` 无法复盘恢复，没有 `tool_result_summary` 无法复盘工具失败。
-3. EaseBot 的 trace v0 必须在**任务级加 4 个字段**（trace_id / ended_at / final_status / usage）、**步骤级立 9 个字段**，且不新开产品文件——落在 U12 的日志与 U113 的 `scripts/cli_chat.py`，`runs/` 里只做观测。
+3. EaseHub 的 trace v0 必须在**任务级加 4 个字段**（trace_id / ended_at / final_status / usage）、**步骤级立 9 个字段**，且不新开产品文件——落在 U12 的日志与 U113 的 `scripts/cli_chat.py`，`runs/` 里只做观测。
 
 ## 6. 反例 / 边界
 
 - 两条 trace 都是 dry_run，**不能**用来算 TTFT、token、成本；H00 只解剖结构，性能留给 H01。
 - 字符数不是 token 数：`system=4252 字符` 只能说"约 1.5—2.5k token"（中文约 1 字≈1—2 token），未测就不写死。
-- 本次解剖对象是上游 `d5cb8cb` 的 `scripts/cli_chat.py`；EaseBot 写到 U113 时若上游该文件变动，行号要重新对表。
+- 本次解剖对象是上游 `d5cb8cb` 的 `scripts/cli_chat.py`；EaseHub 写到 U113 时若上游该文件变动，行号要重新对表。
 
 ## 7. 面试题（40 秒）
 
 > 「一个 Agent Trace 里到底要记录什么？」
 >
-> 我会分两层答。任务级记六样：trace_id、目标、模型与提示词版本、开始结束时间、最终状态、总 token/成本——它回答"这次任务成没成、贵不贵"。步骤级按七类对象展开：目标、计划、上下文引用、工具参数与结果摘要、状态前后、成本、评估——它回答"哪一步开始偏"。两层之外还要一条纪律：trace 只记摘要不记原文，密钥一律脱敏。我解剖过一条上游 CLI trace，它只有上下文快照和整轮三个事件，缺 step_id 和 tool_result_summary，所以能解释"模型看见了什么"，不能解释"工具为什么失败"——这就是 EaseBot 要补的地方。
+> 我会分两层答。任务级记六样：trace_id、目标、模型与提示词版本、开始结束时间、最终状态、总 token/成本——它回答"这次任务成没成、贵不贵"。步骤级按七类对象展开：目标、计划、上下文引用、工具参数与结果摘要、状态前后、成本、评估——它回答"哪一步开始偏"。两层之外还要一条纪律：trace 只记摘要不记原文，密钥一律脱敏。我解剖过一条上游 CLI trace，它只有上下文快照和整轮三个事件，缺 step_id 和 tool_result_summary，所以能解释"模型看见了什么"，不能解释"工具为什么失败"——这就是 EaseHub 要补的地方。

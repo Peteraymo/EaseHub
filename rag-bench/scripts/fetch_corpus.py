@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""抓取 countbot.cn 官方文档站全量页面，转为 Markdown 语料。
+"""抓取 easehub.cn 官方文档站全量页面，转为 Markdown 语料。
 
 用途：RAG 基线测试（G0）的 C1/C2 语料构建。
 来源全部为官方公开页面，保证可复现。
@@ -21,7 +21,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
 
-BASE = "https://countbot.cn"
+BASE = "https://easehub.cn"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
       "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 

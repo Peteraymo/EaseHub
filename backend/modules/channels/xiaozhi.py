@@ -93,7 +93,7 @@ class XiaozhiChannel(BaseChannel):
     async def _connect_and_listen(self) -> None:
         """建立 WebSocket 连接并监听消息"""
         logger.info(f"Attempting to connect to XiaozhiAI: {self.config.endpoint}")
-        message_count = 0
+        message_ease = 0
         try:
             async with websockets.connect(
                 self.config.endpoint,
@@ -107,12 +107,12 @@ class XiaozhiChannel(BaseChannel):
                 logger.info("Waiting for messages from XiaozhiAI...")
 
                 async for message in websocket:
-                    message_count += 1
-                    logger.debug(f"<<< [{message_count}] Received from XiaozhiAI: {message[:500]}")
+                    message_ease += 1
+                    logger.debug(f"<<< [{message_ease}] Received from XiaozhiAI: {message[:500]}")
                     try:
                         await self._handle_mcp_message(message)
                     except Exception as e:
-                        logger.error(f"Error handling MCP message #{message_count}: {e}", exc_info=True)
+                        logger.error(f"Error handling MCP message #{message_ease}: {e}", exc_info=True)
         except websockets.exceptions.ConnectionClosed as e:
             if self._running:
                 logger.warning(f"WebSocket connection closed: {e}")
@@ -234,7 +234,7 @@ class XiaozhiChannel(BaseChannel):
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "easebot-mcp-server", "version": "1.0.0"},
+                "serverInfo": {"name": "easehub-mcp-server", "version": "1.0.0"},
             },
         })
         self._initialized = True
@@ -491,7 +491,7 @@ class XiaozhiChannel(BaseChannel):
                         "result": {
                             "protocolVersion": "2024-11-05",
                             "capabilities": {"tools": {}},
-                            "serverInfo": {"name": "easebot-test", "version": "1.0.0"},
+                            "serverInfo": {"name": "easehub-test", "version": "1.0.0"},
                         },
                     }
                     await ws.send(json.dumps(init_response))
@@ -505,7 +505,7 @@ class XiaozhiChannel(BaseChannel):
                             return {
                                 "success": True,
                                 "message": "连接测试成功，MCP 协议握手完成",
-                                "bot_info": {
+                                "hub_info": {
                                     "endpoint": self.config.endpoint,
                                     "status": "connected",
                                     "protocol": "MCP 2024-11-05"
@@ -516,7 +516,7 @@ class XiaozhiChannel(BaseChannel):
                         return {
                             "success": True,
                             "message": "连接测试成功（未收到 initialized 通知，但连接正常）",
-                            "bot_info": {
+                            "hub_info": {
                                 "endpoint": self.config.endpoint,
                                 "status": "connected"
                             },

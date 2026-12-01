@@ -105,7 +105,7 @@ def setup_logger() -> None:
 
     # 文件输出
     logger.add(
-        LOG_DIR / "EaseBot_{time:YYYY-MM-DD}.log",
+        LOG_DIR / "EaseHub_{time:YYYY-MM-DD}.log",
         format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
         level="DEBUG",
         rotation="00:00",

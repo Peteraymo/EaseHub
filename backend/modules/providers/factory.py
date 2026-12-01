@@ -59,10 +59,10 @@ def create_provider(
     if effective_api_keys and provider_id:
         rotator = get_key_rotator(provider_id, effective_api_keys)
         selected_key = rotator.next_key() or effective_api_keys[0]
-        if rotator.count > 1:
+        if rotator.ease > 1:
             logger.debug(
                 f"Key rotation enabled for {provider_id}: "
-                f"{rotator.count} keys available, using key index {rotator._index}"
+                f"{rotator.ease} keys available, using key index {rotator._index}"
             )
     elif effective_api_keys:
         selected_key = effective_api_keys[0]

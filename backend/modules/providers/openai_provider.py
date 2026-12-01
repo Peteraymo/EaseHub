@@ -221,7 +221,7 @@ class OpenAIProvider(LLMProvider):
                     raise
 
         tool_call_buffer: Dict[str, Dict[str, Any]] = {}
-        chunk_count = 0
+        chunk_ease = 0
         content_yielded = False
         stream_done = False
         stream_retry = 0
@@ -237,9 +237,9 @@ class OpenAIProvider(LLMProvider):
                         )
                         compatibility_recorded = True
 
-                    chunk_count += 1
-                    if chunk_count <= 3:
-                        logger.debug(f"OpenAI chunk #{chunk_count}: {chunk}")
+                    chunk_ease += 1
+                    if chunk_ease <= 3:
+                        logger.debug(f"OpenAI chunk #{chunk_ease}: {chunk}")
 
                     if not chunk.choices:
                         continue
@@ -326,7 +326,7 @@ class OpenAIProvider(LLMProvider):
                         )
                         stream = await client.chat.completions.create(**request_params)
                         tool_call_buffer = {}
-                        chunk_count = 0
+                        chunk_ease = 0
                         continue
 
                 is_timeout = self._is_timeout_exception(stream_err)
@@ -341,10 +341,10 @@ class OpenAIProvider(LLMProvider):
                     await asyncio.sleep(wait)
                     stream = await client.chat.completions.create(**request_params)
                     tool_call_buffer = {}
-                    chunk_count = 0
+                    chunk_ease = 0
                 elif content_yielded and is_timeout:
                     logger.warning(
-                        f"OpenAI 流式读取超时 [trace={request_trace_id}]（已发送 {chunk_count} 个 chunk），"
+                        f"OpenAI 流式读取超时 [trace={request_trace_id}]（已发送 {chunk_ease} 个 chunk），"
                         f"优雅截断并结束流: {stream_err}"
                     )
                     yield StreamChunk(finish_reason="length")
@@ -636,7 +636,7 @@ class OpenAIProvider(LLMProvider):
 
             if pending_tool_call_ids:
                 drop_pending_tool_calls(
-                    f"encountered role '{role}' before all tool results were present"
+                    f"eneaseered role '{role}' before all tool results were present"
                 )
 
             normalized_messages.append(message)

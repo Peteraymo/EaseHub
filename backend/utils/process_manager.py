@@ -13,7 +13,7 @@ from typing import NoReturn, Optional
 class ProcessManager:
     """进程管理器 - 负责 PID 文件管理和孤儿进程清理"""
     
-    PID_FILE = Path("data/.EaseBot.pid")
+    PID_FILE = Path("data/.EaseHub.pid")
     FEISHU_WORKER_PATTERN = "feishu_websocket_worker.py"
     
     def __init__(self, logger=None):
@@ -50,7 +50,7 @@ class ProcessManager:
                 return
             
             # 进程存在，尝试停止
-            self.logger.warning(f"Found existing EaseBot process (PID: {old_pid})")
+            self.logger.warning(f"Found existing EaseHub process (PID: {old_pid})")
             self.logger.info("Attempting to stop existing process...")
             
             self._terminate_process(old_pid)

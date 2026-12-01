@@ -50,19 +50,19 @@ class _QQMediaType:
     FILE = 4
 
 
-def _make_bot_class(channel: "QQChannel") -> type:
-    """动态创建绑定到指定频道实例的 Bot 类。"""
+def _make_hub_class(channel: "QQChannel") -> type:
+    """动态创建绑定到指定频道实例的 Hub 类。"""
     if not QQ_AVAILABLE:
         return None
 
     intents = botpy.Intents(direct_message=True, public_messages=True)
 
-    class _Bot(botpy.Client):
+    class _Hub(botpy.Client):
         def __init__(self):
             super().__init__(intents=intents)
 
         async def on_ready(self):
-            logger.info(f"QQ bot ready: {self.robot.name}")
+            logger.info(f"QQ hub ready: {self.robot.name}")
 
         async def on_c2c_message_create(self, message: C2CMessage):
             await channel._on_message(message)
@@ -73,7 +73,7 @@ def _make_bot_class(channel: "QQChannel") -> type:
         async def on_group_at_message_create(self, message: GroupMessage):
             await channel._on_message(message)
 
-    return _Bot
+    return _Hub
 
 
 class QQChannel(BaseChannel):
@@ -92,7 +92,7 @@ class QQChannel(BaseChannel):
         self._client = None
         self._http: Optional[httpx.AsyncClient] = None
         self._processed_ids: OrderedDict[str, None] = OrderedDict()
-        self._bot_task: Optional[asyncio.Task] = None
+        self._hub_task: Optional[asyncio.Task] = None
         # 被动回复上下文缓存：chat_id -> {msg_id, event_id, is_group, timestamp}
         self._reply_context: OrderedDict[str, dict] = OrderedDict()
         self._msg_seq = 1
@@ -118,39 +118,39 @@ class QQChannel(BaseChannel):
         self._running = True
         self._http = httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=15.0))
 
-        bot_cls = _make_bot_class(self)
-        if not bot_cls:
-            logger.error("Failed to create QQ bot class")
+        hub_cls = _make_hub_class(self)
+        if not hub_cls:
+            logger.error("Failed to create QQ hub class")
             return
 
-        self._client = bot_cls()
-        self._bot_task = asyncio.create_task(self._run_bot())
-        logger.info("QQ bot started (private + group)")
+        self._client = hub_cls()
+        self._hub_task = asyncio.create_task(self._run_hub())
+        logger.info("QQ hub started (private + group)")
 
-    async def _run_bot(self) -> None:
-        """运行 Bot 连接，断开后直接退出，由 manager 监督负责重连。"""
+    async def _run_hub(self) -> None:
+        """运行 Hub 连接，断开后直接退出，由 manager 监督负责重连。"""
         try:
             await self._client.start(
                 appid=self.config.app_id, secret=self.config.secret
             )
         except Exception as e:
-            logger.warning(f"QQ bot connection exited: {e}")
+            logger.warning(f"QQ hub connection exited: {e}")
         finally:
             self._running = False
 
     async def stop(self) -> None:
         """停止 QQ 机器人。"""
         self._running = False
-        if self._bot_task:
-            self._bot_task.cancel()
+        if self._hub_task:
+            self._hub_task.cancel()
             try:
-                await self._bot_task
+                await self._hub_task
             except asyncio.CancelledError:
                 pass
         if self._http:
             await self._http.aclose()
             self._http = None
-        logger.info("QQ bot stopped")
+        logger.info("QQ hub stopped")
 
     # ------------------------------------------------------------------
     # 入站消息处理
@@ -590,7 +590,7 @@ class QQChannel(BaseChannel):
         return self._msg_seq
 
     async def _get_access_token(self) -> Optional[str]:
-        """获取 QQ Bot access token。"""
+        """获取 QQ Hub access token。"""
         if self._access_token and time.time() < self._token_expiry:
             return self._access_token
         if not self._http:
@@ -782,7 +782,7 @@ class QQChannel(BaseChannel):
 
             intents = botpy.Intents(direct_message=True, public_messages=True)
 
-            class _TestBot(botpy.Client):
+            class _TestHub(botpy.Client):
                 def __init__(self):
                     super().__init__(intents=intents)
                     self.auth_success = False
@@ -791,19 +791,19 @@ class QQChannel(BaseChannel):
                     self.auth_success = True
                     await self.close()
 
-            test_bot = _TestBot()
+            test_hub = _TestHub()
             try:
                 task = asyncio.create_task(
-                    test_bot.start(appid=self.config.app_id, secret=self.config.secret)
+                    test_hub.start(appid=self.config.app_id, secret=self.config.secret)
                 )
                 await asyncio.wait_for(task, timeout=5.0)
                 return {
                     "success": True,
                     "message": "QQ credentials verified",
-                    "bot_info": {"app_id": self.config.app_id[:8] + "...", "status": "verified"},
+                    "hub_info": {"app_id": self.config.app_id[:8] + "...", "status": "verified"},
                 }
             except asyncio.TimeoutError:
-                if test_bot.auth_success:
+                if test_hub.auth_success:
                     return {"success": True, "message": "QQ credentials verified"}
                 return {"success": False, "message": "Connection timeout"}
             except Exception as e:
@@ -815,8 +815,8 @@ class QQChannel(BaseChannel):
                 return {"success": False, "message": f"Auth failed: {e}"}
             finally:
                 try:
-                    if hasattr(test_bot, "close"):
-                        await test_bot.close()
+                    if hasattr(test_hub, "close"):
+                        await test_hub.close()
                 except Exception:
                     pass
 

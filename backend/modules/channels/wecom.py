@@ -37,14 +37,14 @@ except ImportError:
 
 # 长连接命令常量
 class LongConnCmd:
-    SUBSCRIBE = "aibot_subscribe"
+    SUBSCRIBE = "aihub_subscribe"
     PING = "ping"
-    MSG_CALLBACK = "aibot_msg_callback"
-    EVENT_CALLBACK = "aibot_event_callback"
-    RESPOND_WELCOME_MSG = "aibot_respond_welcome_msg"
-    RESPOND_MSG = "aibot_respond_msg"
-    RESPOND_UPDATE_MSG = "aibot_respond_update_msg"
-    SEND_MSG = "aibot_send_msg"
+    MSG_CALLBACK = "aihub_msg_callback"
+    EVENT_CALLBACK = "aihub_event_callback"
+    RESPOND_WELCOME_MSG = "aihub_respond_welcome_msg"
+    RESPOND_MSG = "aihub_respond_msg"
+    RESPOND_UPDATE_MSG = "aihub_respond_update_msg"
+    SEND_MSG = "aihub_send_msg"
 
 # 长连接错误类
 class LongConnError(Exception):
@@ -72,7 +72,7 @@ class StreamState:
     reasoning_text: str = ""
     progress_lines: List[str] = field(default_factory=list)
     last_send_time: float = 0
-    message_count: int = 0
+    message_ease: int = 0
     finished: bool = False
     request_id: str = ""
 
@@ -269,17 +269,17 @@ REPLY_MEDIA_DIRECTIVE_PATTERN = re.compile(
 )
 
 
-class LongConnBot:
+class LongConnHub:
     """企业微信长连接机器人"""
     
-    def __init__(self, bot_id: str, secret: str, handler: Optional[Callable] = None, 
+    def __init__(self, hub_id: str, secret: str, handler: Optional[Callable] = None, 
                  websocket_url: str = "wss://openws.work.weixin.qq.com"):
-        if not bot_id:
-            raise ValueError("bot_id is required")
+        if not hub_id:
+            raise ValueError("hub_id is required")
         if not secret:
             raise ValueError("secret is required")
             
-        self.bot_id = bot_id
+        self.hub_id = hub_id
         self.secret = secret
         self.handler = handler
         
@@ -333,7 +333,7 @@ class LongConnBot:
             self.stream_states.pop(message_id, None)
     def can_send_intermediate(self, state: StreamState) -> bool:
         """检查是否可以发送中间消息"""
-        return state.message_count < self.max_intermediate_messages
+        return state.message_ease < self.max_intermediate_messages
     
     def should_throttle_update(self, state: StreamState) -> bool:
         """检查是否应该节流更新"""
@@ -385,13 +385,13 @@ class LongConnBot:
                 reply_body,
             )
             logger.info(
-                f"[LongConnBot] Stream reply acked finish={finish} "
+                f"[LongConnHub] Stream reply acked finish={finish} "
                 f"msg_items={len(msg_items or [])} err_code={response.err_code} err_msg={response.err_msg}"
             )
         else:
             await self._write_json(conn, request.to_dict())
             logger.debug(
-                f"[LongConnBot] → Stream reply sent cmd={request.cmd} finish={finish} "
+                f"[LongConnHub] → Stream reply sent cmd={request.cmd} finish={finish} "
                 f"msg_items={len(msg_items or [])}: {normalized_text[:50]}..."
             )
     
@@ -400,7 +400,7 @@ class LongConnBot:
         try:
             await self.send_stream_reply(frame, stream_id, self.thinking_message, finish=False)
         except Exception as e:
-            logger.error(f"[LongConnBot] Failed to send thinking reply: {e}")
+            logger.error(f"[LongConnHub] Failed to send thinking reply: {e}")
 
     @staticmethod
     def _detect_reply_image_format(image_bytes: bytes) -> Optional[str]:
@@ -446,30 +446,30 @@ class LongConnBot:
 
             if len(msg_items) >= MAX_REPLY_MSG_ITEMS:
                 logger.warning(
-                    f"[LongConnBot] Reply image count exceeds {MAX_REPLY_MSG_ITEMS}, remaining images skipped"
+                    f"[LongConnHub] Reply image ease exceeds {MAX_REPLY_MSG_ITEMS}, remaining images skipped"
                 )
                 break
 
             path = Path(normalized_path)
             if not path.is_file():
-                logger.warning(f"[LongConnBot] Reply image not found: {normalized_path}")
+                logger.warning(f"[LongConnHub] Reply image not found: {normalized_path}")
                 continue
 
             image_bytes = path.read_bytes()
             if len(image_bytes) > MAX_REPLY_IMAGE_BYTES:
-                logger.warning(f"[LongConnBot] Reply image too large ({len(image_bytes)} bytes): {normalized_path}")
+                logger.warning(f"[LongConnHub] Reply image too large ({len(image_bytes)} bytes): {normalized_path}")
                 continue
 
             image_format = self._detect_reply_image_format(image_bytes)
             if not image_format:
                 logger.warning(
-                    f"[LongConnBot] Reply media format is not supported by WeCom passive reply: {normalized_path}"
+                    f"[LongConnHub] Reply media format is not supported by WeCom passive reply: {normalized_path}"
                 )
                 continue
 
             md5_value = hashlib.md5(image_bytes).hexdigest()
             logger.info(
-                f"[LongConnBot] Reply image prepared path={normalized_path} format={image_format} "
+                f"[LongConnHub] Reply image prepared path={normalized_path} format={image_format} "
                 f"bytes={len(image_bytes)} md5={md5_value}"
             )
             msg_items.append(
@@ -510,7 +510,7 @@ class LongConnBot:
             return
             
         self.running = True
-        logger.info(f"[LongConnBot] Starting bot {self.bot_id[:12]}...")
+        logger.info(f"[LongConnHub] Starting hub {self.hub_id[:12]}...")
         
         try:
             while self.running and not self.closed_event.is_set():
@@ -522,10 +522,10 @@ class LongConnBot:
                     await self._run_session(ctx)
                     break  # 正常退出
                 except LongConnPermanentError as e:
-                    logger.error(f"[LongConnBot] Permanent error: {e}")
+                    logger.error(f"[LongConnHub] Permanent error: {e}")
                     raise e
                 except Exception as e:
-                    logger.warning(f"[LongConnBot] Session error: {e}, reconnecting in {self.reconnect_interval}s...")
+                    logger.warning(f"[LongConnHub] Session error: {e}, reconnecting in {self.reconnect_interval}s...")
                     
                     # 等待重连间隔
                     try:
@@ -551,14 +551,14 @@ class LongConnBot:
         try:
             # 设置当前连接
             self._set_conn(conn)
-            logger.info(f"[LongConnBot] WebSocket connected")
+            logger.info(f"[LongConnHub] WebSocket connected")
             
             # 启动读循环
             read_task = asyncio.create_task(self._read_loop(conn))
             
             # 发送订阅命令
             await self._subscribe()
-            logger.success(f"[LongConnBot] Subscribed successfully")
+            logger.success(f"[LongConnHub] Subscribed successfully")
             
             # 启动心跳循环
             ping_task = asyncio.create_task(self._ping_loop(ctx))
@@ -591,14 +591,14 @@ class LongConnBot:
                     except (asyncio.CancelledError, websockets.exceptions.ConnectionClosed, websockets.exceptions.ConnectionClosedError):
                         pass
                     except Exception as e:
-                        logger.debug(f"[LongConnBot] Background task cleanup error: {e}")
+                        logger.debug(f"[LongConnHub] Background task cleanup error: {e}")
             self._release_conn(conn, Exception("session closed"))
     
     async def _subscribe(self) -> None:
         """发送订阅命令"""
         request_id = self.generate_request_id()
         body = {
-            "bot_id": self.bot_id,
+            "hub_id": self.hub_id,
             "secret": self.secret
         }
         
@@ -611,18 +611,18 @@ class LongConnBot:
                 await self._handle_raw_message(message)
         except websockets.exceptions.ConnectionClosed as e:
             if self.running and not self.closed_event.is_set():
-                logger.info(f"[LongConnBot] WebSocket closed: {e.code} {e.reason}")
+                logger.info(f"[LongConnHub] WebSocket closed: {e.code} {e.reason}")
             else:
-                logger.debug(f"[LongConnBot] WebSocket closed during shutdown: {e.code}")
+                logger.debug(f"[LongConnHub] WebSocket closed during shutdown: {e.code}")
             raise
         except asyncio.CancelledError:
-            logger.debug("[LongConnBot] Read loop cancelled")
+            logger.debug("[LongConnHub] Read loop cancelled")
             raise
         except Exception as e:
             if self.running:
-                logger.error(f"[LongConnBot] Read loop error: {e}")
+                logger.error(f"[LongConnHub] Read loop error: {e}")
             else:
-                logger.debug(f"[LongConnBot] Read loop error during shutdown: {e}")
+                logger.debug(f"[LongConnHub] Read loop error during shutdown: {e}")
             raise
     
     async def _ping_loop(self, ctx: Optional[asyncio.Event] = None) -> None:
@@ -636,7 +636,7 @@ class LongConnBot:
                 try:
                     await asyncio.sleep(self.ping_interval)
                 except asyncio.CancelledError:
-                    logger.debug("[LongConnBot] Ping loop cancelled during sleep")
+                    logger.debug("[LongConnHub] Ping loop cancelled during sleep")
                     break
                 
                 # 再次检查状态
@@ -647,22 +647,22 @@ class LongConnBot:
                 try:
                     request_id = self.generate_request_id()
                     await self._send_request_and_wait(LongConnCmd.PING, request_id, None)
-                    logger.debug(f"[LongConnBot] Ping sent")
+                    logger.debug(f"[LongConnHub] Ping sent")
                 except (websockets.exceptions.ConnectionClosed, asyncio.CancelledError):
-                    logger.debug("[LongConnBot] Ping failed, connection closed")
+                    logger.debug("[LongConnHub] Ping failed, connection closed")
                     break
                 except Exception as e:
                     if self.running:
-                        logger.warning(f"[LongConnBot] Ping failed: {e}")
+                        logger.warning(f"[LongConnHub] Ping failed: {e}")
                     break
                 
         except asyncio.CancelledError:
-            logger.debug("[LongConnBot] Ping loop cancelled")
+            logger.debug("[LongConnHub] Ping loop cancelled")
         except Exception as e:
             if self.running and not self.closed_event.is_set():
-                logger.error(f"[LongConnBot] Ping loop error: {e}")
+                logger.error(f"[LongConnHub] Ping loop error: {e}")
             else:
-                logger.debug(f"[LongConnBot] Ping loop error during shutdown: {e}")
+                logger.debug(f"[LongConnHub] Ping loop error during shutdown: {e}")
     async def _handle_raw_message(self, raw_message: str) -> None:
         """处理原始消息"""
         try:
@@ -675,7 +675,7 @@ class LongConnBot:
                 err_msg=data.get("errmsg", "")
             )
             
-            logger.debug(f"[LongConnBot] Received frame: cmd={frame.cmd}")
+            logger.debug(f"[LongConnHub] Received frame: cmd={frame.cmd}")
             
             # 处理命令响应
             if frame.has_ack_result():
@@ -688,9 +688,9 @@ class LongConnBot:
                 await self._handle_callback(frame)
                 
         except json.JSONDecodeError as e:
-            logger.warning(f"[LongConnBot] Failed to parse message: {e}")
+            logger.warning(f"[LongConnHub] Failed to parse message: {e}")
         except Exception as e:
-            logger.error(f"[LongConnBot] Error handling message: {e}")
+            logger.error(f"[LongConnHub] Error handling message: {e}")
     
     async def _handle_callback(self, frame: LongConnFrame) -> None:
         """处理回调消息"""
@@ -704,7 +704,7 @@ class LongConnBot:
             elif frame.cmd == LongConnCmd.EVENT_CALLBACK:
                 await self._handle_event_callback(frame)
         except Exception as e:
-            logger.error(f"[LongConnBot] Callback handler error: {e}")
+            logger.error(f"[LongConnHub] Callback handler error: {e}")
     
     async def _handle_message_callback(self, frame: LongConnFrame) -> None:
         """处理消息回调"""
@@ -738,7 +738,7 @@ class LongConnBot:
             return
 
         preview = content or f"[{msg_type}]"
-        logger.info(f"[LongConnBot] ← Message from {sender_id}: {preview[:50]}...")
+        logger.info(f"[LongConnHub] ← Message from {sender_id}: {preview[:50]}...")
         
         # 初始化流式状态
         stream_id = self.generate_request_id()
@@ -796,7 +796,7 @@ class LongConnBot:
                         finish=False,
                     )
                     state.last_send_time = time.time() * 1000
-                    state.message_count += 1
+                    state.message_ease += 1
 
                 async def tool_event_handler(event_type: str, payload: Dict[str, Any]) -> None:
                     line = build_tool_progress_line(event_type, payload or {})
@@ -820,7 +820,7 @@ class LongConnBot:
                     """流式处理器：累积文本并发送到企业微信"""
                     state = self.get_stream_state(message_id)
                     if not state:
-                        logger.warning(f"[LongConnBot] Stream state not found for message {message_id}")
+                        logger.warning(f"[LongConnHub] Stream state not found for message {message_id}")
                         return
                     
                     # 累积文本
@@ -829,7 +829,7 @@ class LongConnBot:
                     else:
                         state.accumulated_text += text_chunk
                     
-                    logger.debug(f"[LongConnBot] Stream: chunk={len(text_chunk)}, final={is_final}, total={len(state.accumulated_text)}")
+                    logger.debug(f"[LongConnHub] Stream: chunk={len(text_chunk)}, final={is_final}, total={len(state.accumulated_text)}")
                     
                     # 最终消息：发送完整内容
                     if is_final:
@@ -843,7 +843,7 @@ class LongConnBot:
                             content_to_send = "处理完成。"
 
                         logger.info(
-                            f"[LongConnBot] Final reply: {len(content_to_send)} chars, "
+                            f"[LongConnHub] Final reply: {len(content_to_send)} chars, "
                             f"reply_images={len(msg_items)}"
                         )
                         await self.send_stream_reply(
@@ -879,7 +879,7 @@ class LongConnBot:
                         finish=False,
                     )
                     state.last_send_time = time.time() * 1000
-                    state.message_count += 1
+                    state.message_ease += 1
                 
                 # 通过 metadata 传递流式处理器
                 metadata['_stream_handler'] = stream_handler
@@ -889,7 +889,7 @@ class LongConnBot:
                 await self.handler(sender_id, chat_id, content, metadata)
                 
             except Exception as e:
-                logger.error(f"[LongConnBot] Handler error: {e}")
+                logger.error(f"[LongConnHub] Handler error: {e}")
                 state = self.get_stream_state(message_id)
                 if state:
                     await self.send_stream_reply(
@@ -905,7 +905,7 @@ class LongConnBot:
             return
             
         event_type = frame.body.get("event", {}).get("event_type", "")
-        logger.info(f"[LongConnBot] Event: {event_type}")
+        logger.info(f"[LongConnHub] Event: {event_type}")
         
         # 处理进入聊天事件
         if event_type == "enter_chat":
@@ -929,10 +929,10 @@ class LongConnBot:
             )
             
             await self._write_json(conn, request.to_dict())
-            logger.debug(f"[LongConnBot] → Callback command sent: {command}")
+            logger.debug(f"[LongConnHub] → Callback command sent: {command}")
             
         except Exception as e:
-            logger.error(f"[LongConnBot] Failed to send callback command {command}: {e}")
+            logger.error(f"[LongConnHub] Failed to send callback command {command}: {e}")
             raise
     
     async def _send_request_and_wait(self, command: str, request_id: str, body: Any) -> LongConnResponse:
@@ -1019,7 +1019,7 @@ class LongConnBot:
                 try:
                     future.set_exception(error)
                 except Exception as e:
-                    logger.debug(f"[LongConnBot] Failed to set exception for request {request_id}: {e}")
+                    logger.debug(f"[LongConnHub] Failed to set exception for request {request_id}: {e}")
     
     def _set_conn(self, conn: websockets.WebSocketClientProtocol) -> None:
         """设置当前连接"""
@@ -1057,9 +1057,9 @@ class LongConnBot:
         
         try:
             await self._send_request_and_wait(LongConnCmd.SEND_MSG, request_id, body)
-            logger.debug(f"[LongConnBot] → Sent markdown to {chat_id}: {content[:50]}...")
+            logger.debug(f"[LongConnHub] → Sent markdown to {chat_id}: {content[:50]}...")
         except Exception as e:
-            logger.error(f"[LongConnBot] Failed to send markdown: {e}")
+            logger.error(f"[LongConnHub] Failed to send markdown: {e}")
             raise
     
     async def send_text(self, chat_id: str, content: str) -> None:
@@ -1076,24 +1076,24 @@ class LongConnBot:
         
         try:
             await self._send_request_and_wait(LongConnCmd.SEND_MSG, request_id, body)
-            logger.debug(f"[LongConnBot] → Sent text to {chat_id}: {content[:50]}...")
+            logger.debug(f"[LongConnHub] → Sent text to {chat_id}: {content[:50]}...")
         except Exception as e:
-            logger.error(f"[LongConnBot] Failed to send text: {e}")
+            logger.error(f"[LongConnHub] Failed to send text: {e}")
             raise
     
     async def close(self) -> None:
         """关闭长连接机器人"""
         with self.close_once:
             if self.closed_event.is_set():
-                logger.debug("[LongConnBot] Already closed")
+                logger.debug("[LongConnHub] Already closed")
                 return
             self.closed_event.set()
         
-        logger.debug("[LongConnBot] Closing bot...")
+        logger.debug("[LongConnHub] Closing hub...")
         self.running = False
         
         # 先清理待处理的请求，避免在关闭时继续发送
-        self._fail_all_pending(LongConnError("Bot closed"))
+        self._fail_all_pending(LongConnError("Hub closed"))
         
         # 关闭 WebSocket 连接
         conn = self._current_conn()
@@ -1102,9 +1102,9 @@ class LongConnBot:
                 # 使用短超时，避免阻塞
                 close_task = asyncio.create_task(conn.close())
                 await asyncio.wait_for(close_task, timeout=1.0)
-                logger.debug("[LongConnBot] WebSocket closed gracefully")
+                logger.debug("[LongConnHub] WebSocket closed gracefully")
             except asyncio.TimeoutError:
-                logger.debug("[LongConnBot] WebSocket close timeout, forcing close")
+                logger.debug("[LongConnHub] WebSocket close timeout, forcing close")
                 # 强制关闭
                 try:
                     if hasattr(conn, 'transport') and conn.transport:
@@ -1112,9 +1112,9 @@ class LongConnBot:
                 except Exception:
                     pass
             except Exception as e:
-                logger.debug(f"[LongConnBot] Error closing WebSocket: {e}")
+                logger.debug(f"[LongConnHub] Error closing WebSocket: {e}")
         
-        logger.info(f"[LongConnBot] Bot closed")
+        logger.info(f"[LongConnHub] Hub closed")
     
     async def _cleanup(self) -> None:
         """清理资源"""
@@ -1128,12 +1128,12 @@ class WeComChannel(BaseChannel):
     
     def __init__(self, config: Any):
         super().__init__(config)
-        self.bot_id = getattr(config, "bot_id", "")
+        self.hub_id = getattr(config, "hub_id", "")
         self.secret = getattr(config, "secret", "")
         self.enabled = getattr(config, "enabled", True)
         self.websocket_url = getattr(config, "websocket_url", "wss://openws.work.weixin.qq.com")
         
-        self.bot: Optional[LongConnBot] = None
+        self.hub: Optional[LongConnHub] = None
         self.start_task: Optional[asyncio.Task] = None
         self.stop_event = asyncio.Event()
         self._http: Optional[httpx.AsyncClient] = None
@@ -1144,8 +1144,8 @@ class WeComChannel(BaseChannel):
             logger.error("websockets library not installed. Run: pip install websockets")
             return
             
-        if not self.bot_id or not self.secret:
-            logger.error("[WeCom] Missing bot_id or secret")
+        if not self.hub_id or not self.secret:
+            logger.error("[WeCom] Missing hub_id or secret")
             return
         
         if not self.enabled:
@@ -1157,15 +1157,15 @@ class WeComChannel(BaseChannel):
         logger.info(f"[WeCom] Starting channel...")
         
         # 创建长连接机器人
-        self.bot = LongConnBot(
-            bot_id=self.bot_id, 
+        self.hub = LongConnHub(
+            hub_id=self.hub_id, 
             secret=self.secret, 
             handler=self._handle_message_wrapper,
             websocket_url=self.websocket_url
         )
         
         # 启动机器人
-        self.start_task = asyncio.create_task(self.bot.start(self.stop_event))
+        self.start_task = asyncio.create_task(self.hub.start(self.stop_event))
         
         try:
             await self.start_task
@@ -1206,7 +1206,7 @@ class WeComChannel(BaseChannel):
         msg: OutboundMessage,
         text: str,
     ) -> bool:
-        if not self.bot:
+        if not self.hub:
             return False
 
         metadata = msg.metadata or {}
@@ -1216,15 +1216,15 @@ class WeComChannel(BaseChannel):
         if not message_id or not req_id:
             return False
 
-        state = self.bot.get_stream_state(message_id)
+        state = self.hub.get_stream_state(message_id)
         if not state or state.finished:
             return False
 
-        content_to_send, msg_items = self.bot.prepare_reply_payload(text, metadata)
+        content_to_send, msg_items = self.hub.prepare_reply_payload(text, metadata)
         if not content_to_send and not msg_items:
             return False
 
-        await self.bot.send_stream_reply(
+        await self.hub.send_stream_reply(
             LongConnFrame(headers=dict(frame_headers)),
             state.stream_id,
             content_to_send,
@@ -1232,14 +1232,14 @@ class WeComChannel(BaseChannel):
             msg_items=msg_items or None,
         )
         state.finished = True
-        self.bot.delete_stream_state(message_id)
+        self.hub.delete_stream_state(message_id)
         logger.debug(f"[WeCom] Reused passive stream for outbound reply: {message_id}")
         return True
     
     async def send(self, msg: OutboundMessage) -> None:
         """发送消息"""
-        if not self.bot:
-            logger.warning("[WeCom] Bot not initialized")
+        if not self.hub:
+            logger.warning("[WeCom] Hub not initialized")
             return
         
         try:
@@ -1252,7 +1252,7 @@ class WeComChannel(BaseChannel):
             if text:
                 reused_stream = await self._maybe_send_via_active_stream(msg, text)
                 if not reused_stream:
-                    await self.bot.send_markdown(msg.chat_id, text)
+                    await self.hub.send_markdown(msg.chat_id, text)
             logger.debug(f"[WeCom] → Sent to {msg.chat_id}")
         except Exception as e:
             logger.error(f"[WeCom] Failed to send message: {e}")
@@ -1267,14 +1267,14 @@ class WeComChannel(BaseChannel):
         self._running = False
         self.stop_event.set()
         
-        # 先关闭 bot
-        if self.bot:
+        # 先关闭 hub
+        if self.hub:
             try:
-                await asyncio.wait_for(self.bot.close(), timeout=2.0)
+                await asyncio.wait_for(self.hub.close(), timeout=2.0)
             except asyncio.TimeoutError:
-                logger.warning("[WeCom] Bot close timeout")
+                logger.warning("[WeCom] Hub close timeout")
             except Exception as e:
-                logger.debug(f"[WeCom] Error closing bot: {e}")
+                logger.debug(f"[WeCom] Error closing hub: {e}")
         
         # 再取消启动任务
         if self.start_task and not self.start_task.done():
@@ -1376,7 +1376,7 @@ class WeComChannel(BaseChannel):
         message_id: Optional[str],
         filename: Optional[str] = None,
     ) -> Optional[str]:
-        """下载并解密企业微信 bot-ws 附件。"""
+        """下载并解密企业微信 hub-ws 附件。"""
         if not self._http:
             return None
 
@@ -1406,20 +1406,20 @@ class WeComChannel(BaseChannel):
         if not WEBSOCKETS_AVAILABLE:
             return {"success": False, "message": "websockets library not installed"}
             
-        if not self.bot_id or not self.secret:
-            return {"success": False, "message": "Bot ID or Secret not configured"}
+        if not self.hub_id or not self.secret:
+            return {"success": False, "message": "Hub ID or Secret not configured"}
         
-        # 验证 Bot ID 格式
-        if len(self.bot_id) < 8:
-            return {"success": False, "message": "Invalid Bot ID format - Bot ID should be at least 8 characters"}
+        # 验证 Hub ID 格式
+        if len(self.hub_id) < 8:
+            return {"success": False, "message": "Invalid Hub ID format - Hub ID should be at least 8 characters"}
         
         # 验证 Secret 格式
         if len(self.secret) < 16:
             return {"success": False, "message": "Invalid Secret format - Secret should be at least 16 characters"}
         
-        # 验证 Bot ID 格式（企业微信 Bot ID 通常是字母数字组合）
-        if not all(c.isalnum() or c in '-_' for c in self.bot_id):
-            return {"success": False, "message": "Invalid Bot ID format - should contain only letters, numbers, hyphens and underscores"}
+        # 验证 Hub ID 格式（企业微信 Hub ID 通常是字母数字组合）
+        if not all(c.isalnum() or c in '-_' for c in self.hub_id):
+            return {"success": False, "message": "Invalid Hub ID format - should contain only letters, numbers, hyphens and underscores"}
         
         # 验证 Secret 格式（通常是字母数字组合）
         if not all(c.isalnum() or c in '-_' for c in self.secret):
@@ -1438,14 +1438,14 @@ class WeComChannel(BaseChannel):
             # 生成请求ID
             request_id = f"test_{int(time.time() * 1000)}"
             
-            # 构建订阅命令（企业微信使用 aibot_subscribe 进行认证）
+            # 构建订阅命令（企业微信使用 aihub_subscribe 进行认证）
             subscribe_message = {
-                "cmd": "aibot_subscribe",
+                "cmd": "aihub_subscribe",
                 "headers": {
                     "req_id": request_id
                 },
                 "body": {
-                    "bot_id": self.bot_id,
+                    "hub_id": self.hub_id,
                     "secret": self.secret
                 }
             }
@@ -1481,13 +1481,13 @@ class WeComChannel(BaseChannel):
                     err_msg = response_data.get("err_msg", response_data.get("errmsg", ""))
                     
                     # 如果响应中没有 err_code，检查是否有其他成功标识
-                    if err_code == -1 and response_data.get("cmd") == "aibot_subscribe":
+                    if err_code == -1 and response_data.get("cmd") == "aihub_subscribe":
                         # 可能是成功响应但没有明确的 err_code
                         return {
                             "success": True,
                             "message": "WeCom credentials verified successfully - connection test passed",
-                            "bot_info": {
-                                "bot_id": self.bot_id[:12] + "...",
+                            "hub_info": {
+                                "hub_id": self.hub_id[:12] + "...",
                                 "ws_url": self.websocket_url,
                                 "status": "credentials_verified",
                                 "note": "Successfully authenticated with WeCom API"
@@ -1498,8 +1498,8 @@ class WeComChannel(BaseChannel):
                         return {
                             "success": True,
                             "message": "WeCom credentials verified successfully - connection test passed",
-                            "bot_info": {
-                                "bot_id": self.bot_id[:12] + "...",
+                            "hub_info": {
+                                "hub_id": self.hub_id[:12] + "...",
                                 "ws_url": self.websocket_url,
                                 "status": "credentials_verified",
                                 "note": "Successfully authenticated with WeCom API"
@@ -1508,22 +1508,22 @@ class WeComChannel(BaseChannel):
                     elif err_code == 40001:
                         return {
                             "success": False,
-                            "message": "Invalid Bot ID or Secret - authentication failed (error code: 40001)"
+                            "message": "Invalid Hub ID or Secret - authentication failed (error code: 40001)"
                         }
                     elif err_code == 40014:
                         return {
                             "success": False,
-                            "message": "Invalid Bot ID or Secret - bot not found or disabled (error code: 40014)"
+                            "message": "Invalid Hub ID or Secret - hub not found or disabled (error code: 40014)"
                         }
                     elif err_code == 93019:
                         return {
                             "success": False,
-                            "message": "Invalid Bot ID - bot not found or incorrect format (error code: 93019)"
+                            "message": "Invalid Hub ID - hub not found or incorrect format (error code: 93019)"
                         }
                     else:
                         return {
                             "success": False,
-                            "message": f"Invalid Bot ID or Secret - credentials rejected by WeCom: {err_msg} (code: {err_code})"
+                            "message": f"Invalid Hub ID or Secret - credentials rejected by WeCom: {err_msg} (code: {err_code})"
                         }
                 finally:
                     # 确保关闭 websocket 连接
@@ -1545,7 +1545,7 @@ class WeComChannel(BaseChannel):
             except (websockets.exceptions.ConnectionClosed, websockets.exceptions.ConnectionClosedError) as e:
                 return {
                     "success": False,
-                    "message": f"Connection closed by server - check your Bot ID and Secret (code: {e.code if hasattr(e, 'code') else 'unknown'})"
+                    "message": f"Connection closed by server - check your Hub ID and Secret (code: {e.code if hasattr(e, 'code') else 'unknown'})"
                 }
             except json.JSONDecodeError:
                 return {

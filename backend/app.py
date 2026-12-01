@@ -171,7 +171,7 @@ async def lifespan(app: FastAPI):
     from backend.modules.auth.router import get_password_hash as get_auth_password_hash
 
     # 初始化数据库和配置
-    logger.info("Starting EaseBot backend...")
+    logger.info("Starting EaseHub backend...")
     app.state.background_tasks = []
     await init_db()
     logger.info("Database initialized")
@@ -355,12 +355,12 @@ async def lifespan(app: FastAPI):
         job_id: str,
         message: str,
         channel: str,
-        account_id: str,
+        acease_id: str,
         chat_id: str,
         deliver_response: bool,
     ) -> str:
         return await cron_executor.execute(
-            job_id, message, channel, account_id, chat_id, deliver_response
+            job_id, message, channel, acease_id, chat_id, deliver_response
         )
 
     logger.info("Creating cron scheduler...")
@@ -412,8 +412,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="EaseBot Desktop API",
-    description="EaseBot backend API",
+    title="EaseHub Desktop API",
+    description="EaseHub backend API",
     version=APP_VERSION,
     lifespan=lifespan,
     docs_url=None,

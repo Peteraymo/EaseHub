@@ -1,4 +1,4 @@
-"""WorkflowEngine：EaseBot的多智能体编排引擎。
+"""WorkflowEngine：EaseHub的多智能体编排引擎。
 
 执行模式：
   pipeline - 顺序执行（上下文传递）

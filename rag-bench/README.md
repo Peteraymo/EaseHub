@@ -1,4 +1,4 @@
-# rag-bench — EaseBot Wiki RAG 评测台
+# rag-bench — EaseHub Wiki RAG 评测台
 
 > 单一事实来源：所有指标数字以 `results/` 下的存档为准；口径以 `eval_config.yaml` 为准（改指标/改 k 值/换数据集都在那里改，实验卡片引用其版本号）。
 
@@ -14,7 +14,7 @@ rag-bench/
 ├── data/                    # qrels（TREC）+ 落盘 runs（免重嵌重分析）
 ├── results/                 # 评测存档（每个 json/md 都对应一次可复现运行）
 └── scripts/
-    ├── fetch_corpus.py              # 抓取 easebot.cn/docs 全量 52 页
+    ├── fetch_corpus.py              # 抓取 easehub.cn/docs 全量 52 页
     ├── l1_eval.py                   # L1 检索评测：G1 BM25 / G2 纯向量 / G3 混合 / G4 混合+重排
     ├── run_crag_eval.py             # L2 端到端：v2 LLM judge（五分类）+ 拒答归因 + pairwise
     ├── run_g0.py / run_g1.py        # M0/M1 时期的文档级 vs 分块级对照（历史存档）
@@ -31,8 +31,8 @@ pip install -r requirements-eval.txt
 python3 scripts/fetch_corpus.py
 
 # 术语集：G1 基线 vs G4（混合+重排）
-export easeBOT_RAG_EMBEDDING_BASE_URL=... easeBOT_RAG_EMBEDDING_API_KEY=...
-export easeBOT_RAG_RERANK_BASE_URL=...     easeBOT_RAG_RERANK_API_KEY=...
+export easeHUB_RAG_EMBEDDING_BASE_URL=... easeHUB_RAG_EMBEDDING_API_KEY=...
+export easeHUB_RAG_RERANK_BASE_URL=...     easeHUB_RAG_RERANK_API_KEY=...
 python3 scripts/l1_eval.py --chunk-run G1 --rerank-run G4 --out results/l1-p2-rerank
 
 # 口语集：三档递进（G1/G3/G4）
@@ -49,7 +49,7 @@ python3 scripts/run_crag_eval.py --base-url ... --api-key ... \
     --out ../results/crag-detail-v2-<tag>-baseline.json
 
 # 对照运行（改检索配置后，pairwise 对照基线）
-EASEBOT_RAG_HYBRID=1 EASEBOT_RAG_RERANK=1 ... python3 scripts/run_crag_eval.py \
+EASEHUB_RAG_HYBRID=1 EASEHUB_RAG_RERANK=1 ... python3 scripts/run_crag_eval.py \
     --baseline-json ../results/crag-detail-v2-<tag>-baseline.json \
     --out ../results/crag-detail-v2-<tag>-new.json
 ```

@@ -11,7 +11,7 @@
     "body": {
       "status": "ok",
       "timestamp": "2026-11-20T11:15:55.989260+00:00",
-      "service": "EaseBot"
+      "service": "EaseHub"
     }
   },
   "/api/settings": {
@@ -34,7 +34,7 @@
       "thinking_enabled": true
     },
     "ai_name": "小E",
-    "provider_count": 22
+    "provider_ease": 22
   },
   "db": {
     "tables": [

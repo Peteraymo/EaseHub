@@ -28,7 +28,7 @@ class ExternalAgentProfile:
     env: Dict[str, str] = field(default_factory=dict)
     inherit_env: List[str] = field(default_factory=list)
     session_mode: str = "history"
-    history_message_count: int = 10
+    history_message_ease: int = 10
     timeout: Optional[int] = None
     success_exit_codes: List[int] = field(default_factory=lambda: [0])
 

@@ -47,10 +47,10 @@ def probe_runtime_env() -> None:
         skip("runtime_env", f"未就绪：{type(mod).__name__}: {mod}")
         return
 
-    prev = {k: os.environ.get(k) for k in ("EASEBOT_HOST", "EASEBOT_PORT")}
+    prev = {k: os.environ.get(k) for k in ("EASEHUB_HOST", "EASEHUB_PORT")}
 
     def setenv(host: str | None, port: str | None) -> None:
-        for key, val in (("EASEBOT_HOST", host), ("EASEBOT_PORT", port)):
+        for key, val in (("EASEHUB_HOST", host), ("EASEHUB_PORT", port)):
             if val is None:
                 os.environ.pop(key, None)
             else:
@@ -87,7 +87,7 @@ def probe_runtime_env() -> None:
                 mod.resolve_bind_address()
                 record(f"runtime_env/坏值-{label}", False, f"没有抛异常（raw={raw!r}）")
             except ValueError as exc:
-                has_name = "EASEBOT_PORT" in str(exc)
+                has_name = "EASEHUB_PORT" in str(exc)
                 record(f"runtime_env/坏值-{label}", has_name, f"{type(exc).__name__}: {exc}")
             except Exception as exc:  # noqa: BLE001
                 record(f"runtime_env/坏值-{label}", False, f"异常类型不对：{type(exc).__name__}: {exc}")
@@ -95,8 +95,8 @@ def probe_runtime_env() -> None:
         # f. apply_bind_env 会不会写回 os.environ（子进程要靠它继承）
         setenv(None, None)
         mod.apply_bind_env("127.0.0.1", 8231)
-        ok = os.environ.get("EASEBOT_HOST") == "127.0.0.1" and os.environ.get("EASEBOT_PORT") == "8231"
-        record("runtime_env/apply_bind_env 写回", ok, f"{os.environ.get('EASEBOT_HOST')}:{os.environ.get('EASEBOT_PORT')}")
+        ok = os.environ.get("EASEHUB_HOST") == "127.0.0.1" and os.environ.get("EASEHUB_PORT") == "8231"
+        record("runtime_env/apply_bind_env 写回", ok, f"{os.environ.get('EASEHUB_HOST')}:{os.environ.get('EASEHUB_PORT')}")
 
         # g. get_local_client_host 把通配地址换 localhost
         ok = mod.get_local_client_host("0.0.0.0") == "localhost" and mod.get_local_client_host("10.1.2.3") == "10.1.2.3"
@@ -124,11 +124,11 @@ def probe_logger() -> None:
         log_dir = DATA_DIR / "logs"
         files = sorted(p.name for p in log_dir.glob("*.log"))
         today = datetime.now().strftime("%Y-%m-%d")
-        expected = f"EaseBot_{today}.log"
+        expected = f"EaseHub_{today}.log"
         record("logger/日志文件落位", expected in files, f"{files}")
 
         # 文件名里若还有旧品牌，说明漏改
-        bad = [f for f in files if "countbot" in f.lower()]
+        bad = [f for f in files if "easehub" in f.lower()]
         record("logger/文件名无旧品牌", not bad, f"命中：{bad}")
 
         # 内容里要能找到 setup_logger 的收尾日志

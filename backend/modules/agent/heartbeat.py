@@ -31,7 +31,7 @@ class HeartbeatDispatch:
 
     session_id: str
     channel: str
-    account_id: str
+    acease_id: str
     chat_id: str
     today: str
     matched_time: int
@@ -137,7 +137,7 @@ class HeartbeatService:
         entry = {
             "scheduled_times": self._generate_random_times(today),
             "greeted_times": greeted_times,
-            "count": len(greeted_times),
+            "ease": len(greeted_times),
             "config_signature": self._build_config_signature(),
         }
         return entry
@@ -236,8 +236,8 @@ class HeartbeatService:
         else:
             greeted_times = list(today_entry.get("greeted_times") or [])
             normalized = False
-            if today_entry.get("count") != len(greeted_times):
-                today_entry["count"] = len(greeted_times)
+            if today_entry.get("ease") != len(greeted_times):
+                today_entry["ease"] = len(greeted_times)
                 normalized = True
             if not isinstance(today_entry.get("scheduled_times"), list):
                 today_entry["scheduled_times"] = []
@@ -257,7 +257,7 @@ class HeartbeatService:
 
         if scheduled_time not in state[today]["greeted_times"]:
             state[today]["greeted_times"].append(scheduled_time)
-            state[today]["count"] = len(state[today]["greeted_times"])
+            state[today]["ease"] = len(state[today]["greeted_times"])
 
         state[today]["config_signature"] = self._build_config_signature()
         self._prune_old_state(state)
@@ -278,7 +278,7 @@ class HeartbeatService:
         logger.info(
             "已刷新今日主动问候计划 | "
             f"日期={today} | 原因={reason or '配置变更'} | "
-            f"已成功发送={state[today]['count']} | "
+            f"已成功发送={state[today]['ease']} | "
             f"新时间点={[f'{t//60}:{t%60:02d}' for t in state[today]['scheduled_times']]}"
         )
         return True
@@ -294,7 +294,7 @@ class HeartbeatService:
         greeted_times = today_state["greeted_times"]
 
         # 检查是否已达到每日上限
-        if today_state["count"] >= self.max_greets_per_day:
+        if today_state["ease"] >= self.max_greets_per_day:
             return None
 
         # 找到当前时间最近且未问候过的计划时间点
@@ -311,7 +311,7 @@ class HeartbeatService:
         *,
         session_id: str,
         channel: str,
-        account_id: str,
+        acease_id: str,
         chat_id: str,
     ) -> Optional[HeartbeatDispatch]:
         """准备一次待投递的问候任务，但不提前记成功。
@@ -350,11 +350,11 @@ class HeartbeatService:
 
         # 4. 生成问候
         today_state = self._get_today_state(today)
-        greet_num = today_state["count"] + 1
+        greet_num = today_state["ease"] + 1
 
         logger.info(
             "主动问候命中触发条件 | "
-            f"会话={session_id} | 渠道={channel}:{account_id}:{chat_id} | "
+            f"会话={session_id} | 渠道={channel}:{acease_id}:{chat_id} | "
             f"空闲={idle_hours:.1f}h | 北京时间={now.strftime('%H:%M')} | "
             f"次数={greet_num}/{self.max_greets_per_day}"
         )
@@ -366,7 +366,7 @@ class HeartbeatService:
         return HeartbeatDispatch(
             session_id=session_id,
             channel=channel,
-            account_id=account_id,
+            acease_id=acease_id,
             chat_id=chat_id,
             today=today,
             matched_time=matched_time,
@@ -380,7 +380,7 @@ class HeartbeatService:
         self._mark_greeted(dispatch.today, dispatch.matched_time)
         logger.info(
             "主动问候已成功发送 | "
-            f"会话={dispatch.session_id} | 渠道={dispatch.channel}:{dispatch.account_id}:{dispatch.chat_id} | "
+            f"会话={dispatch.session_id} | 渠道={dispatch.channel}:{dispatch.acease_id}:{dispatch.chat_id} | "
             f"次数={dispatch.greet_num}/{self.max_greets_per_day} | 内容={dispatch.greeting[:80]}"
         )
 
@@ -502,8 +502,8 @@ async def ensure_heartbeat_job(db_session_factory, heartbeat_config=None):
             # 从配置中读取参数
             enabled = heartbeat_config.enabled if heartbeat_config else False
             channel = heartbeat_config.channel if heartbeat_config and heartbeat_config.channel else None
-            account_id = (
-                str(getattr(heartbeat_config, "account_id", "default") or "default")
+            acease_id = (
+                str(getattr(heartbeat_config, "acease_id", "default") or "default")
                 if heartbeat_config
                 else "default"
             )
@@ -519,8 +519,8 @@ async def ensure_heartbeat_job(db_session_factory, heartbeat_config=None):
                 if existing.channel != channel:
                     existing.channel = channel
                     changed = True
-                if existing.account_id != account_id:
-                    existing.account_id = account_id
+                if existing.acease_id != acease_id:
+                    existing.acease_id = acease_id
                     changed = True
                 if existing.chat_id != chat_id:
                     existing.chat_id = chat_id
@@ -553,7 +553,7 @@ async def ensure_heartbeat_job(db_session_factory, heartbeat_config=None):
                 message=HEARTBEAT_MESSAGE,
                 enabled=enabled,
                 channel=channel,
-                account_id=account_id,
+                acease_id=acease_id,
                 chat_id=chat_id,
                 deliver_response=True,
                 created_at=datetime.now(SHANGHAI_TZ).replace(tzinfo=None),

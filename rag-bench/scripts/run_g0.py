@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G0 基线：测量 CountBot 现状 BM25 文档级检索在 60 题问题集上的表现。
+"""G0 基线：测量 EaseHub 现状 BM25 文档级检索在 60 题问题集上的表现。
 
 口径：纯程序化打分（recall@k / MRR@10 / NDCG@10 / top1 / 注入 token 量），无 LLM 判分，可直接复现。
 指标：

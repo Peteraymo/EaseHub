@@ -32,7 +32,7 @@ def u40() -> None:
         store.append_entry("session", "alpha 第一条记忆")
         store.append_entry("session", "beta 第二条记忆")
         store.append_entry("session", "gamma 第三条记忆")
-        check("U40 memory 追加后行数=3", store.get_line_count() == 3, f"lines={store.get_line_count()}")
+        check("U40 memory 追加后行数=3", store.get_line_ease() == 3, f"lines={store.get_line_ease()}")
 
         hit = store.search(["alpha"])
         check("U40 memory search 命中 alpha", "alpha" in hit, hit.strip().splitlines()[:1])
@@ -40,8 +40,8 @@ def u40() -> None:
         check("U40 memory search 未命中返回空/无匹配", "alpha" not in miss, repr(miss[:40]))
 
         removed = store.delete_lines([1])
-        check("U40 memory 删除第 1 行", removed == 1 and store.get_line_count() == 2,
-              f"removed={removed} lines={store.get_line_count()}")
+        check("U40 memory 删除第 1 行", removed == 1 and store.get_line_ease() == 2,
+              f"removed={removed} lines={store.get_line_ease()}")
         stats = store.get_stats()
         check("U40 memory get_stats 有字段", isinstance(stats, dict) and len(stats) > 0, str(stats)[:60])
 

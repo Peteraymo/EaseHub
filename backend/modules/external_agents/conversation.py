@@ -31,7 +31,7 @@ def resolve_effective_session_mode(profile: ExternalAgentProfile) -> str:
     return mode
 
 
-def sanitize_history_message_count(value: int | None) -> int:
+def sanitize_history_message_ease(value: int | None) -> int:
     """限制历史消息条数，避免 prompt 失控。"""
     if value is None:
         return 10
@@ -41,7 +41,7 @@ def sanitize_history_message_count(value: int | None) -> int:
 def build_history_prompt(
     task: str,
     history_messages: Sequence[Mapping[str, str]] | None,
-    history_message_count: int,
+    history_message_ease: int,
 ) -> str:
     """把最近历史消息拼到当前任务里。"""
     current_task = str(task or "").strip()
@@ -64,7 +64,7 @@ def build_history_prompt(
     if not messages:
         return current_task
 
-    trimmed = messages[-sanitize_history_message_count(history_message_count):]
+    trimmed = messages[-sanitize_history_message_ease(history_message_ease):]
     lines = ["下面是最近对话历史，请结合上下文继续处理。", "", "最近历史："]
     for item in trimmed:
         role = {

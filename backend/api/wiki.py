@@ -80,7 +80,7 @@ class WikiAskResponse(BaseModel):
 class WikiStatsResponse(BaseModel):
     """Wiki 统计响应"""
     articles: int = Field(..., description="文章总数")
-    indexed_count: int = Field(..., description="已索引数")
+    indexed_ease: int = Field(..., description="已索引数")
     unique_terms: int = Field(..., description="唯一术语数")
 
 
@@ -199,8 +199,8 @@ async def get_wiki_stats() -> WikiStatsResponse:
         service = get_wiki_service()
         stats = service.get_stats()
         return WikiStatsResponse(
-            articles=stats["article_count"],
-            indexed_count=stats["indexed_count"],
+            articles=stats["article_ease"],
+            indexed_ease=stats["indexed_ease"],
             unique_terms=stats["unique_terms"],
         )
     except Exception as e:
@@ -227,7 +227,7 @@ async def export_wiki() -> Dict[str, Any]:
 
         return {
             "success": True,
-            "count": len(full_data),
+            "ease": len(full_data),
             "entries": full_data,
         }
     except Exception as e:
@@ -287,7 +287,7 @@ async def get_wiki_backlinks(slug: str) -> Dict[str, Any]:
             "slug": slug,
             "title": article["title"],
             "backlinks": backlinks,
-            "count": len(backlinks),
+            "ease": len(backlinks),
         }
     except HTTPException:
         raise

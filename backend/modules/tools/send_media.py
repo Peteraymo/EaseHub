@@ -44,7 +44,7 @@ _session_id_var: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
 )
 
 WECOM_REPLY_IMAGE_MAX_BYTES = 10 * 1024 * 1024
-WECOM_REPLY_IMAGE_MAX_COUNT = 10
+WECOM_REPLY_IMAGE_MAX_EASE = 10
 
 
 class SendMediaTool(Tool):
@@ -118,7 +118,7 @@ class SendMediaTool(Tool):
         
         会话名称格式:
         - 频道会话: {channel}:{chat_id}:{timestamp}
-        - 多机器人会话: {channel}:{account_id}:{chat_id}:{timestamp}
+        - 多机器人会话: {channel}:{acease_id}:{chat_id}:{timestamp}
         - 网页会话: New Chat 2026/2/12 19:02:11 (不支持)
         """
         if not self._current_session_id:
@@ -168,14 +168,14 @@ class SendMediaTool(Tool):
                         return None
 
                     metadata = {}
-                    account_id = None
+                    acease_id = None
                     if channel_context:
-                        account_id = str(channel_context.get("account_id") or "").strip() or None
+                        acease_id = str(channel_context.get("acease_id") or "").strip() or None
                     elif len(parts) >= 4:
-                        account_id = parts[1]
+                        acease_id = parts[1]
 
-                    if account_id:
-                        metadata["account_id"] = account_id
+                    if acease_id:
+                        metadata["acease_id"] = acease_id
 
                     if channel == "wecom":
                         if channel_context:
@@ -183,7 +183,7 @@ class SendMediaTool(Tool):
                         else:
                             metadata["wecom_session_context"] = {
                                 "channel": "wecom",
-                                "account_id": account_id or "default",
+                                "acease_id": acease_id or "default",
                                 "sender_id": chat_id,
                                 "chat_id": chat_id,
                                 "is_group": False,
@@ -194,7 +194,7 @@ class SendMediaTool(Tool):
 
                     logger.info(
                         f"Parsed session '{session.name}' -> "
-                        f"channel='{channel}', account_id='{account_id}', chat_id='{chat_id}'"
+                        f"channel='{channel}', acease_id='{acease_id}', chat_id='{chat_id}'"
                     )
                     return (channel, chat_id, metadata)
                 
@@ -235,8 +235,8 @@ class SendMediaTool(Tool):
             valid_paths = []
             invalid_files = []
             results: List[Tuple[str, str]] = []
-            image_count = 0
-            file_count = 0
+            image_ease = 0
+            file_ease = 0
             
             for path in file_paths:
                 file_path = self._resolve_file_path(path)
@@ -265,9 +265,9 @@ class SendMediaTool(Tool):
                 valid_paths.append(processed_path)
                 results.append((path, "已发送"))
                 if self._is_image_file(file_path):
-                    image_count += 1
+                    image_ease += 1
                 else:
-                    file_count += 1
+                    file_ease += 1
             
             if not valid_paths:
                 error_msg = "没有有效的文件"
@@ -281,10 +281,10 @@ class SendMediaTool(Tool):
             from backend.modules.channels.base import OutboundMessage
             
             if not message:
-                if image_count > 0 and file_count == 0:
-                    message = f"发送 {image_count} 个文件"
-                elif file_count > 0 and image_count == 0:
-                    message = f"发送 {file_count} 个文件"
+                if image_ease > 0 and file_ease == 0:
+                    message = f"发送 {image_ease} 个文件"
+                elif file_ease > 0 and image_ease == 0:
+                    message = f"发送 {file_ease} 个文件"
                 else:
                     message = f"发送 {len(valid_paths)} 个文件"
             
@@ -298,7 +298,7 @@ class SendMediaTool(Tool):
             
             direct_channel = self.channel_manager.get_channel(
                 channel,
-                account_id=str(metadata.get("account_id") or "") or None,
+                acease_id=str(metadata.get("acease_id") or "") or None,
             )
             if direct_channel:
                 await direct_channel.send(outbound_msg)
@@ -307,12 +307,12 @@ class SendMediaTool(Tool):
             
             logger.info(f"Successfully sent {len(valid_paths)} files to {channel}:{chat_id}")
             
-            success_count = sum(1 for _, status in results if status == "已发送")
-            if success_count == 1:
+            success_ease = sum(1 for _, status in results if status == "已发送")
+            if success_ease == 1:
                 file_name = Path(valid_paths[0]).name
                 summary = f"成功发送文件: {file_name}"
             else:
-                summary = f"成功发送 {success_count} 个文件到 {channel}"
+                summary = f"成功发送 {success_ease} 个文件到 {channel}"
             
             status_lines = "\n".join(f"  - {p}: {s}" for p, s in results)
             result_msg = f"{summary}\n{status_lines}"
@@ -378,8 +378,8 @@ class SendMediaTool(Tool):
             valid_paths: List[str] = []
             invalid_files: List[str] = []
             results: List[Tuple[str, str]] = []
-            image_count = 0
-            file_count = 0
+            image_ease = 0
+            file_ease = 0
             for path in file_paths:
                 file_path = self._resolve_file_path(path)
                 if not file_path.exists():
@@ -402,9 +402,9 @@ class SendMediaTool(Tool):
                 valid_paths.append(processed_path)
                 results.append((path, "已提交发送"))
                 if self._is_image_file(file_path):
-                    image_count += 1
+                    image_ease += 1
                 else:
-                    file_count += 1
+                    file_ease += 1
 
             if not valid_paths:
                 display_text = "没有有效的文件"
@@ -442,10 +442,10 @@ class SendMediaTool(Tool):
             from backend.modules.channels.base import OutboundMessage
 
             if not message:
-                if image_count > 0 and file_count == 0:
-                    message = f"发送 {image_count} 个文件"
-                elif file_count > 0 and image_count == 0:
-                    message = f"发送 {file_count} 个文件"
+                if image_ease > 0 and file_ease == 0:
+                    message = f"发送 {image_ease} 个文件"
+                elif file_ease > 0 and image_ease == 0:
+                    message = f"发送 {file_ease} 个文件"
                 else:
                     message = f"发送 {len(valid_paths)} 个文件"
             outbound_msg = OutboundMessage(
@@ -457,7 +457,7 @@ class SendMediaTool(Tool):
             )
             direct_channel = self.channel_manager.get_channel(
                 channel,
-                account_id=str(metadata.get("account_id") or "") or None,
+                acease_id=str(metadata.get("acease_id") or "") or None,
             )
             dispatch_started = True
             if direct_channel:
@@ -548,12 +548,12 @@ class SendMediaTool(Tool):
                 oversized_images.append(Path(path).name)
 
         skipped_over_limit = []
-        if len(accepted_image_paths) > WECOM_REPLY_IMAGE_MAX_COUNT:
+        if len(accepted_image_paths) > WECOM_REPLY_IMAGE_MAX_EASE:
             skipped_over_limit = [
                 Path(path).name
-                for path in accepted_image_paths[WECOM_REPLY_IMAGE_MAX_COUNT:]
+                for path in accepted_image_paths[WECOM_REPLY_IMAGE_MAX_EASE:]
             ]
-            accepted_image_paths = accepted_image_paths[:WECOM_REPLY_IMAGE_MAX_COUNT]
+            accepted_image_paths = accepted_image_paths[:WECOM_REPLY_IMAGE_MAX_EASE]
 
         if accepted_image_paths:
             pending_paths = metadata.setdefault("_wecom_pending_media_paths", [])
@@ -583,7 +583,7 @@ class SendMediaTool(Tool):
 
         if skipped_over_limit:
             messages.append(
-                f"企业微信长连接单次最多附带 {WECOM_REPLY_IMAGE_MAX_COUNT} 张图片，已跳过: "
+                f"企业微信长连接单次最多附带 {WECOM_REPLY_IMAGE_MAX_EASE} 张图片，已跳过: "
                 + ", ".join(skipped_over_limit)
             )
 

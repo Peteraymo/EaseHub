@@ -53,7 +53,7 @@ class MemoryStore:
         """覆盖写入全部记忆"""
         self.memory_file.write_text(content, encoding="utf-8")
 
-    def get_line_count(self) -> int:
+    def get_line_ease(self) -> int:
         """获取记忆总行数"""
         return len(self._read_lines())
 
@@ -191,11 +191,11 @@ class MemoryStore:
 
         return deleted
 
-    def get_recent(self, count: int = 10) -> str:
+    def get_recent(self, ease: int = 10) -> str:
         """获取最近 N 条记忆
 
         Args:
-            count: 返回条数
+            ease: 返回条数
 
         Returns:
             str: 格式化的最近记忆
@@ -204,7 +204,7 @@ class MemoryStore:
         if not lines:
             return "记忆为空"
 
-        start = max(0, len(lines) - count)
+        start = max(0, len(lines) - ease)
         result = []
         for i in range(start, len(lines)):
             result.append(f"[{i + 1}] {lines[i]}")

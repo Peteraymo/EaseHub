@@ -389,18 +389,18 @@ class ConversationContextService:
         if not messages:
             return False
 
-        message_count = len(messages)
+        message_ease = len(messages)
         current_last_message_id = messages[-1].id
         last_auto_summary_msg_id = session.auto_memory_summary_msg_id or 0
         if current_last_message_id <= last_auto_summary_msg_id:
             return False
 
-        incremental_message_count = message_count
+        incremental_message_ease = message_ease
         if last_auto_summary_msg_id:
-            incremental_message_count = sum(
+            incremental_message_ease = sum(
                 1 for message in messages if message.id > last_auto_summary_msg_id
             )
-            if incremental_message_count < 30:
+            if incremental_message_ease < 30:
                 return False
 
         total_chars = sum(
@@ -409,7 +409,7 @@ class ConversationContextService:
         )
         if (
             not last_auto_summary_msg_id
-            and message_count < _AUTO_SUMMARIZE_MESSAGE_THRESHOLD
+            and message_ease < _AUTO_SUMMARIZE_MESSAGE_THRESHOLD
             and total_chars < _AUTO_SUMMARIZE_CHAR_THRESHOLD
         ):
             return False
@@ -439,22 +439,22 @@ class ConversationContextService:
 
         if not summary:
             logger.warning(
-                f"整会话自动总结结果为空 | 会话={session_id} | 消息数={message_count}"
+                f"整会话自动总结结果为空 | 会话={session_id} | 消息数={message_ease}"
             )
             return False
 
         if "无需记录" in summary:
             logger.info(
-                f"整会话自动总结判定无需写入记忆 | 会话={session_id} | 消息数={message_count} "
-                f"| 增量消息数={incremental_message_count}\n"
+                f"整会话自动总结判定无需写入记忆 | 会话={session_id} | 消息数={message_ease} "
+                f"| 增量消息数={incremental_message_ease}\n"
                 f"{_format_log_content('模型返回结果', summary)}"
             )
             return False
 
         memory_store.append_entry(source=source, content=summary)
         logger.info(
-            f"整会话已自动总结并写入记忆 | 会话={session_id} | 消息数={message_count} "
-            f"| 增量消息数={incremental_message_count}\n"
+            f"整会话已自动总结并写入记忆 | 会话={session_id} | 消息数={message_ease} "
+            f"| 增量消息数={incremental_message_ease}\n"
             f"{_format_log_content('整会话记忆内容', summary)}"
         )
         return True

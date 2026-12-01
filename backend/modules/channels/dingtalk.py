@@ -25,7 +25,7 @@ try:
         CallbackMessage,
         AckMessage,
     )
-    from dingtalk_stream.chatbot import ChatbotMessage
+    from dingtalk_stream.chathub import ChathubMessage
 
     DINGTALK_AVAILABLE = True
 except ImportError:
@@ -33,7 +33,7 @@ except ImportError:
     CallbackHandler = object
     CallbackMessage = None
     AckMessage = None
-    ChatbotMessage = None
+    ChathubMessage = None
 
 # 消息类型显示映射
 _MSG_TYPE_MAP = {
@@ -102,20 +102,20 @@ class DingTalkStreamHandler(CallbackHandler if DINGTALK_AVAILABLE else object):
             data = message.data
             if isinstance(data, str):
                 data = json.loads(data)
-            chatbot_msg = ChatbotMessage.from_dict(data)
-            content, media_files = await self._extract_content_and_media(chatbot_msg, data)
+            chathub_msg = ChathubMessage.from_dict(data)
+            content, media_files = await self._extract_content_and_media(chathub_msg, data)
 
             if not content and not media_files:
-                logger.warning(f"Unsupported message type: {chatbot_msg.message_type}")
+                logger.warning(f"Unsupported message type: {chathub_msg.message_type}")
                 return AckMessage.STATUS_OK, "OK"
 
-            sender_id = chatbot_msg.sender_staff_id or chatbot_msg.sender_id
-            sender_name = chatbot_msg.sender_nick or "Unknown"
-            conversation_id = chatbot_msg.conversation_id or sender_id
-            is_group = chatbot_msg.conversation_type == "2"
+            sender_id = chathub_msg.sender_staff_id or chathub_msg.sender_id
+            sender_name = chathub_msg.sender_nick or "Unknown"
+            conversation_id = chathub_msg.conversation_id or sender_id
+            is_group = chathub_msg.conversation_type == "2"
 
-            session_webhook = chatbot_msg.session_webhook
-            session_webhook_expired_time = chatbot_msg.session_webhook_expired_time
+            session_webhook = chathub_msg.session_webhook
+            session_webhook_expired_time = chathub_msg.session_webhook_expired_time
             if session_webhook:
                 logger.info(
                     f"Got sessionWebhook for {sender_name} "
@@ -158,19 +158,19 @@ class DingTalkStreamHandler(CallbackHandler if DINGTALK_AVAILABLE else object):
     # ------------------------------------------------------------------
 
     async def _extract_content_and_media(
-        self, chatbot_msg, raw_data: dict
+        self, chathub_msg, raw_data: dict
     ) -> Tuple[str, List[str]]:
         """提取消息文本和媒体文件。"""
-        if chatbot_msg.message_type == "text":
-            return self._extract_text(chatbot_msg, raw_data), []
-        if chatbot_msg.message_type in {"picture", "audio", "file"}:
-            return await self.channel._resolve_inbound_media(chatbot_msg, raw_data)
-        return _MSG_TYPE_MAP.get(chatbot_msg.message_type, ""), []
+        if chathub_msg.message_type == "text":
+            return self._extract_text(chathub_msg, raw_data), []
+        if chathub_msg.message_type in {"picture", "audio", "file"}:
+            return await self.channel._resolve_inbound_media(chathub_msg, raw_data)
+        return _MSG_TYPE_MAP.get(chathub_msg.message_type, ""), []
 
     @staticmethod
-    def _extract_text(chatbot_msg, raw_data: dict) -> str:
+    def _extract_text(chathub_msg, raw_data: dict) -> str:
         """提取文本消息内容。"""
-        text = chatbot_msg.text
+        text = chathub_msg.text
         if text and hasattr(text, "content") and text.content:
             return text.content.strip()
         raw_text = raw_data.get("text", {})
@@ -229,8 +229,8 @@ class DingTalkChannel(BaseChannel):
                 logger=_SafeDingTalkLogger(self.name),
             )
             handler = DingTalkStreamHandler(self)
-            self._client.register_callback_handler(ChatbotMessage.TOPIC, handler)
-            logger.info("DingTalk bot connecting (Stream Mode WebSocket)...")
+            self._client.register_callback_handler(ChathubMessage.TOPIC, handler)
+            logger.info("DingTalk hub connecting (Stream Mode WebSocket)...")
             await self._client.start()
         except Exception as e:
             logger.warning(f"DingTalk stream connection exited: {e}")
@@ -244,7 +244,7 @@ class DingTalkChannel(BaseChannel):
         for task in self._background_tasks:
             task.cancel()
         self._background_tasks.clear()
-        logger.info("DingTalk bot stopped")
+        logger.info("DingTalk hub stopped")
 
     # ------------------------------------------------------------------
     # Token 管理
@@ -373,7 +373,7 @@ class DingTalkChannel(BaseChannel):
         try:
             data = {
                 "msgtype": "markdown",
-                "markdown": {"title": "EaseBot Reply", "text": msg.content},
+                "markdown": {"title": "EaseHub Reply", "text": msg.content},
             }
 
             resp = await self._http.post(url, json=data)
@@ -403,7 +403,7 @@ class DingTalkChannel(BaseChannel):
                     "robotCode": self.config.client_id,
                     "openConversationId": msg.chat_id,
                     "msgKey": "sampleMarkdown",
-                    "msgParam": json.dumps({"text": msg.content, "title": "EaseBot Reply"}),
+                    "msgParam": json.dumps({"text": msg.content, "title": "EaseHub Reply"}),
                 }
             else:
                 url = "https://api.dingtalk.com/v1.0/robot/oToMessages/batchSend"
@@ -411,7 +411,7 @@ class DingTalkChannel(BaseChannel):
                     "robotCode": self.config.client_id,
                     "userIds": [msg.chat_id],
                     "msgKey": "sampleMarkdown",
-                    "msgParam": json.dumps({"text": msg.content, "title": "EaseBot Reply"}),
+                    "msgParam": json.dumps({"text": msg.content, "title": "EaseHub Reply"}),
                 }
 
             resp = await self._http.post(url, json=data, headers=headers)
@@ -622,13 +622,13 @@ class DingTalkChannel(BaseChannel):
             logger.exception(f"Error handling message from {sender_name}: {e}")
 
     async def _resolve_inbound_media(
-        self, chatbot_msg: Any, raw_data: dict
+        self, chathub_msg: Any, raw_data: dict
     ) -> Tuple[str, List[str]]:
         """下载钉钉入站附件并返回描述文本。"""
         media_files: List[str] = []
-        msg_type = getattr(chatbot_msg, "message_type", "") or raw_data.get("msgtype", "")
+        msg_type = getattr(chathub_msg, "message_type", "") or raw_data.get("msgtype", "")
         placeholder = _MSG_TYPE_MAP.get(msg_type, f"[{msg_type}]")
-        media_info = self._extract_media_info(chatbot_msg, raw_data)
+        media_info = self._extract_media_info(chathub_msg, raw_data)
         download_code = media_info.get("download_code")
         if not download_code or not self._http:
             return placeholder, media_files
@@ -653,13 +653,13 @@ class DingTalkChannel(BaseChannel):
             return f"{placeholder}处理失败", media_files
 
     @staticmethod
-    def _extract_media_info(chatbot_msg: Any, raw_data: dict) -> Dict[str, Optional[str]]:
+    def _extract_media_info(chathub_msg: Any, raw_data: dict) -> Dict[str, Optional[str]]:
         """从钉钉消息中提取下载码和文件名。"""
         download_code = None
         file_name = None
 
-        if getattr(chatbot_msg, "message_type", "") == "picture":
-            image_content = getattr(chatbot_msg, "image_content", None)
+        if getattr(chathub_msg, "message_type", "") == "picture":
+            image_content = getattr(chathub_msg, "image_content", None)
             if image_content:
                 download_code = getattr(image_content, "download_code", None)
 
@@ -711,7 +711,7 @@ class DingTalkChannel(BaseChannel):
                 return {
                     "success": True,
                     "message": "DingTalk connection successful",
-                    "bot_info": {
+                    "hub_info": {
                         "client_id": self.config.client_id[:8] + "...",
                         "status": "connected",
                     },

@@ -49,7 +49,7 @@ class WeiboChannel(BaseChannel):
 
     def __init__(self, config: Any):
         super().__init__(config)
-        self._account_id = getattr(config, "account_id", "default")
+        self._acease_id = getattr(config, "acease_id", "default")
         self._token: Optional[str] = None
         self._token_expires_at: float = 0
         self._reconnect_delay = 5
@@ -67,7 +67,7 @@ class WeiboChannel(BaseChannel):
             return
 
         self._running = True
-        logger.info(f"[{self._account_id}] Starting Weibo channel...")
+        logger.info(f"[{self._acease_id}] Starting Weibo channel...")
 
         # 主循环：自动重连
         while self._running:
@@ -76,13 +76,13 @@ class WeiboChannel(BaseChannel):
             except asyncio.CancelledError:
                 break
             except Exception as e:
-                logger.error(f"[{self._account_id}] Weibo connection error: {e}")
+                logger.error(f"[{self._acease_id}] Weibo connection error: {e}")
 
             if not self._running:
                 break
 
             logger.warning(
-                f"[{self._account_id}] Weibo connection lost, "
+                f"[{self._acease_id}] Weibo connection lost, "
                 f"reconnecting in {self._reconnect_delay}s..."
             )
             await asyncio.sleep(self._reconnect_delay)
@@ -103,14 +103,14 @@ class WeiboChannel(BaseChannel):
                 pass
         
         # 关闭 WebSocket 连接
-        ws = _ws_clients.pop(self._account_id, None)
+        ws = _ws_clients.pop(self._acease_id, None)
         if ws:
             try:
                 await ws.close()
             except Exception as e:
-                logger.warning(f"[{self._account_id}] Error closing WebSocket: {e}")
+                logger.warning(f"[{self._acease_id}] Error closing WebSocket: {e}")
         
-        logger.info(f"[{self._account_id}] Weibo bot stopped")
+        logger.info(f"[{self._acease_id}] Weibo hub stopped")
 
     async def test_connection(self) -> Dict[str, Any]:
         """测试微博连接（验证凭据并获取 Token）"""
@@ -174,7 +174,7 @@ class WeiboChannel(BaseChannel):
         if self._token and time.time() < self._token_expires_at:
             return self._token
 
-        logger.info(f"[{self._account_id}] Fetching Weibo access token...")
+        logger.info(f"[{self._acease_id}] Fetching Weibo access token...")
         token_endpoint = getattr(
             self.config,
             "token_endpoint",
@@ -201,15 +201,15 @@ class WeiboChannel(BaseChannel):
                 self._token_expires_at = time.time() + expire_in - 60  # 提前 60 秒刷新
 
                 logger.info(
-                    f"[{self._account_id}] Weibo token obtained (expires in {expire_in}s)"
+                    f"[{self._acease_id}] Weibo token obtained (expires in {expire_in}s)"
                 )
                 return self._token
 
             except httpx.HTTPError as e:
-                logger.error(f"[{self._account_id}] HTTP error fetching token: {e}")
+                logger.error(f"[{self._acease_id}] HTTP error fetching token: {e}")
                 raise
             except Exception as e:
-                logger.error(f"[{self._account_id}] Error fetching token: {e}")
+                logger.error(f"[{self._acease_id}] Error fetching token: {e}")
                 raise
 
     # ------------------------------------------------------------------
@@ -224,21 +224,21 @@ class WeiboChannel(BaseChannel):
         )
         url = f"{ws_endpoint}?app_id={self.config.app_id}&token={token}"
 
-        logger.info(f"[{self._account_id}] Connecting to Weibo WebSocket...")
+        logger.info(f"[{self._acease_id}] Connecting to Weibo WebSocket...")
 
         async with websockets.connect(url) as ws:
             # 保存到全局缓存
-            _ws_clients[self._account_id] = ws
+            _ws_clients[self._acease_id] = ws
             self._reconnect_delay = 5  # 重置退避时间
-            logger.success(f"[{self._account_id}] Weibo WebSocket connected")
+            logger.success(f"[{self._acease_id}] Weibo WebSocket connected")
 
             # 接收连接确认
             try:
                 message = await asyncio.wait_for(ws.recv(), timeout=5)
                 data = json.loads(message)
-                logger.info(f"[{self._account_id}] Connection confirmed: {data.get('type')}")
+                logger.info(f"[{self._acease_id}] Connection confirmed: {data.get('type')}")
             except asyncio.TimeoutError:
-                logger.warning(f"[{self._account_id}] No connection confirmation received")
+                logger.warning(f"[{self._acease_id}] No connection confirmation received")
 
             # 启动心跳任务
             self._heartbeat_task = asyncio.create_task(self._heartbeat_loop(ws))
@@ -249,15 +249,15 @@ class WeiboChannel(BaseChannel):
             except websockets.exceptions.ConnectionClosed as e:
                 if e.code == 4004:
                     logger.warning(
-                        f"[{self._account_id}] Weibo token expired, will refresh on reconnect"
+                        f"[{self._acease_id}] Weibo token expired, will refresh on reconnect"
                     )
                     self._token = None  # 强制刷新 Token
                 else:
                     logger.warning(
-                        f"[{self._account_id}] Weibo WebSocket closed: {e.code} {e.reason}"
+                        f"[{self._acease_id}] Weibo WebSocket closed: {e.code} {e.reason}"
                     )
             except Exception as e:
-                logger.error(f"[{self._account_id}] Error in WebSocket loop: {e}")
+                logger.error(f"[{self._acease_id}] Error in WebSocket loop: {e}")
                 raise
             finally:
                 # 清理心跳任务
@@ -269,7 +269,7 @@ class WeiboChannel(BaseChannel):
                         pass
                 
                 # 从缓存中移除
-                _ws_clients.pop(self._account_id, None)
+                _ws_clients.pop(self._acease_id, None)
 
     async def _heartbeat_loop(self, ws: websockets.WebSocketClientProtocol) -> None:
         """心跳保活循环"""
@@ -277,9 +277,9 @@ class WeiboChannel(BaseChannel):
             try:
                 await asyncio.sleep(30)
                 await ws.send(json.dumps({"type": "ping"}))
-                logger.debug(f"[{self._account_id}] Heartbeat sent")
+                logger.debug(f"[{self._acease_id}] Heartbeat sent")
             except Exception as e:
-                logger.error(f"[{self._account_id}] Heartbeat error: {e}")
+                logger.error(f"[{self._acease_id}] Heartbeat error: {e}")
                 break
 
     async def _handle_ws_message(self, raw_message: str) -> None:
@@ -291,16 +291,16 @@ class WeiboChannel(BaseChannel):
             if msg_type == "message":
                 await self._process_inbound_message(data.get("payload", {}))
             elif msg_type == "pong":
-                logger.debug(f"[{self._account_id}] Pong received")
+                logger.debug(f"[{self._acease_id}] Pong received")
             elif msg_type == "system":
-                logger.debug(f"[{self._account_id}] System message: {data.get('payload')}")
+                logger.debug(f"[{self._acease_id}] System message: {data.get('payload')}")
             else:
-                logger.debug(f"[{self._account_id}] Unknown message type: {msg_type}")
+                logger.debug(f"[{self._acease_id}] Unknown message type: {msg_type}")
 
         except json.JSONDecodeError as e:
-            logger.warning(f"[{self._account_id}] Failed to parse message: {e}")
+            logger.warning(f"[{self._acease_id}] Failed to parse message: {e}")
         except Exception as e:
-            logger.error(f"[{self._account_id}] Error handling message: {e}")
+            logger.error(f"[{self._acease_id}] Error handling message: {e}")
 
     # ------------------------------------------------------------------
     # 入站消息处理
@@ -315,7 +315,7 @@ class WeiboChannel(BaseChannel):
             timestamp = payload.get("timestamp", int(time.time() * 1000))
 
             if not from_user_id:
-                logger.warning(f"[{self._account_id}] Received message without fromUserId")
+                logger.warning(f"[{self._acease_id}] Received message without fromUserId")
                 return
 
             # 处理附件（图片/文件）
@@ -330,7 +330,7 @@ class WeiboChannel(BaseChannel):
                 text = self._generate_attachment_description(media_files)
 
             logger.debug(
-                f"[{self._account_id}] Message from {from_user_id}: {text[:50]}... "
+                f"[{self._acease_id}] Message from {from_user_id}: {text[:50]}... "
                 f"({len(media_files)} attachments)"
             )
 
@@ -348,7 +348,7 @@ class WeiboChannel(BaseChannel):
             )
 
         except Exception as e:
-            logger.error(f"[{self._account_id}] Error processing inbound message: {e}")
+            logger.error(f"[{self._acease_id}] Error processing inbound message: {e}")
 
     async def _process_attachments(
         self, input_data: list, message_id: str
@@ -433,9 +433,9 @@ class WeiboChannel(BaseChannel):
 
     async def send(self, msg: OutboundMessage) -> None:
         """发送消息到微博"""
-        ws = _ws_clients.get(self._account_id)
+        ws = _ws_clients.get(self._acease_id)
         if not ws:
-            logger.warning(f"[{self._account_id}] WebSocket not connected")
+            logger.warning(f"[{self._acease_id}] WebSocket not connected")
             return
 
         try:
@@ -446,7 +446,7 @@ class WeiboChannel(BaseChannel):
                 await self._send_text(msg, ws)
 
         except Exception as e:
-            logger.error(f"[{self._account_id}] Error sending message: {e}")
+            logger.error(f"[{self._acease_id}] Error sending message: {e}")
 
     async def _send_text(self, msg: OutboundMessage, ws: websockets.WebSocketClientProtocol) -> None:
         """发送纯文本消息"""
@@ -464,4 +464,4 @@ class WeiboChannel(BaseChannel):
         }
 
         await ws.send(json.dumps(payload))
-        logger.debug(f"[{self._account_id}] Sent text message to {msg.chat_id}")
+        logger.debug(f"[{self._acease_id}] Sent text message to {msg.chat_id}")

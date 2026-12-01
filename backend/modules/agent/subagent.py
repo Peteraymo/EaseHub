@@ -965,17 +965,17 @@ class SubagentManager:
         Returns:
             int: 取消的任务数量
         """
-        cancelled_count = 0
+        cancelled_ease = 0
         running_task_ids = list(self.running_tasks.keys())
         
         for task_id in running_task_ids:
             if await self.cancel_task(task_id):
-                cancelled_count += 1
+                cancelled_ease += 1
         
-        if cancelled_count > 0:
-            logger.info(f"Cancelled {cancelled_count} running tasks")
+        if cancelled_ease > 0:
+            logger.info(f"Cancelled {cancelled_ease} running tasks")
         
-        return cancelled_count
+        return cancelled_ease
 
     def get_task(self, task_id: str) -> Optional[SubagentTask]:
         """
@@ -1053,7 +1053,7 @@ class SubagentManager:
         
         return True
 
-    def get_running_count(self) -> int:
+    def get_running_ease(self) -> int:
         """Return the number of currently running subagents."""
         return len(self.running_tasks)
 

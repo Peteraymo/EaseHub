@@ -1,7 +1,7 @@
 # 阶段 6 必要闭包（让 `backend.app` 能起）落盘与运行验证
 
 > 日期：2026-11-20｜执行：AI 代做（用户指令「为保证我目前的代码可以运行，加入阶段 6 的必要部分」）
-> 上游：`D:\AI\Agent\countbot` @ `d5cb8cb`｜方式：`runs/u60-69/port-stage6.ps1`（同阶段 4/5/7 的批量移植，只改品牌）
+> 上游：`D:\AI\Agent\easehub` @ `d5cb8cb`｜方式：`runs/u60-69/port-stage6.ps1`（同阶段 4/5/7 的批量移植，只改品牌）
 
 ## 1. 为什么是这 48 个文件（闭包推导）
 
@@ -33,12 +33,12 @@ lifespan 里还 import：`channels.manager`（渠道管理器）、`messaging.*`
 
 | 判据 | 结果 | 证据 |
 |---|---|---|
-| 行数与上游逐文件相同 | 48/48 OK，0 DIFF | `line-counts.txt`、`verify.txt`（`port-stage6.ps1 -Check`） |
+| 行数与上游逐文件相同 | 48/48 OK，0 DIFF | `line-eases.txt`、`verify.txt`（`port-stage6.ps1 -Check`） |
 | `py_compile` | 48/48 OK | `compile.txt` |
 | 品牌清零（`backend/` 全量） | **0 命中** | `brand-scan.txt` |
 | `import backend.app` | **OK** | 见下方启动日志 |
 | `GET /api/health` | **200** `{"status":"ok","version":"1.00"}` | `health.json` |
-| `GET /api/system/health` | **200** `{"service":"EaseBot"}` | `health.json` |
+| `GET /api/system/health` | **200** `{"service":"EaseHub"}` | `health.json` |
 | `GET /api/settings` | **200**，22 个 provider、`qwen/qwen-plus`、`ai_name=小E` | `health.json` |
 | 启动链路 | DB 初始化 → 配置保存 → 工作空间 → 12 个工具注册 → 消息队列 → 渠道 0 个 → cron 调度器 → heartbeat → `Application startup complete` | `startup.log`（45 行） |
 | DB 落盘 | 8 张表；`settings` 230 行；`cron_jobs` 1 行（内置 heartbeat） | `health.json` |
@@ -52,7 +52,7 @@ lifespan 里还 import：`channels.manager`（渠道管理器）、`messaging.*`
    .\.venv\Scripts\python.exe -c "import uvicorn; uvicorn.run('backend.app:app', host='127.0.0.1', port=8123, log_level='info')"
    ```
    你在**自己的终端**里跑 `python start_dev.py` 不受这个限制。
-2. **8000 端口被别的进程占了**（本机 PID 24428，系统 Python，非本 venv，19:07 启动），所以验证走 8123；`start_dev.py` 支持 `EASEBOT_PORT` 覆盖。
+2. **8000 端口被别的进程占了**（本机 PID 24428，系统 Python，非本 venv，19:07 启动），所以验证走 8123；`start_dev.py` 支持 `EASEHUB_PORT` 覆盖。
 
 ## 4. 还没验的
 

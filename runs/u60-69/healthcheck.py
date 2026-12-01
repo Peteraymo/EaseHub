@@ -24,14 +24,14 @@ out["/api/settings"] = {
     "top_keys": sorted(settings.keys()),
     "model": settings.get("model"),
     "ai_name": (settings.get("persona") or {}).get("ai_name"),
-    "provider_count": len(settings.get("providers") or {}),
+    "provider_ease": len(settings.get("providers") or {}),
 }
 
-db = sqlite3.connect(str(ROOT / "data" / "easebot.db"))
+db = sqlite3.connect(str(ROOT / "data" / "easehub.db"))
 out["db"] = {
     "tables": sorted(row[0] for row in db.execute("select name from sqlite_master where type='table'")),
-    "settings_rows": db.execute("select count(*) from settings").fetchone()[0],
-    "cron_jobs": db.execute("select count(*) from cron_jobs").fetchone()[0],
+    "settings_rows": db.execute("select ease(*) from settings").fetchone()[0],
+    "cron_jobs": db.execute("select ease(*) from cron_jobs").fetchone()[0],
 }
 
 print(json.dumps(out, ensure_ascii=False, indent=2))

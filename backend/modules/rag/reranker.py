@@ -14,10 +14,10 @@
 由调用方决定回落。
 
 环境变量（implementation-plan §7）：
-  EASEBOT_RAG_RERANK             开关（默认关）
-  EASEBOT_RAG_RERANK_BASE_URL    端点（如 https://api.siliconflow.cn/v1）
-  EASEBOT_RAG_RERANK_API_KEY     API Key
-  EASEBOT_RAG_RERANK_MODEL       默认 BAAI/bge-reranker-v2-m3
+  EASEHUB_RAG_RERANK             开关（默认关）
+  EASEHUB_RAG_RERANK_BASE_URL    端点（如 https://api.siliconflow.cn/v1）
+  EASEHUB_RAG_RERANK_API_KEY     API Key
+  EASEHUB_RAG_RERANK_MODEL       默认 BAAI/bge-reranker-v2-m3
 """
 
 import os
@@ -26,10 +26,10 @@ from typing import List, Optional
 import httpx
 from loguru import logger
 
-ENABLED_ENV = "EASEBOT_RAG_RERANK"
-BASE_URL_ENV = "EASEBOT_RAG_RERANK_BASE_URL"
-API_KEY_ENV = "EASEBOT_RAG_RERANK_API_KEY"
-MODEL_ENV = "EASEBOT_RAG_RERANK_MODEL"
+ENABLED_ENV = "EASEHUB_RAG_RERANK"
+BASE_URL_ENV = "EASEHUB_RAG_RERANK_BASE_URL"
+API_KEY_ENV = "EASEHUB_RAG_RERANK_API_KEY"
+MODEL_ENV = "EASEHUB_RAG_RERANK_MODEL"
 
 DEFAULT_MODEL = "BAAI/bge-reranker-v2-m3"
 

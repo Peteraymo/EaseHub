@@ -105,11 +105,11 @@ def main() -> int:
         def hit_rate(tag):
             hits = sum(1 for r in rows if r[HIT_COL[tag]])
             return f"{hits}/{n} = {hits / n:.1%}"
-        def gap_count(tag, kind):
+        def gap_ease(tag, kind):
             col = GAP_COL[tag]
             return sum(1 for r in rows if r[col] == kind)
         cells = [label, str(n)] + [
-            hit_rate(t) if i < 3 else str(gap_count(t, "recall") if i < 6 else gap_count(t, "rank"))
+            hit_rate(t) if i < 3 else str(gap_ease(t, "recall") if i < 6 else gap_ease(t, "rank"))
             for i, t in enumerate(["G1", "G2", "G3", "G1", "G2", "G3", "G1", "G2", "G3"])
         ]
         lines.append("| " + " | ".join(cells) + " |")

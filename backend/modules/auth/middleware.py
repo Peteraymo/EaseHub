@@ -16,7 +16,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from backend.modules.auth.utils import validate_session
 
 
-AUTH_COOKIE_NAME = "EaseBot_token"
+AUTH_COOKIE_NAME = "EaseHub_token"
 SETUP_SECRET_HEADER_NAME = "x-setup-secret"
 SETUP_SECRET_LENGTH = 8
 SETUP_SECRET_ALPHABET = string.ascii_letters

@@ -33,7 +33,7 @@ except ImportError:
 
 
 _IGNORED_EVENT_REGISTRATIONS = (
-    "register_p2_im_chat_access_event_bot_p2p_chat_entered_v1",
+    "register_p2_im_chat_access_event_hub_p2p_chat_entered_v1",
     "register_p2_im_message_reaction_created_v1",
     "register_p2_im_message_reaction_deleted_v1",
 )

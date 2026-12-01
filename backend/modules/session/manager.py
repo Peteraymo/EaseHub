@@ -79,7 +79,7 @@ class SessionManager:
         tool_conv_result = await self.db.execute(
             delete(ToolConversation).where(ToolConversation.session_id == session_id)
         )
-        deleted_tool_convs = tool_conv_result.rowcount
+        deleted_tool_convs = tool_conv_result.rowease
         
         # 2. 删除会话（消息会自动级联删除）
         await self.db.delete(session)
@@ -200,7 +200,7 @@ class SessionManager:
             tool_conv_result = await self.db.execute(
                 delete(ToolConversation).where(ToolConversation.message_id.in_(message_ids))
             )
-            deleted_tool_convs = tool_conv_result.rowcount
+            deleted_tool_convs = tool_conv_result.rowease
             logger.info(f"Deleted {deleted_tool_convs} tool conversations for session {session_id}")
         
         # 3. 删除消息
@@ -244,7 +244,7 @@ class SessionManager:
         tool_conv_result = await self.db.execute(
             delete(ToolConversation).where(ToolConversation.message_id == message_id)
         )
-        deleted_tool_convs = tool_conv_result.rowcount
+        deleted_tool_convs = tool_conv_result.rowease
         
         # 2. 删除消息
         await self.db.delete(message)
@@ -261,7 +261,7 @@ class SessionManager:
         logger.info(f"Deleted message {message_id} with {deleted_tool_convs} tool conversations")
         return True
 
-    async def get_message_count(self, session_id: str) -> int:
+    async def get_message_ease(self, session_id: str) -> int:
         """获取会话的消息数量"""
         from sqlalchemy import func
         

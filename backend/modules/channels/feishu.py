@@ -262,7 +262,7 @@ class FeishuChannel(BaseChannel):
         self._sender_name_cache.clear()
         self._terminal_stream_ids.clear()
 
-        logger.info("Feishu bot stopped")
+        logger.info("Feishu hub stopped")
 
     # ------------------------------------------------------------------
     # 消息队列读取
@@ -1654,7 +1654,7 @@ class FeishuChannel(BaseChannel):
                     return {
                         "success": True,
                         "message": "Feishu credentials verified",
-                        "bot_info": {
+                        "hub_info": {
                             "app_id": self.config.app_id[:12] + "...",
                             "status": "credentials_verified",
                         },

@@ -16,13 +16,13 @@ from .service import WikiService
 
 
 def _rag_chunks_enabled() -> bool:
-    """M1 分块检索回滚开关：EASEBOT_RAG_CHUNKS=1 启用，缺省关闭（零行为变化）"""
-    return os.environ.get("EASEBOT_RAG_CHUNKS", "").lower() in ("1", "true", "yes", "on")
+    """M1 分块检索回滚开关：EASEHUB_RAG_CHUNKS=1 启用，缺省关闭（零行为变化）"""
+    return os.environ.get("EASEHUB_RAG_CHUNKS", "").lower() in ("1", "true", "yes", "on")
 
 
 def _rerank_enabled() -> bool:
-    """Phase 2 精排开关：EASEBOT_RAG_RERANK=1 启用，缺省关闭（零行为变化）"""
-    return os.environ.get("EASEBOT_RAG_RERANK", "").lower() in ("1", "true", "yes", "on")
+    """Phase 2 精排开关：EASEHUB_RAG_RERANK=1 启用，缺省关闭（零行为变化）"""
+    return os.environ.get("EASEHUB_RAG_RERANK", "").lower() in ("1", "true", "yes", "on")
 
 
 class _BoundedCache:
@@ -86,19 +86,19 @@ class WikiTool(Tool):
             try:
                 from backend.modules.rag.service import RagService
                 self._rag = RagService(self._service, self._wiki_dir)
-                logger.info("RAG chunk-level retrieval enabled (EASEBOT_RAG_CHUNKS=1)")
+                logger.info("RAG chunk-level retrieval enabled (EASEHUB_RAG_CHUNKS=1)")
             except Exception as e:
                 logger.warning(f"RAG chunk service unavailable, falling back to doc-level: {e}")
                 self._rag = None
 
-        # Phase 2 精排层（EASEBOT_RAG_RERANK=1，缺省关闭 = M1/CRAG 行为不变）
+        # Phase 2 精排层（EASEHUB_RAG_RERANK=1，缺省关闭 = M1/CRAG 行为不变）
         self._reranker = None
         if self._rag is not None and _rerank_enabled():
             from backend.modules.rag.reranker import build_reranker
             try:
                 self._reranker = build_reranker()
                 if self._reranker:
-                    logger.info("RAG rerank enabled (EASEBOT_RAG_RERANK=1)")
+                    logger.info("RAG rerank enabled (EASEHUB_RAG_RERANK=1)")
             except Exception as e:
                 logger.warning(f"Reranker unavailable, keeping retrieval order: {e}")
                 self._reranker = None
@@ -478,7 +478,7 @@ class WikiTool(Tool):
         except Exception:
             return self._format_search_results(results)
 
-    # ---------- M1: 块级检索路径（EASEBOT_RAG_CHUNKS=1 时生效） ----------
+    # ---------- M1: 块级检索路径（EASEHUB_RAG_CHUNKS=1 时生效） ----------
 
     def _rag_search(self, query: str, top_k: int) -> str:
         """块级搜索：返回条目 + 具体节，带 [slug#section] 溯源标识"""
@@ -584,7 +584,7 @@ class WikiTool(Tool):
         self._rerank_cache.put(key, result)
         return result
 
-    # ---------- 块级问答的评估与路由组件（仅 EASEBOT_RAG_CHUNKS=1 路径使用） ----------
+    # ---------- 块级问答的评估与路由组件（仅 EASEHUB_RAG_CHUNKS=1 路径使用） ----------
 
     @staticmethod
     def _get_provider():
@@ -786,8 +786,8 @@ class WikiTool(Tool):
         stats = self._service.get_stats()
         return (
             f"Wiki Statistics:\n"
-            f"• Articles: {stats['article_count']}\n"
-            f"• BM25 indexed: {stats['indexed_count']}\n"
+            f"• Articles: {stats['article_ease']}\n"
+            f"• BM25 indexed: {stats['indexed_ease']}\n"
             f"• Unique terms: {stats['unique_terms']}\n"
             f"• Average doc length: {stats['avg_doc_length']:.0f} tokens"
         )
