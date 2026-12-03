@@ -175,11 +175,4 @@ MIT License
 
 <div align="center">
   <p>连接模型、渠道、团队与工具的 AI Agent 中枢</p>
-  <p>
-    <a href="https://easehub.cn">官方网站</a> ·
-    <a href="https://github.com/easehub-ai/easehub">GitHub</a> ·
-    <a href="https://gitee.com/easehub-ai/easehub">Gitee</a> ·
-    <a href="https://easehub.cn/docs">完整文档</a>
-  </p>
-  <p><strong>说明：</strong><code>654321.ai</code> 域名已过期，不再使用；项目网站现为 <a href="https://easehub.cn">easehub.cn</a>。</p>
 </div>
