@@ -108,12 +108,6 @@ set EASEHUB_PORT=8001
 python start_app.py
 ```
 
-如果国内网络访问 GitHub 受限，可切换到 Gitee：
-
-```bash
-git clone https://gitee.com/easehub-ai/easehub.git
-```
-
 
 ---
 
@@ -131,21 +125,8 @@ git clone https://gitee.com/easehub-ai/easehub.git
 
 完整站点文档请查看：[https://easehub.cn/docs](https://easehub.cn/docs)
 
----
-
-## 项目状态
-
-easehub 短期内将不再由作者持续更新，当前主要供对 AI Agent 感兴趣的同学学习、研究和二次开发使用。欢迎各位开发者以 Issue、文档改进、功能修复或新能力等各种形式提交 PR，共同完善项目。
 
 ---
-
-## 开发与贡献
-
-### 本地开发
-
-```bash
-uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
-```
 
 
 ### 问题反馈
